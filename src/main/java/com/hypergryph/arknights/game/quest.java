@@ -519,6 +519,8 @@ public class quest {
             // 15.1 实时重算任务并下发增量（不只看 touchedMissions：
             //      状态型任务/见习任务可能只靠重算推进，也必须让客户端看到）
             JSONObject modifiedDelta = playerDataDelta.getJSONObject("modified");
+            com.hypergryph.arknights.core.function.CollabActivityHelper
+                    .onStageCleared(UserSyncData, stageId, completeState, modifiedDelta);
             MissionHelper.syncAndPutDelta(UserSyncData, modifiedDelta, missionSnap);
             // 模组任务变化项（只发变化的那几条，不推整个 equipment 节点）
             if (equipMissionDelta.containsKey("missions")) {
@@ -1231,6 +1233,7 @@ public class quest {
         if (byCond > 0) {
             ArknightsApplication.LOGGER.info("[quest] 条件表解锁 " + byCond + " 张（打完 " + stageId + "）");
         }
+        unlockRetroStages(UserSyncData, unlockStages, unlockStagesObject);
     }
 
     public static int applyStageUnlocks(JSONObject UserSyncData) {
@@ -1498,6 +1501,7 @@ public class quest {
             companion += markCompanionStagesCleared(UserSyncData, id, entry.getIntValue("state"), null, null).size();
         }
         int unlocked = unlockByConditionsCascade(UserSyncData, null, null);
+        unlocked += unlockRetroStages(UserSyncData, null, null);
         return new int[]{companion, unlocked};
     }
 
@@ -1679,6 +1683,64 @@ public class quest {
         return added;
     }
 
+    /**
+     * Opens the stages of every side story the player has unlocked, as soon as their unlockCondition is met.
+     * The first stage of a side story depends on the main story (DM-1 needs 1-10), which none of the other
+     * unlock paths follow. Without its record the client says the event is not unlocked yet.
+     */
+    static int unlockRetroStages(JSONObject UserSyncData, JSONArray unlockStages, JSONArray unlockStagesObject) {
+        JSONObject dungeon = UserSyncData == null ? null : UserSyncData.getJSONObject("dungeon");
+        JSONObject stages = dungeon == null ? null : dungeon.getJSONObject("stages");
+        JSONObject retroNode = UserSyncData == null ? null : UserSyncData.getJSONObject("retro");
+        JSONObject block = retroNode == null ? null : retroNode.getJSONObject("block");
+        JSONObject table = ArknightsApplication.retroTable;
+        JSONObject stageList = table == null ? null : table.getJSONObject("stageList");
+        JSONObject zoneToRetro = table == null ? null : table.getJSONObject("zoneToRetro");
+        if (stages == null || block == null || stageList == null || zoneToRetro == null) {
+            return 0;
+        }
+        java.util.List<String> waiting = new java.util.ArrayList<>();
+        for (String id : stageList.keySet()) {
+            if (stages.containsKey(id)) {
+                continue;
+            }
+            String retroId = zoneToRetro.getString(stageList.getJSONObject(id).getString("zoneId"));
+            JSONObject state = retroId == null ? null : block.getJSONObject(retroId);
+            if (state != null && state.getIntValue("locked") == 0) {
+                waiting.add(id);
+            }
+        }
+        int added = 0;
+        for (String id : waiting) {
+            if (!conditionsMet(stageList.getJSONObject(id).getJSONArray("unlockCondition"), stages)) {
+                continue;
+            }
+            JSONObject entry = createActivityStageEntry(id);
+            stages.put(id, entry);
+            if (unlockStages != null) {
+                unlockStages.add(id);
+            }
+            if (unlockStagesObject != null) {
+                unlockStagesObject.add(entry);
+            }
+            added++;
+        }
+        return added;
+    }
+
+    /** PASS needs two stars, COMPLETE needs three. No conditions means open from the start. */
+    private static boolean conditionsMet(JSONArray conds, JSONObject stages) {
+        for (int i = 0; conds != null && i < conds.size(); i++) {
+            JSONObject cond = conds.getJSONObject(i);
+            JSONObject need = stages.getJSONObject(cond.getString("stageId"));
+            int wanted = "COMPLETE".equals(cond.getString("completeState")) ? 3 : 2;
+            if (need == null || need.getIntValue("state") < wanted) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static JSONObject createActivityStageEntry(String stageId) {
         JSONObject one = new JSONObject(true);
         one.put("stageId", stageId);
@@ -1759,31 +1821,8 @@ public class quest {
     /** itemId → {活动类型, 活动id}：activity_table.basicInfo 的活动 id 前缀匹配
      *  例：act55side_token_record → {TYPE_ACT55SIDE, act55side} */
     private static String[] resolveActivityOfItem(String itemId) {
-        if (itemId == null) {
-            return null;
-        }
-        JSONObject table = com.hypergryph.arknights.game.activity.activityTable();
-        JSONObject basic = table == null ? null : table.getJSONObject("basicInfo");
-        if (basic == null) {
-            return null;
-        }
-        String best = null;
-        for (String k : basic.keySet()) {
-            if (itemId.equals(k) || itemId.startsWith(k + "_")) {
-                if (best == null || k.length() > best.length()) {
-                    best = k;
-                }
-            }
-        }
-        if (best == null) {
-            return null;
-        }
-        JSONObject info = basic.getJSONObject(best);
-        String type = info == null ? null : info.getString("type");
-        if (type == null) {
-            return null;
-        }
-        return new String[]{type, best};
+        // the same lookup as the event shops: a rerun's drops belong to the rerun, not to the original event
+        return ArknightsApplication.resolveActivityOfItem(itemId);
     }
 
     /** 活动代币入账：user.activity.<类型>.<actId>.coin += count */
@@ -3076,6 +3115,7 @@ public class quest {
                         ArknightsApplication.LOGGER.info(
                                 "[finishStoryStage] 条件表解锁 " + storyByCond + " 张（看完 " + stageId + "）");
                     }
+                    unlockRetroStages(UserSyncData, unlockStages, unlockStagesObject);
 
                     reward = new JSONObject(true);
                     hard_unlockStage = new JSONObject(true);

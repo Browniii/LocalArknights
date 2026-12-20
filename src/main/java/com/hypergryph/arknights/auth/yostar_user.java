@@ -64,7 +64,7 @@ public class yostar_user {
         String nickName = "";
         String phone = userDao.queryPhoneBySecret(token);
         long ts = ArknightsApplication.getTimestamp();
-        nickName = userDao.queryNickNameBySecret(token);
+        try { String n = userDao.queryNickNameBySecret(token); if (n != null) nickName = n; } catch (Exception ignored) { }
         JSONObject Key_json = new JSONObject();
         JSONArray keys = new JSONArray();
         JSONObject Data = new JSONObject();
@@ -122,10 +122,29 @@ public class yostar_user {
         JSONObject data = new JSONObject();
         JSONObject yostar = new JSONObject();
         JSONObject userInfo = new JSONObject();
-        if (!userDao.queryAccountByPhone(account).isEmpty()) {
+        if (account == null || account.isEmpty() || token == null || token.isEmpty()) {
+            response.setStatus(400);
+            result.put("Code", 400);
+            result.put("Msg", "missing account");
+            return result;
+        }
+        // 账号在 /yostar/get-auth 里按 e-mail + PIN 创建；这里只认真正属于这个 e-mail 的 token。
+        // （以前这里会用客户端给的任意 token 直接注册，等于谁都能顶替别人。）
+        String owner = userDao.queryPhoneBySecret(token);
+        if (owner == null || !owner.equalsIgnoreCase(account.trim())) {
+            LOGGER.warn("[user/login] token does not belong to {}", account);
+            result.put("Code", 100403);
+            result.put("Msg", "please log in again");
+            result.put("Data", new JSONObject());
+            return result;
+        }
+        {
             String nickName = "";
-            if (!userDao.queryNickNameBySecret(token).isEmpty()) {
-                nickName = userDao.queryNickNameBySecret(token);
+            try {
+                String n = userDao.queryNickNameBySecret(token);
+                if (n != null) nickName = n;
+            } catch (Exception ignored) {
+                // 新账号还没有 status.nickName
             }
             result.put("Code", 200);
             result.put("Msg", "OK");
@@ -154,9 +173,6 @@ public class yostar_user {
             result.put("Data", data);
             return result;
         }
-        userDao.RegisterAccount(account, token, token);
-        result.put("result", 0);
-        return result;
     }
 
     @PostMapping(
@@ -201,7 +217,7 @@ public class yostar_user {
         long ts = ArknightsApplication.getTimestamp();
         String phone = userDao.queryPhoneBySecret(token);
         String nickName = "";
-        nickName = userDao.queryNickNameBySecret(token);
+        try { String n = userDao.queryNickNameBySecret(token); if (n != null) nickName = n; } catch (Exception ignored) { }
         JSONObject Key_json = new JSONObject();
         JSONArray keys = new JSONArray();
         JSONObject Data = new JSONObject();
@@ -242,6 +258,20 @@ public class yostar_user {
         result.put("Code", 200);
         result.put("Msg", "OK");
         return  result;
+    }
+
+    /** 国际服 SDK 用户点"同意协议"后调用，官方只回 Code 200。 */
+    @PostMapping(
+            value = {"/agreement/confirm"},
+            produces = {"application/json;charset=UTF-8"}
+    )
+    public JSONObject agreementConfirm(HttpServletRequest request) {
+        LOGGER.info("[" + ArknightsApplication.getIpAddr(request) + "] /user/agreement/confirm (YoStar)");
+        JSONObject result = new JSONObject(true);
+        result.put("Code", 200);
+        result.put("Msg", "OK");
+        result.put("Data", new JSONObject());
+        return result;
     }
 
     @PostMapping(

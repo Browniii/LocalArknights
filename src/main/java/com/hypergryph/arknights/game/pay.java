@@ -369,6 +369,9 @@ public class pay {
                 orderIdList.add(orderId);
                 result.put("result", 0);
                 result.put("goodId", GoodId);
+                result.put("quantity", 1);
+                result.put("displayName", order.getString("product_name"));
+                result.put("shopType", "CASH");
                 result.put("receiveItems", receiveItems);
                 result.put("orderIdList", orderIdList);
                 result.put("playerDataDelta", playerDelta(modified));
@@ -394,6 +397,13 @@ public class pay {
                             .checkAvailCount(good, user, gpPath, productId, 1);
                     if (soldOut != null) {
                         result.put("error", soldOut);
+                        if ("oneTime".equals(gpPath[1]) || "level".equals(gpPath[1])) {
+                            // Already delivered and never restocked: drop the duplicate, or the client retries it forever
+                            orderIdDao.DelTable(orderId);
+                            ArknightsApplication.LOGGER.info("[pay] confirmOrder: {}, duplicate order {} removed",
+                                    soldOut, orderId);
+                            return result;
+                        }
                         ArknightsApplication.LOGGER.warn("[pay] confirmOrder: {}，保留订单 {}", soldOut, orderId);
                         return result;
                     }
@@ -426,6 +436,9 @@ public class pay {
                 receiveItems.put("items", items);
                 result.put("result", 0);
                 result.put("goodId", GoodId);
+                result.put("quantity", 1);
+                result.put("displayName", order.getString("product_name"));
+                result.put("shopType", "GP");
                 result.put("receiveItems", receiveItems);
                 result.put("playerDataDelta", playerDelta(modified));
                 if (pmGp != null && !pmGp.isEmpty()) {
@@ -481,8 +494,18 @@ public class pay {
     private JSONArray buildPushMessage() {
         JSONArray pushMessageArray = new JSONArray();
 
+        // 顶部滚动公告：config.json server.marquee，留空（默认）就不推送。
+        String marquee = null;
+        try {
+            marquee = ArknightsApplication.serverConfig.getJSONObject("server").getString("marquee");
+        } catch (Exception ignored) {
+        }
+        if (marquee == null || marquee.trim().isEmpty()) {
+            return pushMessageArray;
+        }
+
         JSONObject dataPayload = new JSONObject();
-        dataPayload.put("content", "Welcome to Local Arknights!这是一个开源项目,如果你为它付费了,那你一定被骗了");
+        dataPayload.put("content", marquee);
         dataPayload.put("loop", 3);
         dataPayload.put("majorVersion", "455");
 
@@ -555,7 +578,16 @@ public class pay {
                 + "] /pay/pollUnconfirmedOrders");
         JSONObject result = new JSONObject(true);
         try {
-            result.put("orderList", paidUnconfirmedOrderIds(secret));
+            // 2.8 客户端要的是 Torappu.UnconfirmedOrderInfo{id, type}，不是订单号字符串：
+            // 发字符串会在客户端反序列化时抛异常（错误号-1），confirmOrder 永远不会被调用，货也就发不出来。
+            JSONArray orderList = new JSONArray();
+            for (Object orderId : paidUnconfirmedOrderIds(secret)) {
+                JSONObject info = new JSONObject(true);
+                info.put("id", orderId);
+                info.put("type", "UNREDEEMED");
+                orderList.add(info);
+            }
+            result.put("orderList", orderList);
         } catch (Exception e) {
             ArknightsApplication.LOGGER.warn("[pay] pollUnconfirmedOrders 查询失败: {}", e.toString());
             result.put("orderList", new JSONArray());

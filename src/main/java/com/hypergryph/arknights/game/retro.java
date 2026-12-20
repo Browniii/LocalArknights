@@ -274,6 +274,18 @@ public class retro {
 
             JSONObject modified = new JSONObject(true);
             modified.put("retro", retroDelta);
+            // The client needs the records of the first stages, or it refuses to enter the event
+            JSONArray opened = new JSONArray();
+            if (quest.unlockRetroStages(userData, null, opened) > 0) {
+                JSONObject stagesDelta = new JSONObject(true);
+                for (int i = 0; i < opened.size(); i++) {
+                    JSONObject stage = opened.getJSONObject(i);
+                    stagesDelta.put(stage.getString("stageId"), stage);
+                }
+                JSONObject dungeonDelta = new JSONObject(true);
+                dungeonDelta.put("stages", stagesDelta);
+                modified.put("dungeon", dungeonDelta);
+            }
             JSONArray pmUnlock = com.hypergryph.arknights.core.function.MedalHelper
                     .syncAndPutDelta(userData, modified, null);
             userDao.setUserData(account.getUid(), userData);

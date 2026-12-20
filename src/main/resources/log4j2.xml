@@ -23,6 +23,8 @@
             <AppenderRef ref="Console"/>
             <AppenderRef ref="File"/>
         </Logger>
+        <!-- GlobalExceptionHandler already logs unknown paths, and leaves out the game's usage reports -->
+        <Logger name="org.springframework.web.servlet.PageNotFound" level="error"/>
         <Root level="info">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="File"/>

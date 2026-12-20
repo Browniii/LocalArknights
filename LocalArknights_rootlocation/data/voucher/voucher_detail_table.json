@@ -9549,8 +9549,8 @@
    "pool": [
     {
      "itemId": "4001",
-     "itemType": "MATERIAL",
-     "itemNum": 1,
+     "itemType": "GOLD",
+     "itemNum": 30000,
      "groupId": "1",
      "sortId": 1
     }
@@ -9732,8 +9732,8 @@
    "pool": [
     {
      "itemId": "4001",
-     "itemType": "MATERIAL",
-     "itemNum": 1,
+     "itemType": "GOLD",
+     "itemNum": 30000,
      "groupId": "1",
      "sortId": 1
     }
@@ -9919,6 +9919,25 @@
    "name": "“神秘动物的口袋”",
    "itemType": "VOUCHER_MGACHA",
    "_source": "capture:getMaterialVoucherDetail"
+  },
+  "randomMaterial_message5": {
+   "api": "getMaterialVoucherDetail",
+   "voucherType": null,
+   "pickNum": 1,
+   "picId": "randomMaterial_message5",
+   "itemList": null,
+   "pool": [
+    {
+     "itemId": "4001",
+     "itemType": "GOLD",
+     "itemNum": 30000,
+     "groupId": "1",
+     "sortId": 1
+    }
+   ],
+   "name": "“雪烬”",
+   "itemType": "VOUCHER_MGACHA",
+   "_source": "estimate: same as message2 and message4"
   },
   "randomMaterial_7d5": {
    "api": "getMaterialVoucherDetail",

@@ -1,3 +1,43 @@
+# LocalArknights (Browniii fork): one-click host or join
+
+A fork of [loongling/LocalArknights](https://github.com/loongling/LocalArknights) (AGPL v3.0) that adds:
+
+- **Global / EN Windows client** support (YoStar SDK login, `rawtcp` fix for the U8 token request)
+- **One small Setup.exe**: pick *Host* or *Join*, it downloads only what that needs and makes a desktop shortcut
+- **Friends over the internet** with a free Cloudflare quick tunnel (or your own named tunnel)
+- **E-mail + PIN logins**: the first code you type for an e-mail becomes its PIN; nobody else can log in as you
+- **Player panel** (`/player`): friends manage *only their own* account (skip tutorial, add/max operators, items, change PIN)
+- **GM panel** (this PC only): CN/EN catalog switch, skip tutorial, auto-skip for new accounts, login banner text
+
+## Install
+
+1. Download **LocalArknights-Setup.exe** from [Releases](../../releases/latest) and run it.
+2. Choose **Host my own server** (tick *Let friends join* to share it) or **Join a friend's server** (paste their address).
+3. Start **LocalArknights** from the desktop shortcut. Windows asks for admin: the proxy needs it to capture the game.
+4. Press **Launch CN** or **Launch EN**. The first time, point it at your `Arknights.exe`.
+
+Host: **Copy Join Address** gives the link to send to friends. The quick-tunnel address changes each time you start.
+Join: **My Account** opens your account page on your friend's server.
+
+Run Setup again to update. Your accounts, `config.json` and launcher settings are kept.
+
+## Safety
+
+- The GM panel and every `/admin` route answer only to the host PC itself, never through the tunnel, proxy or another site.
+- The proxy refuses requests aimed at this PC or the LAN, so friends and phones can only reach the game server.
+- Each install makes its own GM key, database password and proxy certificate. Nothing from the release is shared.
+
+## Build
+
+```
+mvnw -o package -DskipTests                       # server -> target/*.jar
+csc -target:winexe -win32manifest:launcher\app.manifest -r:System.Windows.Forms.dll -r:System.Drawing.dll launcher\Launcher.cs
+csc -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Setup.cs
+python tools/make_release.py                      # dist/LocalArknights-core.zip (secrets stripped)
+```
+
+---
+
 # ArknightsServer
 这是一个明日方舟本地服务端,对应的客户端是CN 2.8.01 Windows|CN 2.8.01 Android|Global 37.7.41 Android,该服务端理论上支持多人游戏.本仓库不提供将数据代理到本地的方法,请自行解决 
 

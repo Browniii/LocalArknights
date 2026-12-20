@@ -450,28 +450,8 @@ public class templateShop {
 
     /** itemId → {活动类型, 活动id}（activity_table.basicInfo 前缀匹配） */
     private static String[] resolveActivityOfItem(String itemId) {
-        if (itemId == null) {
-            return null;
-        }
-        JSONObject basic = activity.activityTable() == null ? null
-                : activity.activityTable().getJSONObject("basicInfo");
-        if (basic == null) {
-            return null;
-        }
-        String best = null;
-        for (String k : basic.keySet()) {
-            if (itemId.equals(k) || itemId.startsWith(k + "_")) {
-                if (best == null || k.length() > best.length()) {
-                    best = k;
-                }
-            }
-        }
-        if (best == null) {
-            return null;
-        }
-        JSONObject info = basic.getJSONObject(best);
-        String type = info == null ? null : info.getString("type");
-        return type == null ? null : new String[]{type, best};
+        // the same lookup as for granting: a rerun's tokens belong to the rerun, not to the original event
+        return ArknightsApplication.resolveActivityOfItem(itemId);
     }
 
     private static JSONObject ensureActivityState(JSONObject user, String type, String actId) {
@@ -582,11 +562,19 @@ public class templateShop {
         JSONObject skin = user.getJSONObject("skin");
         JSONObject charSkins = skin == null ? null : skin.getJSONObject("characterSkins");
         snap.put("characterSkins", charSkins == null ? new JSONObject(true) : com.alibaba.fastjson.JSON.parseObject(charSkins.toJSONString()));
+        snap.put("cosmetics", ArknightsApplication.snapshotNodes(user, COSMETIC_NODES));
         return snap;
     }
 
+    /** 装饰类和消耗品：买到后直接算差异回给客户端，否则要重新登录才看得到 */
+    private static final String[] COSMETIC_NODES = {"consumable", "gallery", "avatar", "background",
+            "homeTheme", "emoticon", "nameCardStyle", "autochessPerm", "medal"};
+
     /** 把本次发放引起的变化并进 modified */
+    @SuppressWarnings("unchecked")
     private static void mergeGranted(JSONObject modified, JSONObject snap, JSONObject user) {
+        modified.putAll(ArknightsApplication.diffNodes(user,
+                (java.util.Map<String, String>) snap.get("cosmetics"), COSMETIC_NODES));
         JSONObject statusBefore = snap.getJSONObject("status");
         JSONObject statusAfter = user.getJSONObject("status");
         if (statusBefore != null && statusAfter != null) {
@@ -610,8 +598,9 @@ public class templateShop {
             for (String k : invAfter.keySet()) {
                 Object a = invAfter.get(k);
                 Object b = invBefore.get(k);
-                if (a instanceof Number && b instanceof Number
-                        && ((Number) a).longValue() != ((Number) b).longValue()) {
+                // b 为 null = 第一次拿到这种物品，同样要告诉客户端
+                if (a instanceof Number && (!(b instanceof Number)
+                        || ((Number) a).longValue() != ((Number) b).longValue())) {
                     inv.put(k, a);
                 }
             }

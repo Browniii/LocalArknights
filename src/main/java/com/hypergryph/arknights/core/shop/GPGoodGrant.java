@@ -41,7 +41,8 @@ public final class GPGoodGrant {
      */
     private static final String[] SNAPSHOT_NODES = {
             "status", "inventory", "consumable", "troop", "building",
-            "skin", "gallery", "dexNav", "homeTheme", "background", "avatar"
+            "skin", "gallery", "dexNav", "homeTheme", "background", "avatar",
+            "emoticon", "nameCardStyle", "autochessPerm", "medal", "limitedBuff"
     };
 
     private GPGoodGrant() {

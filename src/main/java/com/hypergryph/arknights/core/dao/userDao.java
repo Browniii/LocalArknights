@@ -117,7 +117,9 @@ public class userDao {
 
     public static int setUserData(Long uid, JSONObject userData) {
         String sql = "UPDATE account SET user = ? WHERE uid = ?";
-        Object[] params = new Object[]{JSON.toJSONString(userData, new SerializerFeature[]{SerializerFeature.WriteMapNullValue, SerializerFeature.DisableCircularReferenceDetect}), uid};
+        String json = JSON.toJSONString(userData, new SerializerFeature[]{SerializerFeature.WriteMapNullValue, SerializerFeature.DisableCircularReferenceDetect});
+        com.hypergryph.arknights.core.function.LivePush.beforeSave(uid, json);
+        Object[] params = new Object[]{json, uid};
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 

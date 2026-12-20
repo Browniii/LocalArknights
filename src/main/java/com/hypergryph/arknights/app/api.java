@@ -43,6 +43,18 @@ public class api {
 
         return response;
     }
+    @GetMapping("/gate/meta/IOS")
+    public Map<String, Object> prodGateMetaIOS(HttpServletRequest request) {
+        String clientIp = ArknightsApplication.getIpAddr(request);
+
+        ArknightsApplication.LOGGER.info("[/" + clientIp + "] 请求网关信息 /api/gate/meta/IOS");
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("preAnnounceId", "478");
+        response.put("actived", true);
+        response.put("preAnnounceType", 2);
+
+        return response;
+    }
 
     @GetMapping("/game/get_latest")
     public Map<String, Object> getLatestGameInfo(@RequestParam Map<String, String> params) {
@@ -130,10 +142,10 @@ public class api {
         return network;
     }
 
-    @GetMapping("/remote_config/104/prod-download/default/Android/download-remote-config")
-    public JSONObject downloadRemoteConfig(HttpServletRequest request) {
+    @GetMapping("/remote_config/104/prod-download/default/{os}/download-remote-config")
+    public JSONObject downloadRemoteConfig(@PathVariable String os, HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
-        ArknightsApplication.LOGGER.info("[/" + clientIp + "] /api/remote_config/104/prod-download/default/Android/download-remote-config");
+        ArknightsApplication.LOGGER.info("[/" + clientIp + "] /api/remote_config/104/prod-download/default/" + os + "/download-remote-config");
         JSONObject result = new JSONObject();
         result.put("use-assets", false);
         return result;
@@ -144,7 +156,15 @@ public class api {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /api/game/get_latest_game_info");
         String platform = params.get("platform");
-        String clientVersion = ArknightsApplication.serverConfig.getJSONObject("version").getJSONObject(platform).getString("clientVersion");
+        JSONObject versionCfg = ArknightsApplication.serverConfig.getJSONObject("version");
+        JSONObject platCfg = (versionCfg == null || platform == null) ? null : versionCfg.getJSONObject(platform);
+        if (platCfg == null && versionCfg != null && platform != null) {
+            platCfg = versionCfg.getJSONObject(platform.toLowerCase());
+        }
+        if (platCfg == null && versionCfg != null) {
+            platCfg = versionCfg.getJSONObject("Android");
+        }
+        String clientVersion = platCfg == null ? "2.8.01" : platCfg.getString("clientVersion");
         String funcVer = ArknightsApplication.serverConfig.getString("clientFuncVer");
 
        JSONObject response = new JSONObject();

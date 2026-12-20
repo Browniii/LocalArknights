@@ -2034,6 +2034,17 @@ public class charBuild {
         return null;
     }
 
+    /** Operator records and paradox stages of this save. New saves don't have the node until the first unlock. */
+    private static JSONObject troopAddon(JSONObject user) {
+        JSONObject troop = user.getJSONObject("troop");
+        JSONObject addon = troop.getJSONObject("addon");
+        if (addon == null) {
+            addon = new JSONObject(true);
+            troop.put("addon", addon);
+        }
+        return addon;
+    }
+
     @PostMapping(
             value = {"/addonStory/unlock"},
             produces = {"application/json;charset=UTF-8"}
@@ -2073,7 +2084,7 @@ public class charBuild {
                     JSONObject story = new JSONObject(true);
                     story.put("fts", (new Date()).getTime() / 1000L);
                     story.put("rts", (new Date()).getTime() / 1000L);
-                    JSONObject addon = UserSyncData.getJSONObject("troop").getJSONObject("addon");
+                    JSONObject addon = troopAddon(UserSyncData);
                     JSONObject char_data = new JSONObject(true);
                     JSONObject story_1;
                     if (addon.containsKey(charId)) {
@@ -2157,7 +2168,7 @@ public class charBuild {
                     story.put("startTime", (Object)null);
                     story.put("startTimes", 0);
                     story.put("state", 0);
-                    JSONObject addon = UserSyncData.getJSONObject("troop").getJSONObject("addon");
+                    JSONObject addon = troopAddon(UserSyncData);
                     JSONObject result;
                     // 只补齐缺失节点，不能重建 char 节点 —— 原来三个分支都用只含 stage 的
                     // 新对象 put 回去，会把已解锁的密录（story）整个冲掉

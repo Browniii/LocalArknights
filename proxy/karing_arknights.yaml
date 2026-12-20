@@ -1,0 +1,39 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+
+proxies:
+  - name: LocalArknights-PC
+    type: http
+    server: 10.130.166.196
+    port: 8080
+
+proxy-groups:
+  - name: Arknights
+    type: select
+    proxies:
+      - LocalArknights-PC
+      - DIRECT
+
+rules:
+  # Allow downloading mitmproxy CA certificate
+  - DOMAIN,mitm.it,Arknights
+
+  # Keep official game asset CDNs direct (fast downloads)
+  - DOMAIN-SUFFIX,hycdn.cn,DIRECT
+  - DOMAIN,ark-us-static-online.yo-star.com,DIRECT
+
+  # Redirect ONLY Arknights CN API/login/game domains to your PC
+  - DOMAIN-SUFFIX,hypergryph.com,Arknights
+  - DOMAIN,zonai.skland.com,Arknights
+
+  # Redirect ONLY Arknights Global (YoStar) API/login/game domains to your PC
+  - DOMAIN,ak-conf.arknights.global,Arknights
+  - DOMAIN,gs.arknights.global,Arknights
+  - DOMAIN,as.arknights.global,Arknights
+  - DOMAIN,passport.arknights.global,Arknights
+  - DOMAIN,ak-webview.arknights.global,Arknights
+
+  # Everything else on your phone goes 100% DIRECT (normal internet)
+  - MATCH,DIRECT

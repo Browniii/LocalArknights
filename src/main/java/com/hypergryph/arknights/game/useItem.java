@@ -338,7 +338,8 @@ public class useItem {
      */
     private static final String[] PACK_DIFF_NODES = {
             "status", "inventory", "consumable", "skin", "building", "gallery",
-            "avatar", "background", "homeTheme", "troop", "activity"
+            "avatar", "background", "homeTheme", "troop", "activity",
+            "emoticon", "autochessPerm", "nameCardStyle"
     };
 
     private static java.util.Map<String, String> snapshotNodes(JSONObject userData, String[] nodes) {
@@ -375,10 +376,13 @@ public class useItem {
             case 10:  // DIAMOND_SHD → status.diamondShard
                 return new String[]{"status"};
             case 2:   // MATERIAL / CARD_EXP / ITEM_PACK / ACTIVITY_POTENTIAL → inventory
-            case 13:  // EMOTICON_SET
-            case 14:  // AUTOCHESS_SKIN
-            case 16:  // NAME_CARD_SKIN
                 return new String[]{"inventory"};
+            case 13:  // EMOTICON_SET
+                return new String[]{"emoticon"};
+            case 14:  // AUTOCHESS_SKIN
+                return new String[]{"autochessPerm"};
+            case 16:  // NAME_CARD_SKIN
+                return new String[]{"nameCardStyle"};
             case 3:   // 票券：status 字段或 consumable 槽位
                 return new String[]{"status", "consumable"};
             case 5:   // 券类消耗品 → consumable

@@ -973,10 +973,6 @@ public class shop {
         com.hypergryph.arknights.core.shop.ShopPurchase.setCurGroupId(modified, userData, path, groupId);
     }
 
-    @PostMapping(
-            value = {"/buySkinGood"},
-            produces = {"application/json;charset=UTF-8"}
-    )
 
     /**
      * 统一双端源石扣费：androidDiamond / iosDiamond 必须同步扣减，
@@ -1002,6 +998,10 @@ public class shop {
     }
 
 
+    @PostMapping(
+            value = {"/buySkinGood"},
+            produces = {"application/json;charset=UTF-8"}
+    )
     public JSONObject buySkinGood(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /shop/buySkinGood");
@@ -2825,6 +2825,10 @@ public class shop {
             modified.remove("troop");
             modified.remove("dexNav");
             modified.remove("status");
+            JSONObject repStatus = diffChanged(JSONObject.parseObject(before.get("status")), userData.getJSONObject("status"));
+            if (!repStatus.isEmpty()) {
+                modified.put("status", repStatus);
+            }
             JSONObject epgsDelta = new JSONObject(true);
             JSONObject epgsOne = new JSONObject(true);
             epgsOne.put("info", info);
@@ -3023,8 +3027,10 @@ public class shop {
         shopDelta.put("SOCIAL", socialShopDelta);
         modified.put("shop", shopDelta);
 
-        modified.remove("troop");
-        modified.remove("dexNav");
+        if (charId == null) {       // a bought operator has to reach the game right away
+            modified.remove("troop");
+            modified.remove("dexNav");
+        }
         JSONObject slimStatus = diffChanged(statusSnap, userData.getJSONObject("status"));
         if (slimStatus.isEmpty()) {
             modified.remove("status");

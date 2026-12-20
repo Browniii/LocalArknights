@@ -513,6 +513,80 @@ public class autoChessPerm {
         return result;
     }
 
+    private static final java.util.Set<String> VOICES = java.util.Set.of("NONE", "JP", "CN_MANDARIN", "EN", "KR",
+            "CN_TOPOLECT", "LINKAGE", "ITA", "GER", "RUS", "FRE", "SPA");
+
+    /** Request: {"skinId"} */
+    @PostMapping(value = {"/chooseSkin"}, produces = {"application/json;charset=UTF-8"})
+    public JSONObject chooseSkin(@RequestHeader(value = "secret", required = false) String secret,
+                                 @RequestBody JSONObject jsonBody, HttpServletResponse response) {
+        return changeSkin(secret, jsonBody, response, false);
+    }
+
+    /** Request: {"skinId", "voiceLan"} */
+    @PostMapping(value = {"/chooseSkinVoice"}, produces = {"application/json;charset=UTF-8"})
+    public JSONObject chooseSkinVoice(@RequestHeader(value = "secret", required = false) String secret,
+                                      @RequestBody JSONObject jsonBody, HttpServletResponse response) {
+        return changeSkin(secret, jsonBody, response, true);
+    }
+
+    private JSONObject changeSkin(String secret, JSONObject jsonBody, HttpServletResponse response, boolean voice) {
+        String skinId = jsonBody.getString("skinId");
+        String voiceLan = jsonBody.getString("voiceLan");
+        List<Account> accounts = userDao.queryAccountBySecret(secret);
+        if (accounts.size() != 1) {
+            return acpFail(0L, secret, response, "账户验证失败");
+        }
+        long uid = accounts.get(0).getUid();
+        synchronized (ArknightsApplication.userLock(uid)) {
+            accounts = userDao.queryAccountBySecret(secret);
+            if (accounts.size() != 1) {
+                return acpFail(uid, secret, response, "账户验证失败");
+            }
+            Account account = accounts.get(0);
+            if (account.getBan() == 1L) {
+                response.setStatus(500);
+                return createErrorResponse(403, "账号已被封禁");
+            }
+            JSONObject user = JSONObject.parseObject(account.getUser());
+            JSONObject perm = ensurePath(user, "autochessPerm");
+            JSONObject skin = skinId == null ? null : ensurePath(perm, "skins").getJSONObject(skinId);
+            if (skin == null || (voice && (voiceLan == null || !VOICES.contains(voiceLan)))) {
+                ArknightsApplication.LOGGER.warn("[autoChessPerm] skin change refused: {}", jsonBody);
+                return acpFail(uid, secret, response, "未拥有该主题: " + skinId);
+            }
+            JSONObject change = new JSONObject(true);
+            if (voice) {
+                skin.put("voiceLan", voiceLan);
+                ensurePath(change, "skins").put(skinId, skin);
+            } else {
+                perm.put("skinSelect", skinId);
+                change.put("skinSelect", skinId);
+            }
+            userDao.setUserData(uid, user);
+            ArknightsApplication.LOGGER.info("[autoChessPerm] uid={} skin={} voice={}", uid, skinId, voiceLan);
+            JSONObject result = new JSONObject(true);
+            result.put("result", 0);
+            ensurePath(result, "playerDataDelta", "deleted");
+            ensurePath(result, "playerDataDelta", "modified").put("autochessPerm", change);
+            return result;
+        }
+    }
+
+    /**
+     * Request: {"actId", "charId"}. The client reads assistList without a null check: without the list it
+     * drops back to the login screen. Always empty, because setChessPoolAssist (using the pick) doesn't exist yet.
+     */
+    @PostMapping(value = {"/getFriendCharAssistList"}, produces = {"application/json;charset=UTF-8"})
+    public JSONObject getFriendCharAssistList() {
+        JSONObject result = new JSONObject(true);
+        result.put("result", 0);
+        result.put("assistList", new JSONArray());
+        ensurePath(result, "playerDataDelta", "modified");
+        ensurePath(result, "playerDataDelta", "deleted");
+        return result;
+    }
+
     private JSONObject createErrorResponse(int code, String message) {
         JSONObject result = new JSONObject();
         result.put("result", code);

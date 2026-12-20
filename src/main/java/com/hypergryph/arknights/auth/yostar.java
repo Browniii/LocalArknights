@@ -226,43 +226,37 @@ public class yostar {
     )
     public JSONObject getAuth(@RequestBody JSONObject auth, HttpServletRequest request, HttpServletResponse response) {
         String clientIp = ArknightsApplication.getIpAddr(request);
-        LOGGER.info("[" + clientIp + "] /yostar/get-auth");
-        LOGGER.info("YoStar auth " + auth);
+        String account = auth.getString("Account");
+        String code = auth.getString("Code");
+        LOGGER.info("[" + clientIp + "] /yostar/get-auth " + YostarPin.normalize(account)); // never log the code: it is the PIN
 
         JSONObject result = new JSONObject(true);
         if (!ArknightsApplication.enableServer) {
-            response.setStatus(400);
-            result.put("result", 4);
-            result.put("errMsg", "server is closed");
-            return result;
+            return sdkError(result, "server is closed");
         }
-        String Account = auth.getString("Account");
-        String Code = auth.getString("Code");
-        String token = DigestUtils.md5DigestAsHex((Account + Key).getBytes());
+        boolean viaMail = mailerEnabled();
+        if (viaMail && !verifyCode(account, code)) {
+            return sdkError(result, "code is not match");
+        }
+        // 没有邮件服务时：首次登录输入的验证码就是这个账号的 PIN，之后必须一致（见 YostarPin）
+        YostarPin.Result r = YostarPin.signIn(account, code, !viaMail, true);
+        if (r.error != null) {
+            return sdkError(result, r.error);
+        }
         JSONObject data = new JSONObject();
-        if (mailerEnabled()) {
-            if (!verifyCode(Account, Code)) {
-                response.setStatus(400);
-                result.put("result", 4);
-                result.put("errMsg", "code is not match");
-            }
-            else {
-                result.put("Code", 200);
-                result.put("Msg", "OK");
-                data.put("UID", Account);
-                data.put("Token", token);
-                data.put("Account", Account);
-                result.put("Data", data);
-            }
-        }
-        else {
-            result.put("Code", 200);
-            result.put("Msg", "OK");
-            data.put("UID", Account);
-            data.put("Token", token);
-            data.put("Account", Account);
-            result.put("Data", data);
-        }
-        return  result;
+        result.put("Code", 200);
+        result.put("Msg", "OK");
+        data.put("UID", YostarPin.normalize(account));
+        data.put("Token", r.secret);
+        data.put("Account", YostarPin.normalize(account));
+        result.put("Data", data);
+        return result;
+    }
+
+    private static JSONObject sdkError(JSONObject result, String msg) {
+        result.put("Code", 100403);
+        result.put("Msg", msg);
+        result.put("Data", new JSONObject());
+        return result;
     }
 }

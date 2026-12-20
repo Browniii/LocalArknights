@@ -645,7 +645,7 @@ public class ArknightsApplication {
      *   <li>都推不出 → null（调用方落 {@code activity.default.<itemId>.coin} 并 WARN 标 UNVERIFIED）。</li>
      * </ol>
      */
-    private static String[] resolveActivityOfItem(String itemId) {
+    public static String[] resolveActivityOfItem(String itemId) {
         if (itemId == null || itemId.isEmpty()) {
             return null;
         }

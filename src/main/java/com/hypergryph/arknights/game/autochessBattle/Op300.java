@@ -258,7 +258,7 @@ final class Op300 {
             out.writeInt(acct.level);              // level（i32；官方 111/89/15/18 = 账号等级）
             writeStr(out, acct.nameCardSkin);      // nameCardSkin（账号 nameCardStyle.skin.selected）
             out.writeByte(0);                      // nameCardSkinTmpl（u8；官方 4 人全 0）
-            writeStr(out, "ac_n_initial");         // autoChessSkin（官方 P2/P3；P0/P1 是 ac_n_iron，来源未知）
+            writeStr(out, acct.autoChessSkin);     // autoChessSkin（存档 autochessPerm.skinSelect）
             writeBannedUnits(out, pool, bans, acct);
             com.hypergryph.arknights.ArknightsApplication.LOGGER.info(
                     "[autochess][battle] profile[" + k + "] band=" + band
@@ -580,6 +580,7 @@ final class Op300 {
     static final class Acct {
         int level;
         String nameCardSkin = "nc_rhodes_default";
+        String autoChessSkin = "ac_n_initial";
         java.util.Map<String, Build> chars = new java.util.HashMap<>();
     }
 
@@ -620,6 +621,11 @@ final class Op300 {
                 if (sel != null && !sel.isEmpty()) {
                     a.nameCardSkin = sel;
                 }
+            }
+            JSONObject perm = user.getJSONObject("autochessPerm");
+            String theme = perm == null ? null : perm.getString("skinSelect");
+            if (theme != null && !theme.isEmpty()) {
+                a.autoChessSkin = theme;
             }
             JSONObject troop = user.getJSONObject("troop");
             JSONObject chars = troop == null ? null : troop.getJSONObject("chars");

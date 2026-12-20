@@ -43,12 +43,13 @@ public class account {
 
         // 按 Host 头区分国服 / 国际服：例如 gs.arknights.global:8443 就是国际服。
         // 国际服的 clientVersion / resVersion 跟国服配置对不上，不能套用同一套版本校验。
-        String host = request.getHeader("Host");
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("host");
-        }
+        // 代理会把 Host 改写成 127.0.0.1:10029，原始域名放在 X-Forwarded-Host，所以先看它。
+        String host = request.getHeader("X-Lark-Host"); // set by our proxy, survives Cloudflare
         if (host == null || host.isEmpty()) {
             host = request.getHeader("X-Forwarded-Host");
+        }
+        if (host == null || host.isEmpty()) {
+            host = request.getHeader("Host");
         }
         if (host == null || host.isEmpty()) {
             host = request.getServerName();
@@ -86,24 +87,25 @@ public class account {
                     return result;
                 }
             } else {
-                if (!sameVersion(clientVersion, versionCfg.getJSONObject("global_Android").getString("clientVersion"))) {
-                    result.put("result", 2);
-                    result.put("error", "客户端版本需要更新");
-                    return result;
-                } else if (platform == 2 && !sameVersion(assetsVersion, versionCfg.getJSONObject("global_Windows").getString("resVersion"))) {
-                    result.put("result", 4);
-                    result.put("error", "资源需要更新");
-                    return result;
-                } else if (platform == 1 && !sameVersion(assetsVersion, versionCfg.getJSONObject("global_Android").getString("resVersion"))) {
-                    result.put("result", 4);
-                    result.put("error", "资源需要更新");
-                    return result;
+                // 国际服的资源直接从 YoStar CDN 下载（代理不改 ak-conf / 资源域名），版本由官方决定，
+                // 本地服务端没法让客户端"更新"到配置里的版本。版本不一致只记日志、照常放行，
+                // 否则每次官方更新客户端都会卡在"客户端版本过旧"。
+                String cfgKey = platform == 2 ? "global_Windows" : "global_Android";
+                JSONObject gv = versionCfg.getJSONObject(cfgKey);
+                if (gv != null && (!sameVersion(clientVersion, gv.getString("clientVersion"))
+                        || !sameVersion(assetsVersion, gv.getString("resVersion")))) {
+                    LOGGER.info("[login] 国际服版本与 config.version.{} 不一致（放行）: client={} res={} (config {} / {})",
+                            cfgKey, clientVersion, assetsVersion, gv.getString("clientVersion"), gv.getString("resVersion"));
                 }
             }
 
             if (((Account) Accounts.get(0)).getUser().equals("{}")) {
                 // 用「按当前时间归一」的模板生成，避免签到组/剿灭期次等时间快照过期
                 JSONObject userData = ArknightsApplication.newUserDataFromTemplate();
+                if (com.hypergryph.arknights.core.function.TutorialSkip.autoSkipForNewAccounts()) {
+                    com.hypergryph.arknights.core.function.TutorialSkip.apply(userData);
+                    LOGGER.info("[login] uid={} 新账号已自动跳过新手教程 (server.skipTutorial)", uid);
+                }
                 userDao.setUserData(uid, userData);
                 LOGGER.info("[login] uid={} 新账号存档已按当前时间归一（签到组/剿灭/赛季/活动）", uid);
             }
@@ -327,6 +329,7 @@ public class account {
                 }
                 // **获取用户数据**
                 Account user = accounts.get(0);
+                com.hypergryph.arknights.core.function.LivePush.loadedEverything(user.getUid());
                 // **解析用户数据**
                 JSONObject UserSyncData;
                 try {
@@ -997,6 +1000,9 @@ public class account {
                 LOGGER.info("[account] 补齐模板商店节点 tshop.{}", shopId);
             }
         }
+        if (com.hypergryph.arknights.core.function.CollabActivityHelper.ensureCollabActivities(userData, nowSec)) {
+            changed = true;
+        }
         return changed;
     }
 
@@ -1220,12 +1226,12 @@ public class account {
     public JSONObject SyncPushMessage(@RequestHeader(value = "secret", required = false) String secret,
                                       @RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
-        LOGGER.info("[/" + clientIp + "] /account/syncPushMessage");
         JSONObject result = new JSONObject();
         long now = ArknightsApplication.getTimestamp();
         result.put("now", now);
-        result.put("next", now + 60);
+        result.put("next", now + com.hypergryph.arknights.core.function.LivePush.POLL_SECONDS);
         JSONObject modified = new JSONObject(true);
+        JSONObject deleted = new JSONObject(true);
         // 客户端每 60s 轮询一次：把每日/每周重置放在这里，玩家不重登也能在 04:00 后拿到新任务
         try {
             java.util.List<Account> accounts = userDao.queryAccountBySecret(secret);
@@ -1248,6 +1254,8 @@ public class account {
                         modified.put("mission", userData.getJSONObject("mission"));
                         LOGGER.info("[syncPushMessage] 每日/每周任务已重置并推送");
                     }
+                    com.hypergryph.arknights.core.function.LivePush
+                            .deliver(account.getUid(), userData, modified, deleted);
                 }
             }
         } catch (Exception e) {
@@ -1255,7 +1263,7 @@ public class account {
         }
         JSONObject playerDataDelta = new JSONObject();
         playerDataDelta.put("modified", modified);
-        playerDataDelta.put("deleted", new JSONObject());
+        playerDataDelta.put("deleted", deleted);
         result.put("playerDataDelta", playerDataDelta);
         return result;
     }

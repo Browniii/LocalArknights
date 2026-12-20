@@ -38,6 +38,6 @@ public class common {
     public JSONObject version(HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /common/version (YoStar)");
-        return IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/yostar/YS_version.json");
+        return IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/yostar/YS_common_version.json");
     }
 }

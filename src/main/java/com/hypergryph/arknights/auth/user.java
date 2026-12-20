@@ -123,7 +123,8 @@ public class user {
 
         if (accounts.size() != 1) {
             JSONObject result = new JSONObject(true);
-            result.put("status", 1);  // 1 = 登录失败
+            // 不能用 1：客户端会把 1 当作“需要安全验证”并打开验证码窗口（本地没有验证码，只会显示加载失败）
+            result.put("status", 100);  // 100 = 登录失败
             result.put("msg", "Invalid account or password");
             return result;
         }

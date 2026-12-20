@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operators - GM panel</title>
+<style>
+:root{
+  --yellow:#FFFA00;--ink:#121212;--panel:#1A1A1A;--field:#1D1D1D;--control:#212121;--second:#383838;--second-h:#484848;
+  --ring:#3A3A3A;--line:#333;--text:#EEE;--title:#F4F4F4;--soft:#C4C4C4;--cap:#9A9A9A;--green:#8CE03C;
+  --e:cubic-bezier(.2,.8,.2,1);--cut:9px;
+  --s6:#FF8A1F;--s5:#FFD54A;--s4:#C9A6F5;--s3:#4FB7F5;--s2:#B7D84B;--s1:#BDBDBD;
+}
+*{box-sizing:border-box;border-radius:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font:13px/1.35 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:1px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;height:56px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:var(--title);line-height:1}
+header a{color:var(--cap);font-size:11px;letter-spacing:.06em;text-decoration:none;text-transform:uppercase}
+header a:hover{color:var(--yellow)}
+.tabs{display:flex;height:100%}
+.tabs button{position:relative;padding:0 18px;height:100%;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--cap)}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{color:var(--title)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--yellow);animation:mid .2s var(--e)}
+.tabs .num{font-weight:400;margin-left:6px;color:var(--cap)}
+@keyframes mid{from{clip-path:inset(0 50%)}}
+.grow{flex:1}
+select,input[type=number],input[type=search]{height:30px;background:var(--control);border:1px solid var(--ring);padding:0 8px;min-width:0}
+select:hover,input:hover{border-color:#5a5a5a}
+input[type=search]::-webkit-search-cancel-button{filter:invert(1)}
+
+/* filters */
+#filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:var(--field);border-bottom:1px solid var(--line)}
+#q{width:200px}
+#filters select{max-width:170px}
+.chips{display:flex}
+.chips button{height:30px;min-width:32px;padding:0 8px;background:var(--control);border:1px solid var(--ring);margin-left:-1px;color:var(--soft)}
+.chips button:hover{background:var(--second)}
+.chips button[aria-pressed=true]{background:var(--yellow);color:var(--ink);font-weight:700;border-color:var(--yellow)}
+#count{color:var(--cap);text-align:right;min-width:150px}
+#dir{width:86px}
+.btn{height:30px;padding:0 12px;background:var(--second);letter-spacing:.03em;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);transition:background .22s;white-space:nowrap}
+.btn:hover{background:var(--second-h)}
+.btn:active{transform:scale(.965)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;min-height:0}
+#list{overflow-y:auto;padding:12px 16px 40px;scrollbar-color:#555 transparent;user-select:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+
+/* operator tile */
+.op{position:relative;background:#262626;text-align:left;content-visibility:auto;contain-intrinsic-size:96px 138px;border:1px solid transparent;transition:background .15s;display:block;width:100%}
+.op:hover{background:#333}
+.op .box{display:block;position:relative;aspect-ratio:1;background:#1b1b1b;border-bottom:3px solid var(--s)}
+.op img{display:block;width:100%;height:100%;object-fit:contain}
+.op .nm{display:block;padding:3px 5px 0;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .st{display:flex;justify-content:space-between;gap:4px;padding:0 5px 4px;font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden}
+.op .box span{position:absolute;background:rgba(18,18,18,.86);padding:1px 5px;font-size:11px}
+.op .tag{top:0;left:0;font-weight:600}
+.op .pot{top:0;right:0}
+.op .ms{right:0;bottom:0;letter-spacing:.04em}
+.op.sel{border-color:var(--yellow);background:#3a3912}
+.op.sel .tag{background:var(--yellow);color:var(--ink)}
+.op.max .lv{color:var(--green)}
+.s6{--s:var(--s6)}.s5{--s:var(--s5)}.s4{--s:var(--s4)}.s3{--s:var(--s3)}.s2{--s:var(--s2)}.s1{--s:var(--s1)}
+
+/* collection */
+#kinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#kinds button{width:150px;padding:7px 10px;background:var(--panel);text-align:left;border-left:3px solid #2a2a2a}
+#kinds button:hover{background:#262626}
+#kinds button[aria-pressed=true]{border-left-color:var(--yellow);background:#2a2a2a}
+#kinds b{display:block;font-weight:600;white-space:nowrap}
+#kinds i{display:block;height:2px;background:#3a3a3a;margin-top:5px}
+#kinds i::after{content:"";display:block;height:100%;width:var(--p);background:var(--yellow)}
+#things{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.th{position:relative;display:flex;min-height:58px;background:#262626;text-align:left;border:1px solid transparent;content-visibility:auto;contain-intrinsic-size:250px 58px;width:100%}
+.th:hover{background:#333}
+.th img{width:56px;height:56px;object-fit:contain;background:#1b1b1b;flex:none}
+.th span{min-width:0;padding:9px 10px;flex:1}
+.th b,.th small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th small{color:var(--cap);font-size:11px}
+.th.has{cursor:default}
+.th.has b{color:var(--cap);font-weight:400}
+.th.has b::after{content:" / owned";color:var(--green)}
+.th em{position:absolute;top:0;right:0;background:#4b2a08;color:#ffc182;font-size:11px;font-style:normal;padding:0 5px}
+.th.sel{border-color:var(--yellow);background:#3a3912}
+
+/* side panel */
+aside{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto;min-height:0}
+#info{height:112px;padding:10px 14px;border-bottom:1px solid var(--line);overflow:hidden;background:var(--field)}
+#info b{font-size:15px;color:var(--title)}
+#info p{margin:3px 0 0;color:var(--soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#info .wrap{white-space:normal}
+#form{overflow-y:auto;padding:10px 14px;scrollbar-color:#555 transparent}
+.row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;min-height:34px}
+.row>.label{white-space:nowrap}
+.seg{display:flex}
+.seg button{flex:1;height:28px;min-width:0;background:var(--control);border:1px solid var(--ring);margin-left:-1px;color:var(--soft);font-size:12px}
+.seg button:first-child{flex:1.5}
+.seg button:hover{background:var(--second)}
+.seg button[aria-pressed=true]{background:#E4E5E0;color:var(--ink);font-weight:700;border-color:#E4E5E0}
+.seg button.keep[aria-pressed=true]{background:#4a4a4a;color:var(--text);border-color:#4a4a4a}
+.lvl{display:grid;grid-template-columns:1fr 62px;gap:6px}
+.lvl input{height:28px;text-align:center}
+.lvl input:disabled{opacity:.35}
+h2{margin:10px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cap);font-weight:600;display:flex;gap:8px;align-items:center}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+h2:first-child{margin-top:0}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.check input{accent-color:var(--yellow);width:16px;height:16px;margin:1px 0 0;flex:none}
+.check small{display:block;color:var(--cap)}
+.hint{color:var(--soft);font-size:12px;margin:4px 0 8px}
+footer{border-top:1px solid var(--line);padding:10px 14px 12px;background:var(--field)}
+#preview{height:88px;overflow-y:auto;font-size:12px;color:var(--soft);scrollbar-color:#555 transparent}
+#preview b{color:var(--title);font-size:14px}
+#preview ul{margin:3px 0 0;padding:0;list-style:none}
+#go{width:100%;height:40px;background:linear-gradient(#FFFC6B,#FFFA00 38%,#E9CF12);color:var(--ink);font-weight:700;letter-spacing:.05em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);margin-top:8px;transition:filter .22s}
+#go:hover{filter:brightness(1.08)}#go:active{transform:scale(.985)}
+#go:disabled{background:#3a3a3a;color:#8a8a8a;filter:none;cursor:default;transform:none}
+
+/* history + message */
+#history{position:fixed;top:57px;right:0;width:372px;max-height:70vh;overflow:auto;background:#1E1E1E;border:1px solid #3D3D3D;box-shadow:0 18px 40px rgba(0,0,0,.6);z-index:30;padding:12px 14px;animation:top .18s var(--e)}
+@keyframes top{from{clip-path:inset(0 0 100% 0)}}
+#history li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+#history ul{list-style:none;margin:8px 0 0;padding:0}
+#history li span{flex:1;min-width:0}
+#history li .btn{width:84px}
+#history small{display:block;color:var(--cap)}
+.btn.arm{background:#7a2325}
+#msg{position:fixed;left:16px;bottom:16px;max-width:560px;background:#E4E5E0;color:var(--ink);padding:10px 38px 10px 14px;z-index:40;border-left:4px solid var(--yellow);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#msg.bad{border-left-color:#E5383B}
+#msg button{position:absolute;right:6px;top:4px;width:26px;height:26px;font-size:17px}
+/* items */
+#groups{display:flex;flex-wrap:wrap;margin-bottom:12px;padding-left:1px}
+#stuff{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.it{contain-intrinsic-size:104px 150px}
+.it .box{border-bottom-color:var(--s,#777)}
+.it img{padding:8px}
+.it .have{right:0;bottom:0;font-weight:600}
+.it .nm{white-space:normal;height:37px;line-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500;margin-bottom:3px;padding-bottom:0}
+#amount{width:100%;height:36px;font-size:16px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+.wide{width:100%;height:34px;background:#E4E5E0;color:var(--ink);font-weight:700}
+.wide:hover{background:#fff}
+.wide:disabled{background:#2b2b2b;color:var(--cap);font-weight:400;cursor:default;transform:none}
+.empty{padding:60px 0;text-align:center;color:var(--cap)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 320px}header{gap:10px}.tabs button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition-duration:0s!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><a href="/admin/panel">GM panel /</a><h1>Operators</h1></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-view="train">Train<span class="num" id="nOwned"></span></button>
+    <button role="tab" data-view="recruit">Recruit<span class="num" id="nMissing"></span></button>
+    <button role="tab" data-view="items">Items</button>
+    <button role="tab" data-view="collection">Collection</button>
+  </div>
+  <div class="grow"></div>
+  <select id="account" aria-label="Account"></select>
+  <button class="btn" id="undo" aria-expanded="false">Undo / history</button>
+</header>
+
+<div id="filters">
+  <input type="search" id="q" placeholder="Search ( / )" aria-label="Search" autocomplete="off">
+  <div class="chips opf" id="stars" role="group" aria-label="Rarity"></div>
+  <div class="chips opf" id="classes" role="group" aria-label="Class"></div>
+  <select class="opf" id="branch" aria-label="Branch"></select>
+  <select class="opf" id="faction" aria-label="Faction"></select>
+  <select class="opf ownf" id="need" aria-label="Not finished">
+    <option value="">Finished or not</option><option value="lv">Below max level</option><option value="e2">Not at last promotion</option>
+    <option value="sk">Skills below 7</option><option value="m3">Mastery missing</option><option value="mod">Modules missing</option>
+    <option value="pot">Potential missing</option><option value="tr">Trust below 200%</option></select>
+  <select class="opf" id="sort" aria-label="Sort by"></select>
+  <button class="btn opf" id="dir" aria-label="Sort direction"></button>
+  <label class="check colf" style="padding:0"><input type="checkbox" id="missing" checked>Missing only</label>
+  <label class="check colf" style="padding:0" id="limitedBox"><input type="checkbox" id="limited">Limited only</label>
+  <button class="btn" id="reset">Clear filters</button>
+  <span class="grow"></span>
+  <span id="count" class="num"></span>
+  <button class="btn" id="all">Select shown</button>
+  <button class="btn" id="none">Deselect</button>
+</div>
+
+<main>
+  <div id="list">
+    <div id="grid"></div>
+    <div id="itemsBox" hidden><div id="groups" class="chips" role="group" aria-label="Kind of item"></div><div id="stuff"></div></div>
+    <div id="coll" hidden><div id="kinds"></div><div id="things"></div></div>
+    <div class="empty" id="empty">Loading...</div>
+  </div>
+  <aside>
+    <div id="info"></div>
+    <div id="form"></div>
+    <footer><div id="preview" aria-live="polite"></div><button id="go" disabled>Apply</button></footer>
+  </aside>
+</main>
+<div id="history" hidden></div>
+<div id="msg" role="status" hidden></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+
+const CLASSES = {PIONEER:"Vanguard",WARRIOR:"Guard",TANK:"Defender",SNIPER:"Sniper",CASTER:"Caster",MEDIC:"Medic",SUPPORT:"Supporter",SPECIAL:"Specialist"};
+const SHORT = {PIONEER:"VAN",WARRIOR:"GRD",TANK:"DEF",SNIPER:"SNP",CASTER:"CST",MEDIC:"MED",SUPPORT:"SUP",SPECIAL:"SPC"};
+const BRANCH = {
+ pioneer:"Pioneer",charger:"Charger",tactician:"Tactician",bearer:"Standard Bearer",agent:"Agent",counsellor:"Strategist",
+ centurion:"Centurion",fighter:"Fighter",artsfghter:"Arts Fighter",instructor:"Instructor",lord:"Lord",sword:"Swordmaster",musha:"Soloblade",
+ fearless:"Dreadnought",librator:"Liberator",reaper:"Reaper",crusher:"Crusher",hammer:"Earthshaker",primguard:"Primal Guard",mercenary:"Mercenary",
+ protector:"Protector",guardian:"Guardian",unyield:"Juggernaut",artsprotector:"Arts Protector",duelist:"Duelist",fortress:"Fortress",
+ shotprotector:"Sentry Protector",primprotector:"Primal Protector",
+ fastshot:"Marksman",closerange:"Heavyshooter",aoesniper:"Artilleryman",longrange:"Deadeye",reaperrange:"Spreadshooter",siegesniper:"Besieger",
+ bombarder:"Flinger",hunter:"Hunter",loopshooter:"Loopshooter",skywalker:"Skyranger",skybreaker:"Skybreaker",supportiveranger:"Skirmisher",
+ mechanizedrifleman:"Emplacement Shooter",
+ corecaster:"Core Caster",splashcaster:"Splash Caster",funnel:"Mech-Accord Caster",phalanx:"Phalanx Caster",mystic:"Mystic Caster",
+ chain:"Chain Caster",blastcaster:"Blast Caster",primcaster:"Primal Caster",soulcaster:"Shaper Caster",
+ physician:"Medic",ringhealer:"Multi-Target Medic",healer:"Therapist",wandermedic:"Wandering Medic",incantationmedic:"Incantation Medic",
+ chainhealer:"Chain Medic",watchman:"Watchman",
+ slower:"Decel Binder",underminer:"Hexer",bard:"Bard",blessing:"Abjurer",summoner:"Summoner",craftsman:"Artificer",ritualist:"Ritualist",dispatcher:"Dispatcher",
+ executor:"Executor",stalker:"Ambusher",pusher:"Push Stroker",hookmaster:"Hookmaster",merchant:"Merchant",traper:"Trapmaster",
+ dollkeeper:"Dollkeeper",geek:"Geek",alchemist:"Alchemist"};
+const ITEM_EN = {"4001":"LMD","4002":"Originite Prime","4003":"Orundum","4004":"Distinction Certificate","4005":"Commendation Certificate","4006":"Purchase Certificate","SOCIAL_PT":"Credits","AP_GAMEPLAY":"Sanity","6001":"Practice Plan","classic_normal_ticket":"Kernel Certificate","EPGS_COIN":"Headhunting Parametric Model","REP_COIN":"Intelligence Certificate","3003":"Pure Gold","3141":"Originium Shard","3401":"Furniture Part","RETRO_COIN":"Record Restoration Token","CRISIS_RUNE_COIN":"Operation Agreement","CRISIS_SHOP_COIN":"Contract Bounty","CRISIS_SHOP_COIN_V2":"Crystal Contract Bounty","STORY_REVIEW_COIN":"Side Story Fragment","7001":"Recruitment Permit","7002":"Expedited Plan","7003":"Headhunting Permit","7004":"10-roll Headhunting Permit","classic_gacha":"Kernel Headhunting Permit","classic_gacha_10":"10-roll Kernel Headhunting Permit","EXTERMINATION_AGENT":"Annihilation skip card","mcardVoucher":"Monthly Card","2001":"Drill Battle Record","2002":"Frontline Battle Record","2003":"Tactical Battle Record","2004":"Strategic Battle Record","3301":"Skill Summary 1","3302":"Skill Summary 2","3303":"Skill Summary 3","mod_unlock_token":"Module Data Block","mod_update_token_1":"Data Supplement Stick","mod_update_token_2":"Data Supplement Instrument","32001":"Chip Catalyst","30155":"Nucleic Crystal Sinter","30145":"Crystalline Electronic Unit","30135":"D32 Steel","30125":"Bipolar Nanoflake","30115":"Polymerization Preparation","31084":"Cyclicene Prefab","31083":"Aggregate Cyclicene","31074":"Solidified Fiber Board","31073":"Fuscous Fiber","31064":"Transmuted Salt Agglomerate","31063":"Transmuted Salt","31054":"Cutting Fluid Solution","31053":"Compound Cutting Fluid","31044":"Refined Solvent","31043":"Semi-Synthetic Solvent","31034":"Crystalline Circuit","31033":"Crystalline Component","31024":"Incandescent Alloy Block","31023":"Incandescent Alloy","31014":"Polymerized Gel","31013":"Coagulating Gel","30074":"White Horse Kohl","30073":"Loxic Kohl","30084":"Manganese Trihydrate","30083":"Manganese Ore","30094":"Grindstone Pentahydrate","30093":"Grindstone","30104":"RMA70-24","30103":"RMA70-12","30014":"Purified Orirock","30013":"Orirock Cluster","30012":"Orirock Cube","30011":"Orirock","30064":"Optimized Device","30063":"Integrated Device","30062":"Device","30061":"Damaged Device","30034":"Polyester Lump","30033":"Polyester Pack","30032":"Polyester","30031":"Ester","30024":"Sugar Lump","30023":"Sugar Pack","30022":"Sugar","30021":"Sugar Substitute","30044":"Oriron Block","30043":"Oriron Cluster","30042":"Oriron","30041":"Oriron Shard","30054":"Keton Colloid","30053":"Aketon","30052":"Polyketon","30051":"Diketon","3133":"Reinforced Building Material","3132":"Concrete Building Material","3131":"Light Building Material","3114":"Carbon Pack","3113":"Carbon Brick","3112":"Carbon Stick","3105":"Keel","voucher_levelmax_6":"6-star max level voucher","voucher_levelmax_5":"5-star max level voucher","voucher_levelmax_4":"4-star max level voucher","voucher_elite_II_6":"6-star Elite 2 voucher","voucher_elite_II_5":"5-star Elite 2 voucher","voucher_elite_II_4":"4-star Elite 2 voucher","voucher_skill_specialLevelMax_6":"6-star mastery voucher","voucher_skill_specialLevelMax_5":"5-star mastery voucher","voucher_skill_specialLevelMax_4":"4-star mastery voucher","voucher_skin":"Outfit voucher","3211":"Vanguard Chip","3212":"Vanguard Chip Pack","3213":"Vanguard Dualchip","3221":"Guard Chip","3222":"Guard Chip Pack","3223":"Guard Dualchip","3231":"Defender Chip","3232":"Defender Chip Pack","3233":"Defender Dualchip","3241":"Sniper Chip","3242":"Sniper Chip Pack","3243":"Sniper Dualchip","3251":"Caster Chip","3252":"Caster Chip Pack","3253":"Caster Dualchip","3261":"Medic Chip","3262":"Medic Chip Pack","3263":"Medic Dualchip","3271":"Supporter Chip","3272":"Supporter Chip Pack","3273":"Supporter Dualchip","3281":"Specialist Chip","3282":"Specialist Chip Pack","3283":"Specialist Dualchip"};
+/* label, test; the first that fits wins */
+const GROUPS = [
+  ["Currency", i => /^(4\d{3}|SOCIAL_PT|AP_GAMEPLAY|EPGS_COIN|REP_COIN|RETRO_COIN|3401|3003|3141|classic_normal_ticket|6001|STORY_REVIEW_COIN|CRISIS_.*)$/.test(i.id)],
+  ["Headhunting", i => /TKT_GACHA|TKT_RECRUIT|TKT_INST|CGACHA|CLASSIC_FES/.test(i.type)],
+  ["EXP and skills", i => i.type === "CARD_EXP" || /^(330\d|mod_u)/.test(i.id)],
+  ["Upgrade materials", i => /^(30|31)\d{3}$/.test(i.id)],
+  ["Chips", i => /^32\d+$/.test(i.id)],
+  ["Base", i => /^31\d\d$/.test(i.id)],
+  ["Sanity", i => /^AP_/.test(i.type)],
+  ["Vouchers", i => /VOUCHER|GIFTPACKAGE|ITEM_PACK|RENAMING|EXTERMINATION/.test(i.type)],
+  ["Operator tokens", i => /^(class_)?p_char_|^tier\d/.test(i.id) || i.type === "ACTIVITY_POTENTIAL"],
+  ["Event and other", () => true]];
+/* operators whose Latin name the game data writes in Cyrillic */
+const LATIN = {char_4208_wintim:"Snegurochka",char_196_sunbr:"Gummy",char_115_headbr:"Zima",char_4245_alga:"Olga",char_194_leto:"Leto",char_4224_turdus:"Ukusik",char_4207_branch:"Vetochki",
+ char_195_glassb:"Istina",char_4223_botany:"Botany",char_4244_tocka:"Toska",char_4055_bgsnow:"Pozemka",char_197_poca:"Rosa",char_4226_veen:"Viy",char_4246_dminon:"Territoriya"};
+const LIMITS = {
+ promoted1:n=>`${n} will be promoted to Elite 1, level 1`, promoted2:n=>`${n} will be promoted to Elite 2, level 1`,
+ level:n=>`${n} stop at their own max level`, skill:n=>`${n} need Elite 1 for skill level 5+`, noSkill:n=>`${n} have no skills`,
+ mastery:n=>`${n} need Elite 2 and skill 7 for mastery`, noMastery:n=>`${n} can't have some of these masteries`,
+ training:n=>`${n} are training in the base, that skill is skipped`, noPotential:n=>`${n} have no potentials`,
+ moduleLevel:n=>`${n} are too low for modules (E2: 6★ Lv60, 5★ Lv50, 4★ Lv40)`, moduleTrust:n=>`${n} need more trust for this module stage (50% / 100%)`,
+ noModule:n=>`${n} have no module`};
+
+const S = {key:"", uid:null, ops:[], owned:{}, backups:[], view:"train", shown:[], sel:new Set(), last:null, kinds:null, kind:"skin",
+  f:{q:"", stars:new Set(), cls:new Set(), branch:"", faction:"", need:"", sort:"rarity", asc:false},
+  set:{phase:null, level:90, skill:null, m:[null,null,null], pot:null, trust:null, mod:null}, raise:true, promote:true, scope:"owned",
+  rec:{pot:5, train:false}, items:null, group:"Currency", amount:1000, busy:false};
+
+const own = o => S.owned[o.id];
+const sum = a => a.reduce((x, y) => x + y, 0);
+/* label, value, "only for operators you have" */
+const SORTS = {
+ rarity:["Rarity", o=>o.stars], level:["Level", o=>own(o).phase*100+own(o).level, 1], mastery:["Mastery", o=>sum(own(o).mastery), 1],
+ module:["Modules", o=>sum(own(o).modules), 1], trust:["Trust", o=>own(o).trust, 1], pot:["Potential", o=>own(o).pot, 1],
+ gain:["Recruited", o=>own(o).gain, 1], cls:["Class", o=>-Object.keys(CLASSES).indexOf(o.prof)], name:["Name", o=>o.en],
+ cost:["DP cost", o=>o.cost], maxHp:["HP", o=>o.maxHp], atk:["ATK", o=>o.atk], def:["DEF", o=>o.def], magicResistance:["RES", o=>o.magicResistance]};
+
+async function api(path, body) {
+  const r = await fetch("/admin/ops/" + path, {method: body ? "POST" : "GET", headers:{GMKey:S.key, "Content-Type":"application/json"}, body: body && JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (j.code !== 200) throw Error(j.msg || j.message || "The server answered with an error (" + r.status + ")");
+  return j;
+}
+function say(text, bad) {
+  const m = $("msg"); m.className = bad ? "bad" : ""; m.hidden = false;
+  m.replaceChildren(text, el("button", {textContent:"×", ariaLabel:"Close", onclick(){ m.hidden = true; }}));
+}
+const icon = id => "/admin/ops/icon?id=" + encodeURIComponent(id);
+const pic = id => "/admin/ops/avatar?id=" + encodeURIComponent(id);
+
+/* ---------- loading ---------- */
+async function load(uid) {
+  try {
+    if (!S.key) {
+      const k = await (await fetch("/admin/local-key")).json();
+      if (k.code !== 200) throw Error("This page only works on the PC that runs the server.");
+      S.key = k.gmKey;
+    }
+    const d = await api("data" + (uid ? "?uid=" + uid : ""));
+    Object.assign(S, {ops:d.operators, owned:d.owned, uid:d.uid, backups:d.backups, kinds:null, items:null});
+    for (const o of S.ops) { o.was = o.en; o.en = LATIN[o.id] || o.en; o.hay = [o.name, o.en, o.was, o.id, CLASSES[o.prof], BRANCH[o.sub], o.faction, ...(o.tags || [])].join(" ").toLowerCase(); }
+    S.sel.clear();
+    $("account").replaceChildren(...d.accounts.map(a => new Option(`${a.nick || "no name yet"} / Lv ${a.level} / ${a.phone}`, a.uid, false, a.uid === d.uid)));
+    fillSelect("branch", "All branches", [...new Set(S.ops.map(o => o.sub))].map(b => [b, BRANCH[b] || b]));
+    fillSelect("faction", "All factions", [...new Set(S.ops.map(o => o.faction))].map(f => [f, f]));
+    if (!d.ready) say("This account has no save yet. Log in to the game with it once first.", true);
+    show(S.view);
+  } catch (e) {
+    $("empty").hidden = false; $("empty").textContent = e.message;
+    if (/starting/.test(e.message)) setTimeout(() => load(uid), 2000);
+  }
+}
+function fillSelect(id, first, rows) {
+  rows.sort((a, b) => a[1].localeCompare(b[1]));
+  $(id).replaceChildren(new Option(first, ""), ...rows.map(r => new Option(r[1], r[0]))); $(id).value = S.f[id];
+}
+
+/* ---------- views ---------- */
+function show(view) {
+  if (S.view !== view) { S.sel.clear(); S.last = null; S.scope = "owned"; $("list").scrollTop = 0; }
+  S.view = view;
+  if (view !== "train" && SORTS[S.f.sort][2]) S.f.sort = "rarity";
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
+  const coll = view === "collection", things = coll || view === "items";
+  document.querySelectorAll(".opf").forEach(e => e.hidden = things || (e.classList.contains("ownf") && view !== "train"));
+  document.querySelectorAll(".colf").forEach(e => e.hidden = !coll);
+  $("grid").hidden = things; $("coll").hidden = !coll; $("itemsBox").hidden = view !== "items";
+  $("sort").replaceChildren(...Object.entries(SORTS).filter(([, v]) => view === "train" || !v[2]).map(([k, v]) => new Option("Sort: " + v[0], k, false, k === S.f.sort)));
+  info(null); form();
+  if (coll && !S.kinds) { S.shown = []; counts(); preview(); loadCollection(); }
+  else if (view === "items" && !S.items) { S.shown = []; counts(); preview(); loadItems(); } else refresh();
+}
+function refresh() { ({collection:drawThings, items:drawItems}[S.view] || drawOps)(); counts(); preview(); }
+
+const missingOf = {
+  lv:(o, r) => r.phase < o.caps.length - 1 || r.level < o.caps.at(-1), e2:(o, r) => r.phase < o.caps.length - 1, sk:(o, r) => r.skill < o.skillMax,
+  m3:(o, r) => o.masteryMax > 0 && r.mastery.some(m => m < 3), mod:(o, r) => o.modules > 0 && (r.modules.length < o.modules || r.modules.some(m => m < 3)),
+  pot:(o, r) => r.pot < o.potMax, tr:(o, r) => r.trust < 200};
+
+function matches(o) {
+  const f = S.f, r = own(o);
+  if (S.view === "train" ? !r : r) return false;
+  if (f.stars.size && !f.stars.has(o.stars) || f.cls.size && !f.cls.has(o.prof) || f.branch && o.sub !== f.branch || f.faction && o.faction !== f.faction) return false;
+  if (S.view === "train" && f.need && !missingOf[f.need](o, r)) return false;
+  return !f.q || o.hay.includes(f.q);
+}
+function keepVisible() { const ids = new Set(S.shown.map(o => o.id)); for (const id of S.sel) if (!ids.has(id)) S.sel.delete(id); }
+function drawOps() {
+  const by = SORTS[S.f.sort][1], dir = S.f.asc ? 1 : -1;
+  S.shown = S.ops.filter(matches).sort((a, b) => {
+    const x = by(a), y = by(b), c = typeof x === "string" ? -x.localeCompare(y) : x - y;
+    return c * dir || b.stars - a.stars || a.order - b.order;
+  });
+  keepVisible();
+  $("grid").replaceChildren(...S.shown.map(tile));
+  $("empty").hidden = S.shown.length > 0;
+  $("empty").textContent = S.view === "recruit" && S.ops.every(own) ? "You have every operator." : "Nothing matches these filters.";
+}
+function tile(o) {
+  const r = own(o), b = el("button", {className:`op s${o.stars}${S.sel.has(o.id) ? " sel" : ""}`});
+  b.dataset.id = o.id; b.setAttribute("aria-pressed", S.sel.has(o.id));
+  const img = el("img", {loading:"lazy", alt:"", src:pic(r ? r.avatar : o.id), draggable:false});
+  img.onerror = () => { if (!img.dataset.again && r && r.avatar !== o.id) { img.dataset.again = 1; img.src = pic(o.id); } else img.style.visibility = "hidden"; };
+  const box = el("span", {className:"box"}, img, el("span", {className:"tag", textContent:SHORT[o.prof]})), st = el("span", {className:"st num"});
+  if (r) {
+    if (!missingOf.lv(o, r)) b.classList.add("max");
+    st.append(el("span", {className:"lv", textContent:`E${r.phase} Lv${r.level}`}), el("span", {textContent:r.trust + "%"}));
+    box.append(el("span", {className:"pot num", textContent:"P" + (r.pot + 1)}));
+    if (sum(r.mastery)) box.append(el("span", {className:"ms num", textContent:"M" + r.mastery.join("")}));
+  } else st.append(BRANCH[o.sub] || o.sub);
+  b.append(box, el("span", {className:"nm", textContent:o.en}), st);
+  return b;
+}
+function counts() {
+  const n = S.ops.filter(own).length;
+  $("nOwned").textContent = n; $("nMissing").textContent = S.ops.length - n;
+  $("count").textContent = `${S.shown.length} shown, ${S.sel.size} selected`;
+  $("dir").textContent = S.f.sort === "name" ? (S.f.asc ? "Z to A" : "A to Z") : S.f.asc ? "Low first" : "High first";
+}
+
+/* ---------- selecting ---------- */
+const nodes = () => [...$({collection:"things", items:"stuff"}[S.view] || "grid").children];
+function pick(e) {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  const all = nodes(), i = all.indexOf(b), from = all.findIndex(n => n.dataset.id === S.last), on = !S.sel.has(b.dataset.id);
+  if (e.shiftKey && from >= 0) all.slice(Math.min(i, from), Math.max(i, from) + 1).forEach(n => mark(n, true));
+  else mark(b, on);
+  S.last = b.dataset.id; selected();
+}
+function mark(n, on) {
+  if (n.classList.contains("has")) return;
+  on ? S.sel.add(n.dataset.id) : S.sel.delete(n.dataset.id);
+  n.classList.toggle("sel", on); n.setAttribute("aria-pressed", on);
+}
+function selected() {
+  const scope = S.sel.size ? "sel" : S.scope === "sel" ? "owned" : S.scope;
+  if (S.view === "train" && scope !== S.scope) { S.scope = scope; form(); }
+  counts(); preview();
+}
+function selectAll(on) { nodes().forEach(n => mark(n, on)); selected(); }
+$("grid").onclick = $("things").onclick = $("stuff").onclick = pick;
+$("all").onclick = () => selectAll(true); $("none").onclick = () => selectAll(false);
+$("stuff").addEventListener("pointerover", e => { const b = e.target.closest("[data-id]"); if (b) info(S.items.find(i => i.id === b.dataset.id)); });
+const hover = e => { const b = e.target.closest("[data-id]"); if (b) info(S.ops.find(o => o.id === b.dataset.id)); };
+$("grid").addEventListener("pointerover", hover); $("grid").addEventListener("focusin", hover);
+
+function info(o) {
+  const box = $("info"), p = (textContent, className = "num") => el("p", {textContent, className});
+  if (S.view === "collection") return box.replaceChildren(el("b", {textContent:"Collection"}),
+    p("Everything that isn't an operator. Unlocks what this account is missing, event and limited ones included. Names come from the Chinese game data.", "wrap"));
+  if (S.view === "items") return o ? box.replaceChildren(el("b", {textContent:o.en || o.name}), o.en ? " " + o.name : "", p(`You have ${o.have === null ? "some, the game keeps these in its event data" : o.have.toLocaleString()}`), p(o.usage || "", "wrap"))
+    : box.replaceChildren(el("b", {textContent:"Items"}), p("Point at an item to see what it is. Click to select one or more, then choose how many to add.", "wrap"));
+  if (!o) return box.replaceChildren(el("b", {textContent:"Point at an operator"}), p("Click to select, Shift+click for a range."), p("Ctrl+A selects everything shown, Esc clears."));
+  const r = own(o), last = `E${o.caps.length - 1} Lv${o.caps.at(-1)}`;
+  box.replaceChildren(el("b", {textContent:o.en}), ` ${o.name}  ${"★".repeat(o.stars)}`,
+    p(`${CLASSES[o.prof]}, ${BRANCH[o.sub] || o.sub} / ${o.pos === "RANGED" ? "Ranged" : o.pos === "MELEE" ? "Melee" : "Any tile"} / ${o.faction}`),
+    p(`At max: HP ${o.maxHp}, ATK ${o.atk}, DEF ${o.def}, RES ${o.magicResistance}, DP ${o.cost}`),
+    p(r ? `E${r.phase} Lv${r.level} of ${last}, skill ${r.skill}, mastery ${r.mastery.join("/") || "none"}` : `Goes up to ${last}`),
+    p(r ? `Trust ${r.trust}%, potential ${r.pot + 1} of ${o.potMax + 1}, modules ${o.modules ? r.modules.join("/") || 0 : "none"}` : `Skills: ${o.skills}, modules: ${o.modules}`));
+}
+
+/* ---------- side form ---------- */
+function seg(label, values, current, set) {
+  return el("div", {className:"row"}, el("span", {className:"label", textContent:label}),
+    el("div", {className:"seg num"}, ...values.map(([v, t]) => {
+      const b = el("button", {textContent:t, className:v === null ? "keep" : "", onclick(){ set(v); form(); preview(); }});
+      b.setAttribute("aria-pressed", v === current); b.setAttribute("aria-label", label + " " + t); return b; })));
+}
+const KEEP = [null, "Keep"], nothing = () => ({phase:null, level:90, skill:null, m:[null,null,null], pot:null, trust:null, mod:null});
+const PRESETS = [
+  ["Max everything", {phase:2, level:90, skill:7, m:[3,3,3], pot:5, trust:200, mod:3}],
+  ["Max level only", {phase:2, level:90}],
+  ["Elite 2, level 1", {phase:2, level:1, skill:7}],
+  ["Elite 1 max, skill 7", {phase:1, level:80, skill:7}],
+  ["Skill 7 and all M3", {skill:7, m:[3,3,3]}],
+  ["Max trust, potential", {pot:5, trust:200}]];
+const check = (label, note, on, fn) => el("label", {className:"check"}, el("input", {type:"checkbox", checked:on, onchange(e){ fn(e.target.checked); }}), el("span", {}, label, el("small", {textContent:note})));
+const hint = textContent => el("p", {className:"hint", textContent}), title = textContent => el("h2", {textContent});
+
+function form() {
+  const s = S.set, box = $("form"), top = box.scrollTop;
+  if (S.view === "collection") return box.replaceChildren(title("How it works"),
+    hint("Pick a category, then select what you want. With nothing selected, the button unlocks everything shown."),
+    hint("Furniture comes as whole sets, in the amounts a set needs."),
+    hint("Medals work too, but they are your achievement record. Unlocking them can't be told apart from earning them."));
+  if (S.view === "items") {
+    const amount = el("input", {type:"number", id:"amount", min:1, max:99999999, value:S.amount, ariaLabel:"Amount", oninput(e){ S.amount = Math.min(99999999, Math.max(0, Math.floor(+e.target.value || 0))); preview(); }});
+    return box.replaceChildren(title("Add to each selected item"), amount,
+      el("div", {className:"four"}, ...[1,10,100,1000,10000,100000,1000000,10000000].map(n => el("button", {className:"btn num", textContent:n >= 1e6 ? n / 1e6 + "M" : n >= 1e3 ? n / 1e3 + "K" : n, onclick(){ S.amount = n; form(); preview(); }}))),
+      hint("Items go straight into the account. The number on each picture is how many you have."));
+  }
+  if (S.view === "recruit") return box.replaceChildren(title("New operators start at"),
+    hint("Elite 0, level 1, skill level 1, trust 0, no mastery, no modules."),
+    seg("Potential", [[5,"Max"],[0,"1"],[1,"2"],[2,"3"],[3,"4"],[4,"5"]], S.rec.pot, v => S.rec.pot = v),
+    check("Train them right away", "Uses the settings from the Train tab: " + describe(), S.rec.train, v => { S.rec.train = v; preview(); }),
+    hint("Each recruit also gives the usual bonus certificate, as in the game."));
+  const lvl = el("input", {type:"number", min:1, max:90, value:s.level, disabled:s.phase === null, ariaLabel:"Level",
+    oninput(e){ s.level = Math.min(90, Math.max(1, +e.target.value || 1)); preview(); }});
+  const pots = S.ops.filter(o => own(o) && missingOf.pot(o, own(o))).length;
+  box.replaceChildren(
+    title("One click"),
+    el("button", {className:"btn wide", disabled:!pots, textContent:pots ? `Max potential for all my operators (${pots})` : "Every operator has max potential", onclick(){ train("owned", {potential:5}, true); }}),
+    title("Choose what to change"),
+    seg("Who", [["owned", "All mine"], ["shown", "Shown"], ["sel", "Selected"]], S.scope, v => S.scope = v),
+    title("Presets"),
+    el("div", {className:"presets"}, ...PRESETS.map(([t, p]) => el("button", {className:"btn", textContent:t, onclick(){ S.set = {...nothing(), ...p, m:[...(p.m || [null,null,null])]}; form(); preview(); }}))),
+    title("Set to"),
+    el("div", {className:"row"}, el("span", {className:"label", textContent:"Level"}), el("div", {className:"lvl"},
+      seg("Elite", [KEEP, [0,"E0"], [1,"E1"], [2,"E2"]], s.phase, v => { s.phase = v; if (v !== null) s.level = [50,80,90][v]; }).lastChild, lvl)),
+    seg("Skill", [KEEP, ...[1,2,3,4,5,6,7].map(v => [v, v])], s.skill, v => s.skill = v),
+    ...[0,1,2].map(i => seg("Mastery " + (i + 1), [KEEP, [0,"0"], [1,"M1"], [2,"M2"], [3,"M3"]], s.m[i], v => s.m[i] = v)),
+    seg("Potential", [KEEP, ...[0,1,2,3,4,5].map(v => [v, v + 1])], s.pot, v => s.pot = v),
+    seg("Trust", [KEEP, [0,"0%"], [50,"50%"], [100,"100%"], [200,"200%"]], s.trust, v => s.trust = v),
+    seg("Modules", [KEEP, [0,"Off"], [1,"1"], [2,"2"], [3,"3"]], s.mod, v => s.mod = v),
+    el("button", {className:"btn", style:"width:100%;margin-top:6px", textContent:"Set all to Keep", onclick(){ S.set = nothing(); form(); preview(); }}),
+    check("Promote if needed", "Skill 5 to 7 needs Elite 1, mastery needs Elite 2. Only used while Elite is on Keep.", S.promote, v => { S.promote = v; preview(); }),
+    check("Only raise, never lower", "Operators already above the target stay as they are.", S.raise, v => { S.raise = v; preview(); }));
+  box.scrollTop = top;
+}
+function wanted() {
+  const s = S.set, out = {};
+  if (s.phase !== null) Object.assign(out, {phase:s.phase, level:s.level});
+  if (s.skill !== null) out.skill = s.skill;
+  if (s.m.some(v => v !== null)) out.mastery = s.m;
+  if (s.pot !== null) out.potential = s.pot;
+  if (s.trust !== null) out.trust = s.trust;
+  if (s.mod !== null) out.module = s.mod;
+  if (S.promote && s.phase === null && (s.skill !== null || out.mastery)) out.promote = true;
+  return out;
+}
+function describe() {
+  const w = wanted(), t = [];
+  if ("level" in w) t.push(`E${w.phase} Lv${w.level}`); if ("skill" in w) t.push("skill " + w.skill);
+  if (w.mastery) t.push("mastery " + w.mastery.map(v => v ?? "keep").join("/")); if ("potential" in w) t.push("potential " + (w.potential + 1));
+  if ("trust" in w) t.push(`trust ${w.trust}%`); if ("module" in w) t.push(w.module ? "modules " + w.module : "modules off");
+  return t.join(", ") || "nothing is set there yet";
+}
+const targets = () => S.scope === "owned" ? "owned" : S.scope === "shown" ? S.shown.map(o => o.id) : [...S.sel];
+
+/* ---------- preview + apply ---------- */
+let timer, turn = 0;
+function preview() {
+  clearTimeout(timer); const me = ++turn, go = $("go");
+  const set = (head, lines, label, on) => { $("preview").replaceChildren(el("b", {textContent:head}), el("ul", {}, ...lines.map(t => el("li", {textContent:t})))); go.textContent = label; go.disabled = !on || S.busy; };
+  if (S.view === "collection") {
+    const n = thingIds().length;
+    return set(n ? `${n} to unlock` : S.kinds ? "Nothing to unlock here" : "Loading...", S.sel.size || !n ? [] : ["Nothing is selected, so this is everything shown."], n ? `Unlock ${n}` : "Unlock", n);
+  }
+  if (S.view === "items") {
+    const n = S.sel.size, names = S.items ? S.items.filter(i => S.sel.has(i.id)).map(i => i.en || i.name) : [];
+    return set(n ? `${S.amount.toLocaleString()} of ${n === 1 ? names[0] : n + " items"}` : "No item selected", n > 1 ? [names.slice(0, 12).join(", ") + (n > 12 ? ", ..." : "")] : n ? [] : ["Click one or more items on the left."], "Add items", n && S.amount > 0);
+  }
+  if (S.view === "recruit") {
+    const n = S.sel.size;
+    return set(n ? `${n} to recruit` : "Select who to recruit", n ? [S.rec.train ? "Then trained to: " + describe() : `Level 1, potential ${S.rec.pot === 5 ? "max" : S.rec.pot + 1}, everything else zero`] : ["Use Select shown to take everyone in the list."], n ? `Recruit ${n}` : "Recruit", n);
+  }
+  const body = wanted(), who = targets();
+  if (!Object.keys(body).length) return set("Nothing to change yet", ["Pick a preset or set a value above."], "Apply", false);
+  if (who !== "owned" && !who.length) return set("Nobody selected", ["Click operators on the left, or switch to All mine."], "Apply", false);
+  go.disabled = true;
+  timer = setTimeout(async () => {
+    try {
+      const r = await api("train", {uid:S.uid, charIds:who, set:body, onlyRaise:S.raise, dryRun:true});
+      if (me !== turn) return;
+      const lines = Object.entries(r.limits).map(([k, n]) => LIMITS[k] ? LIMITS[k](n) : k + " " + n);
+      if (r.unchanged) lines.unshift(`${r.unchanged} stay as they are`);
+      if (!S.raise) lines.unshift("This can also lower operators.");
+      set(r.changed ? `${r.changed} operator${r.changed === 1 ? "" : "s"} will change` : "No one would change", lines, r.changed ? `Apply to ${r.changed}` : "Apply", r.changed);
+    } catch (e) { if (me === turn) set("Can't check this", [e.message], "Apply", false); }
+  }, 160);
+}
+const when = r => r.live ? " Your game shows it within a few seconds. Reopen the screen you are on if it still shows the old numbers." : " The game isn't connected right now, so you will see it at your next login.";
+async function train(charIds, set, onlyRaise) {
+  if (S.busy) return;
+  S.busy = true; $("go").disabled = true;
+  try { const r = await api("train", {uid:S.uid, charIds, set, onlyRaise}); Object.assign(S.owned, r.owned); S.backups = r.backups; say(`${r.changed} changed.` + when(r)); }
+  catch (e) { say(e.message, true); }
+  S.busy = false; form(); refresh();
+}
+$("go").onclick = async () => {
+  ++turn; clearTimeout(timer);
+  if (S.view === "train") return train(targets(), wanted(), S.raise);
+  if (S.busy) return;
+  S.busy = true; $("go").disabled = true;
+  const view = S.view;
+  try {
+    let r;
+    if (view === "collection") {
+      const kind = S.kinds.find(k => k.key === S.kind);
+      r = await api("unlock", {uid:S.uid, kind:S.kind, ids:thingIds()}); kind.owned = new Set(r.owned); say(`${kind.label}: ${r.changed} unlocked.` + when(r));
+    } else if (view === "recruit") {
+      r = await api("recruit", {uid:S.uid, charIds:[...S.sel], potential:S.rec.pot, set:S.rec.train ? wanted() : {}}); say(`${r.changed} recruited.` + when(r)); Object.assign(S.owned, r.owned);
+    } else {
+      r = await api("give", {uid:S.uid, ids:[...S.sel], count:S.amount});
+      for (const i of S.items) if (i.id in r.have) i.have = r.have[i.id] ?? null;
+      say(r.changed ? `${S.amount.toLocaleString()} added to ${r.changed} item${r.changed === 1 ? "" : "s"}.${r.unchanged ? ` ${r.unchanged} had no effect (already full, or the operator is missing).` : ""}` + when(r) : "Nothing changed: already full, or the operator it is for is missing.", !r.changed);
+    }
+    if (view !== "items") S.sel.clear();
+    S.backups = r.backups; drawHistory();
+  } catch (e) { say(e.message, true); }
+  S.busy = false; refresh();
+};
+
+/* ---------- history ---------- */
+const WHY = {train:n => `Before training ${n}`, recruit:n => `Before recruiting ${n}`, unlock:n => `Before unlocking ${n}`, give:n => `Before adding ${n} item${n === 1 ? "" : "s"}`, restore:() => "Before going back"};
+function drawHistory() {
+  $("history").replaceChildren(title("Go back to an earlier save"),
+    hint("This brings back the whole save from that moment. Anything you played after it is undone too. Going back can itself be undone."),
+    el("ul", {}, ...S.backups.map(b => {
+      const btn = el("button", {className:"btn", textContent:"Go back"});
+      btn.onclick = async () => {
+        if (!btn.classList.contains("arm")) {
+          btn.classList.add("arm"); btn.textContent = "Sure?";
+          return setTimeout(() => { btn.classList.remove("arm"); btn.textContent = "Go back"; }, 3000);
+        }
+        try { const r = await api("restore", {uid:S.uid, id:b.id}); Object.assign(S, {owned:r.owned, backups:r.backups, kinds:null, items:null}); toggleHistory(false); show(S.view); say("The earlier save is back. After this one, log in to the game again, because so much changes at once."); }
+        catch (e) { say(e.message, true); }
+      };
+      return el("li", {className:"num"}, el("span", {}, WHY[b.why] ? WHY[b.why](b.count) : b.why, el("small", {textContent:new Date(b.time).toLocaleString()})), btn);
+    })));
+  if (!S.backups.length) $("history").append(hint("Nothing here yet. Every change on this page is saved here first."));
+}
+function toggleHistory(on) { $("history").hidden = !on; $("undo").setAttribute("aria-expanded", on); if (on) drawHistory(); }
+$("undo").onclick = () => toggleHistory($("history").hidden);
+document.addEventListener("pointerdown", e => { if (!$("history").hidden && !e.target.closest("#history,#undo")) toggleHistory(false); });
+
+/* ---------- collection ---------- */
+async function loadCollection() {
+  $("kinds").replaceChildren(); $("things").replaceChildren(); $("empty").hidden = false; $("empty").textContent = "Loading...";
+  try { const r = await api("collection?uid=" + S.uid); for (const k of r.kinds) k.owned = new Set(k.owned); S.kinds = r.kinds; }
+  catch (e) { $("empty").textContent = e.message; return; }
+  if (S.view === "collection") refresh();
+}
+function drawThings() {
+  if (!S.kinds) return;
+  $("kinds").replaceChildren(...S.kinds.map(k => {
+    const n = k.items.filter(i => k.owned.has(i.id)).length, b = el("button", {onclick(){ S.kind = k.key; S.sel.clear(); S.last = null; refresh(); }},
+      el("b", {textContent:k.label}), el("span", {className:"label num", textContent:`${n} of ${k.items.length}`}), el("i"));
+    b.style.setProperty("--p", 100 * n / (k.items.length || 1) + "%"); b.setAttribute("aria-pressed", k.key === S.kind); return b; }));
+  const k = S.kinds.find(x => x.key === S.kind), anyLimited = k.items.some(i => i.limited), onlyLimited = anyLimited && $("limited").checked;
+  $("limitedBox").hidden = !anyLimited;
+  S.shown = k.items.filter(i => (!$("missing").checked || !k.owned.has(i.id)) && (!onlyLimited || i.limited)
+    && (!S.f.q || (i.hay ??= [i.id, i.name, i.how, i.who, i.whoCn, i.series].join(" ").toLowerCase()).includes(S.f.q)));
+  keepVisible();
+  $("things").replaceChildren(...S.shown.map(i => {
+    const has = k.owned.has(i.id), b = el("button", {className:"th" + (has ? " has" : "") + (S.sel.has(i.id) ? " sel" : ""), title:i.id + (i.how ? "\n" + i.how : "")});
+    b.dataset.id = i.id; b.setAttribute("aria-pressed", S.sel.has(i.id));
+    if (i.pic) { const m = el("img", {loading:"lazy", alt:"", src:pic(i.pic), draggable:false}); m.onerror = () => m.style.visibility = "hidden"; b.append(m); }
+    b.append(el("span", {}, el("b", {textContent:i.who ? `${i.who}: ${i.name}` : i.name}), el("small", {textContent:i.who ? i.series : i.how})));
+    if (i.limited) b.append(el("em", {textContent:"Limited"}));
+    return b; }));
+  $("empty").hidden = S.shown.length > 0;
+  $("empty").textContent = k.items.every(i => k.owned.has(i.id)) ? "You have everything here." : "Nothing matches these filters.";
+}
+function thingIds() {
+  if (!S.kinds) return [];
+  const k = S.kinds.find(x => x.key === S.kind);
+  return S.sel.size ? [...S.sel] : S.shown.filter(i => !k.owned.has(i.id)).map(i => i.id);
+}
+
+/* ---------- items ---------- */
+async function loadItems() {
+  $("groups").replaceChildren(); $("stuff").replaceChildren(); $("empty").hidden = false; $("empty").textContent = "Loading...";
+  try {
+    const r = await api("items?uid=" + S.uid);
+    for (const i of r.items) { i.have ??= null; i.en = ITEM_EN[i.id]; i.group = GROUPS.find(g => g[1](i))[0]; i.hay = [i.en, i.name, i.id, i.usage].join(" ").toLowerCase(); }
+    S.items = r.items.sort((a, b) => a.order - b.order);
+  } catch (e) { $("empty").textContent = e.message; return; }
+  if (S.view === "items") refresh();
+}
+function drawItems() {
+  if (!S.items) return;
+  $("groups").replaceChildren(...["All", ...GROUPS.map(g => g[0])].map(g => {
+    const b = el("button", {textContent:g, onclick(){ S.group = g; S.last = null; refresh(); }}); b.setAttribute("aria-pressed", g === S.group); return b; }));
+  S.shown = S.items.filter(i => (S.f.q ? i.hay.includes(S.f.q) : S.group === "All" || i.group === S.group));
+  keepVisible();
+  $("stuff").replaceChildren(...S.shown.map(i => {
+    const b = el("button", {className:`op it s${i.stars}${S.sel.has(i.id) ? " sel" : ""}`}); b.dataset.id = i.id; b.setAttribute("aria-pressed", S.sel.has(i.id));
+    const img = el("img", {loading:"lazy", alt:"", src:icon(i.icon), draggable:false}); img.onerror = () => img.style.visibility = "hidden";
+    const box = el("span", {className:"box"}, img);
+    if (i.have !== null) box.append(el("span", {className:"have num", textContent:i.have >= 1e6 ? (Math.floor(i.have / 1e5) / 10) + "M" : i.have >= 1e5 ? Math.floor(i.have / 1e3) + "K" : i.have}));
+    b.append(box, el("span", {className:"nm", textContent:i.en || i.name})); return b; }));
+  $("empty").hidden = S.shown.length > 0; $("empty").textContent = "No item matches.";
+}
+
+/* ---------- controls ---------- */
+function chips(box, values, set) {
+  box.replaceChildren(...values.map(([v, t, long]) => {
+    const b = el("button", {textContent:t, title:long, onclick(){ set.has(v) ? set.delete(v) : set.add(v); b.setAttribute("aria-pressed", set.has(v)); refresh(); }});
+    b.setAttribute("aria-pressed", set.has(v)); return b; }));
+}
+function drawChips() {
+  chips($("stars"), [6,5,4,3,2,1].map(n => [n, n + "★", n + " star"]), S.f.stars);
+  chips($("classes"), Object.keys(CLASSES).map(c => [c, SHORT[c], CLASSES[c]]), S.f.cls);
+}
+drawChips();
+$("q").oninput = e => { S.f.q = e.target.value.trim().toLowerCase(); refresh(); };
+for (const id of ["branch", "faction", "need"]) $(id).onchange = e => { S.f[id] = e.target.value; refresh(); };
+$("sort").onchange = e => { S.f.sort = e.target.value; S.f.asc = false; refresh(); };
+$("dir").onclick = () => { S.f.asc = !S.f.asc; refresh(); };
+$("missing").onchange = $("limited").onchange = refresh;
+$("reset").onclick = () => {
+  S.f.stars.clear(); S.f.cls.clear(); Object.assign(S.f, {q:"", branch:"", faction:"", need:""});
+  for (const id of ["q", "branch", "faction", "need"]) $(id).value = "";
+  $("limited").checked = false; drawChips(); refresh();
+};
+$("account").onchange = e => load(+e.target.value);
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
+addEventListener("keydown", e => {
+  const a = document.activeElement, typing = /INPUT|SELECT/.test(a.tagName) && a.type !== "checkbox";
+  if (e.key === "Escape") { if (!$("history").hidden) toggleHistory(false); else if (typing) a.blur(); else selectAll(false); }
+  else if (!typing && e.key === "/") { e.preventDefault(); $("q").focus(); }
+  else if (!typing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); selectAll(true); }
+});
+if (["train", "recruit", "items", "collection"].includes(location.hash.slice(1))) S.view = location.hash.slice(1);
+load();
+</script>
+</body>
+</html>

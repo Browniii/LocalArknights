@@ -40,3 +40,26 @@ _bili_cap/
 _bili_capture/
 *.har
 *.mflow
+### LocalArknights: local machine state, secrets, builds (never commit) ###
+runtime/
+dist/
+logs/
+*.log
+*.log.gz
+*.exe
+*.before*
+*.prev*
+*.bak*
+launcher_settings.ini
+LocalArknights_rootlocation/logs/
+LocalArknights_rootlocation/backups/
+LocalArknights_rootlocation/cache/
+LocalArknights_rootlocation/hypergryph-latest*.jar
+LocalArknights_rootlocation/config.before-*.json
+LocalArknights_rootlocation/server-run.err
+# personal phone/VLESS bridge setup (holds the private bridge id)
+proxy/karing_ios_anywhere.yaml
+set_ios_domain.py
+set_ios_domain.bat
+__pycache__/
+*.pyc

@@ -769,11 +769,9 @@ public class processArray {
             mergeNode(modified, "skin", skins);
             return modified;
         }
-        else if (T == 13 || T == 14) {
-            // 表情 / 卫戍协议皮肤：暂无独立存档字段，落 inventory 兜底不丢物品
-            JSONObject inv = new JSONObject(true);
-            inv.put(id, inventory.getIntValue(id) + count);
-            mergeNode(modified, "inventory", inv);
+        else if (T == 13 || T == 14 || T == 16) {
+            // 表情 / 卫戍协议皮肤 / 名片皮肤：写进各自的存档节点（见 unlockCosmetic）
+            putCosmeticDelta(user, modified, T, id);
             return modified;
         }
         else if (T == 15) {
@@ -784,13 +782,6 @@ public class processArray {
             JSONObject gd = new JSONObject(true);
             gd.put("stickerMap", map);
             mergeNode(modified, "gallery", gd);
-            return modified;
-        }
-        else if (T == 16) {
-            // 名片皮肤：仍走 inventory 兜底，保证不丢
-            JSONObject inv = new JSONObject(true);
-            inv.put(id, inventory.getIntValue(id) + count);
-            mergeNode(modified, "inventory", inv);
             return modified;
         }
         else if (T == 17) {
@@ -1069,28 +1060,15 @@ public class processArray {
                 skin.put("characterSkins", owned);
             }
             owned.put(id, 1);
+            node(skin, "skinTs").put(id, ArknightsApplication.getTimestamp());
             return user;
         }
-        else if (T == 13 || T == 14) {
-            JSONObject inv = user.getJSONObject("inventory");
-            if (inv == null) {
-                inv = new JSONObject(true);
-                user.put("inventory", inv);
-            }
-            inv.put(id, inv.getIntValue(id) + count);
+        else if (T == 13 || T == 14 || T == 16) {
+            unlockCosmetic(user, T, id);
             return user;
         }
         else if (T == 15) {
             putSticker(user, id);
-            return user;
-        }
-        else if (T == 16) {
-            JSONObject inv = user.getJSONObject("inventory");
-            if (inv == null) {
-                inv = new JSONObject(true);
-                user.put("inventory", inv);
-            }
-            inv.put(id, inv.getIntValue(id) + count);
             return user;
         }
         else if (T == 17) {
@@ -1105,6 +1083,79 @@ public class processArray {
         return user;
     }
 
+
+    private static JSONObject node(JSONObject parent, String key) {
+        JSONObject child = parent.getJSONObject(key);
+        if (child == null) {
+            child = new JSONObject(true);
+            parent.put(key, child);
+        }
+        return child;
+    }
+
+    /**
+     * 表情（T=13）/ 卫戍协议皮肤（T=14）/ 名片皮肤（T=16）入账。
+     *
+     * <p>客户端只从这三个节点读取拥有状态；以前写进 inventory，等于买了也看不到：
+     * <ul>
+     *   <li>表情：{@code emoticon.unlockTheme} 是 id 数组</li>
+     *   <li>卫戍协议皮肤：{@code autochessPerm.skins[id] = {unlockTs, voiceLan}}</li>
+     *   <li>名片皮肤：{@code nameCardStyle.skin.state[id] = {unlock:true, unlockTs}}</li>
+     * </ul>
+     * 已拥有时不改动（保留原来的解锁时间）。
+     */
+    static void unlockCosmetic(JSONObject user, int kind, String id) {
+        if (kind == 13) {
+            JSONObject emoticon = node(user, "emoticon");
+            JSONArray themes = emoticon.getJSONArray("unlockTheme");
+            if (themes == null) {
+                themes = new JSONArray();
+                emoticon.put("unlockTheme", themes);
+            }
+            if (!themes.contains(id)) {
+                themes.add(id);
+            }
+        } else if (kind == 14) {
+            JSONObject skins = node(node(user, "autochessPerm"), "skins");
+            if (!skins.containsKey(id)) {
+                JSONObject types = ArknightsApplication.charwordTable == null ? null
+                        : ArknightsApplication.charwordTable.getJSONObject("charDefaultTypeDict");
+                String voice = types == null ? null : types.getString(id);
+                JSONObject one = new JSONObject(true);
+                one.put("unlockTs", ArknightsApplication.getTimestamp());
+                one.put("voiceLan", voice == null ? "NONE" : voice);
+                skins.put(id, one);
+            }
+        } else if (kind == 16) {
+            JSONObject state = node(node(node(user, "nameCardStyle"), "skin"), "state");
+            JSONObject old = state.getJSONObject(id);
+            if (old == null || !old.getBooleanValue("unlock")) {
+                JSONObject one = new JSONObject(true);
+                one.put("unlock", true);
+                one.put("unlockTs", ArknightsApplication.getTimestamp());
+                state.put(id, one);
+            }
+        }
+    }
+
+    /** 只算增量、不改存档：在副本上解锁，再把变化的那一条放进 modified */
+    private static void putCosmeticDelta(JSONObject user, JSONObject modified, int kind, String id) {
+        String name = kind == 13 ? "emoticon" : kind == 14 ? "autochessPerm" : "nameCardStyle";
+        JSONObject copy = new JSONObject(true);
+        copy.put(name, user.getJSONObject(name) == null ? new JSONObject(true)
+                : JSONObject.parseObject(user.getJSONObject(name).toJSONString()));
+        unlockCosmetic(copy, kind, id);
+        JSONObject delta = new JSONObject(true);
+        if (kind == 13) {
+            delta.put("unlockTheme", copy.getJSONObject(name).getJSONArray("unlockTheme"));
+        } else if (kind == 14) {
+            node(delta, "skins").put(id, copy.getJSONObject(name).getJSONObject("skins").get(id));
+        } else {
+            node(node(delta, "skin"), "state").put(id,
+                    copy.getJSONObject(name).getJSONObject("skin").getJSONObject("state").get(id));
+        }
+        mergeNode(modified, name, delta);
+    }
 
     /**
      * 贴纸入账：官服 {@code gallery.stickerMap[id]} 是**裸秒级整数**（不是 {"ts":...} 对象）。
@@ -1387,7 +1438,9 @@ public class processArray {
         return switch (TKT.trim().toUpperCase(Locale.ROOT)) {
             case "TKT_GACHA" -> 0;
             case "TKT_GACHA_10" -> 1;
-            case "EXCLUSIVE_TKT_GACHA", "EXCLUSIVE_TKT_GACHA_10" -> 2;
+            // banner tickets are kept, and spent, in "consumable"; the last three used to vanish here
+            case "EXCLUSIVE_TKT_GACHA", "EXCLUSIVE_TKT_GACHA_10",
+                 "LIMITED_TKT_GACHA_10", "VOUCHER_CGACHA", "VOUCHER_MGACHA" -> 2;
             default -> -1;
         };
     }

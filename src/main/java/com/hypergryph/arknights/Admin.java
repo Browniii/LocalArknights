@@ -21,156 +21,67 @@ public class Admin {
     }
 
     /**
-     * 由 {@code ArknightsApplication.grantSpecialItem} 统一落库的奖励类型。
-     * 这里只做判定，具体节点/槽位语义在 grantSpecialItem 里，保证 GM 发奖与游戏内发奖一致。
+     * GM 发放一件物品。落库完全复用游戏自己的发奖代码（grantRewardList），所以游戏里能发的类型这里都能发，
+     * 存的位置也一样：头像、主页主题、背景、名片、表情、贴纸、家具、蚀刻章……
+     *
+     * <p>以前这里是另一套手写判断，没写到的类型会"提示成功但什么都没发"，
+     * 黄票/绿票还会写进演习券。
+     *
+     * @return null = 已发放；否则是失败原因
      */
-    private static boolean isSpecialReward(String rewardType) {
-        if (rewardType == null) {
-            return false;
+    public static String GM_GiveItem(JSONObject user, String id, String type, int count, JSONArray items) {
+        String kind = type == null ? "" : type.trim().toUpperCase(java.util.Locale.ROOT);
+        if (id == null || id.isEmpty() || count <= 0) {
+            return "物品 id 或数量不正确";
         }
-        return switch (rewardType.trim().toUpperCase(java.util.Locale.ROOT)) {
-            case "RETRO_COIN", "EXP_PLAYER", "CRS_SHOP_COIN_V2", "LIMITED_BUFF",
-                 "UNI_COLLECTION", "FAVOR_ADD_ITEM", "ACTIVITY_POTENTIAL",
-                 "LINKAGE_TKT_GACHA", "LINKAGE_TKT_GACHA_10",
-                 "CLASSIC_FES_PICK_TIER_5", "CLASSIC_FES_PICK_TIER_6",
-                 "EPGS_COIN", "LMTGS_COIN", "REP_COIN" -> true;
-            default -> false;
-        };
+        if (ArknightsApplication.checkCheckInItemType(kind) < 0) {
+            return "不支持的物品类型: " + type;
+        }
+        if ("CHAR".equals(kind)) {
+            items.addAll(processArray.grantChar(user, id, count));
+            return null;
+        }
+        JSONObject reward = new JSONObject(true);
+        reward.put("id", id);
+        reward.put("type", kind);
+        reward.put("count", count);
+        JSONArray one = new JSONArray();
+        one.add(reward);
+        items.addAll(ArknightsApplication.grantRewardList(user, 0L, one));
+        return null;
     }
 
-    public static void GM_GiveItem(JSONObject UserSyncData, String reward_id, String reward_type, int reward_count, JSONArray items) {
-        JSONObject chars = UserSyncData.getJSONObject("troop").getJSONObject("chars");
-        JSONObject troop = new JSONObject(true);
-        JSONObject item;
-        JSONObject consumable;
-        // 干员发放的唯一实现已搬到 processArray.grantChar，这里只做转发
-        if (reward_type.equals("CHAR")) {
-            items.addAll(processArray.grantChar(UserSyncData, reward_id, reward_count));
+    /**
+     * 跳过新手教程（引导剧情全部已读 + 序章 0-1~0-11 通关）。玩家需要重新登录才生效。
+     * POST /admin/account/skipTutorial?uid=10000004   Header: GMKey
+     */
+    @RequestMapping({"/account/skipTutorial"})
+    public JSONObject skipTutorial(@RequestHeader(value = "GMKey", required = false) String GMKey, @RequestParam Long uid) {
+        JSONObject result = new JSONObject(true);
+        String expect = ArknightsApplication.serverConfig.getJSONObject("server").getString("GMKey");
+        if (expect == null || !expect.equals(GMKey)) {
+            result.put("code", 401);
+            result.put("msg", "Unauthorized");
+            return result;
         }
-
-        if (reward_type.equals("HGG_SHD")) {
-            UserSyncData.getJSONObject("status").put("practiceTicket", UserSyncData.getJSONObject("status").getIntValue("hggShard") + reward_count);
+        List<Account> accounts = userDao.queryAccountByUid(uid);
+        if (accounts.size() != 1) {
+            result.put("code", 404);
+            result.put("msg", "account not found");
+            return result;
         }
-
-        if (reward_type.equals("LGG_SHD")) {
-            UserSyncData.getJSONObject("status").put("practiceTicket", UserSyncData.getJSONObject("status").getIntValue("lggShard") + reward_count);
+        JSONObject userData = JSONObject.parseObject(accounts.get(0).getUser());
+        if (userData == null || userData.isEmpty()) {
+            result.put("code", 409);
+            result.put("msg", "this account has never logged in yet: log in once, then skip");
+            return result;
         }
-
-        if (reward_type.equals("MATERIAL")) {
-            UserSyncData.getJSONObject("inventory").put(reward_id, UserSyncData.getJSONObject("inventory").getIntValue(reward_id) + reward_count);
-        }
-
-        if (reward_type.equals("CARD_EXP")) {
-            UserSyncData.getJSONObject("inventory").put(reward_id, UserSyncData.getJSONObject("inventory").getIntValue(reward_id) + reward_count);
-        }
-
-        if (reward_type.equals("SOCIAL_PT")) {
-            UserSyncData.getJSONObject("status").put("socialPoint", UserSyncData.getJSONObject("status").getIntValue("socialPoint") + reward_count);
-        }
-
-        if (reward_type.equals("AP_GAMEPLAY")) {
-            UserSyncData.getJSONObject("status").put("ap", UserSyncData.getJSONObject("status").getIntValue("ap") + reward_count);
-        }
-
-        if (reward_type.equals("AP_ITEM")) {
-            if (reward_id.contains("60")) {
-                UserSyncData.getJSONObject("status").put("ap", UserSyncData.getJSONObject("status").getIntValue("ap") + 60);
-            } else if (reward_id.contains("200")) {
-                UserSyncData.getJSONObject("status").put("ap", UserSyncData.getJSONObject("status").getIntValue("ap") + 200);
-            } else {
-                UserSyncData.getJSONObject("status").put("ap", UserSyncData.getJSONObject("status").getIntValue("ap") + 100);
-            }
-        }
-
-        if (reward_type.equals("TKT_TRY")) {
-            UserSyncData.getJSONObject("status").put("practiceTicket", UserSyncData.getJSONObject("status").getIntValue("practiceTicket") + reward_count);
-        }
-
-        if (reward_type.equals("DIAMOND")) {
-            UserSyncData.getJSONObject("status").put("androidDiamond", UserSyncData.getJSONObject("status").getIntValue("androidDiamond") + reward_count);
-            UserSyncData.getJSONObject("status").put("iosDiamond", UserSyncData.getJSONObject("status").getIntValue("iosDiamond") + reward_count);
-        }
-
-        if (reward_type.equals("DIAMOND_SHD")) {
-            UserSyncData.getJSONObject("status").put("diamondShard", UserSyncData.getJSONObject("status").getIntValue("diamondShard") + reward_count);
-        }
-
-        if (reward_type.equals("GOLD")) {
-            UserSyncData.getJSONObject("status").put("gold", UserSyncData.getJSONObject("status").getIntValue("gold") + reward_count);
-        }
-
-        if (reward_type.equals("TKT_RECRUIT")) {
-            UserSyncData.getJSONObject("status").put("recruitLicense", UserSyncData.getJSONObject("status").getIntValue("recruitLicense") + reward_count);
-        }
-
-        if (reward_type.equals("TKT_INST_FIN")) {
-            UserSyncData.getJSONObject("status").put("instantFinishTicket", UserSyncData.getJSONObject("status").getIntValue("instantFinishTicket") + reward_count);
-        }
-
-        if (reward_type.equals("TKT_GACHA_PRSV")) {
-            UserSyncData.getJSONObject("inventory").put(reward_id, UserSyncData.getJSONObject("inventory").getIntValue(reward_id) + reward_count);
-        }
-
-        if (reward_type.equals("RENAMING_CARD")) {
-            UserSyncData.getJSONObject("inventory").put(reward_id, UserSyncData.getJSONObject("inventory").getIntValue(reward_id) + reward_count);
-        }
-
-        // 记录修复代币（RETRO_COIN）官方存在 retro.coin 里，不在 inventory；
-        // 另外 18 类漏映射奖励（EXP_PLAYER/CRS_SHOP_COIN_V2/LIMITED_BUFF/UNI_COLLECTION/
-        // FAVOR_ADD_ITEM/ACTIVITY_POTENTIAL/LINKAGE_TKT_GACHA/CLASSIC_FES_PICK/EPGS·LMTGS·REP_COIN）
-        // 统一委托 grantSpecialItem，避免 GM 发奖与正常发奖两套语义漂移。
-        if (isSpecialReward(reward_type)) {
-            ArknightsApplication.grantSpecialItem(UserSyncData, null, reward_type, reward_id, reward_count);
-        }
-
-        if (reward_type.equals("AP_SUPPLY")) {
-            UserSyncData.getJSONObject("inventory").put(reward_id, UserSyncData.getJSONObject("inventory").getIntValue(reward_id) + reward_count);
-        }
-
-        if (reward_type.equals("TKT_GACHA_10")) {
-            UserSyncData.getJSONObject("status").put("tenGachaTicket", UserSyncData.getJSONObject("status").getIntValue("tenGachaTicket") + reward_count);
-        }
-
-        if (reward_type.equals("TKT_GACHA")) {
-            UserSyncData.getJSONObject("status").put("gachaTicket", UserSyncData.getJSONObject("status").getIntValue("gachaTicket") + reward_count);
-        }
-
-        if (reward_type.indexOf("VOUCHER") != -1) {
-            if (!UserSyncData.getJSONObject("consumable").containsKey(reward_id)) {
-                item = new JSONObject(true);
-                consumable = new JSONObject(true);
-                consumable.put("ts", -1);
-                consumable.put("count", 0);
-                item.put("0", consumable);
-                UserSyncData.getJSONObject("consumable").put(reward_id, item);
-            }
-
-            UserSyncData.getJSONObject("consumable").getJSONObject(reward_id).getJSONObject("0").put("count", UserSyncData.getJSONObject("consumable").getJSONObject(reward_id).getJSONObject("0").getIntValue("count") + reward_count);
-        }
-
-        if (reward_type.equals("CHAR_SKIN")) {
-            UserSyncData.getJSONObject("skin").getJSONObject("characterSkins").put(reward_id, 1);
-            UserSyncData.getJSONObject("skin").getJSONObject("skinTs").put(reward_id, (new Date()).getTime() / 1000L);
-        }
-
-        // 月卡兑换券（GP_Once_206 的 mcardVoucher）：立刻生效，不占背包
-        if (reward_type.equals("MCARD_VOUCHER")) {
-            long nowTs = (new Date()).getTime() / 1000L;
-            for (int n = 0; n < Math.max(1, reward_count); n++) {
-                com.hypergryph.arknights.core.monthlycard.MonthlyCard.activate(UserSyncData, nowTs);
-            }
-            com.hypergryph.arknights.core.monthlycard.MonthlyCard.grantDailyBonus(UserSyncData,
-                    com.hypergryph.arknights.core.monthlycard.MonthlyCard.currentCardId());
-        }
-
-        if (!reward_type.equals("CHAR")) {
-            item = new JSONObject(true);
-            item.put("id", reward_id);
-            item.put("type", reward_type);
-            item.put("count", reward_count);
-            items.add(item);
-        }
-
+        int changed = com.hypergryph.arknights.core.function.TutorialSkip.apply(userData);
+        userDao.setUserData(uid, userData);
+        result.put("code", 200);
+        result.put("changed", changed);
+        result.put("msg", "tutorial skipped: log out and back in (or restart the game)");
+        return result;
     }
 
     /** 集成战略：按点分路径读取已加载的 roguelike_topic_table（调试用） */
@@ -292,6 +203,7 @@ public class Admin {
             result.put("msg", "Unauthorized");
             return result;
         } else {
+            synchronized (ArknightsApplication.userLock(uid)) {
             List<Account> user = userDao.queryAccountByUid(uid);
             JSONObject UserSyncData;
             if (user.size() != 1) {
@@ -309,6 +221,7 @@ public class Admin {
                 result.put("items", items);
                 return result;
             }
+            }
         }
     }
 
@@ -320,6 +233,7 @@ public class Admin {
             result.put("msg", "Unauthorized");
             return result;
         } else {
+            synchronized (ArknightsApplication.userLock(uid)) {
             List<Account> user = userDao.queryAccountByUid(uid);
             JSONObject UserSyncData;
             if (user.size() != 1) {
@@ -330,12 +244,19 @@ public class Admin {
             } else {
                 UserSyncData = JSONObject.parseObject(((Account)user.get(0)).getUser());
                 JSONArray items = new JSONArray();
-                GM_GiveItem(UserSyncData, itemId, itemType, count, items);
+                String problem = GM_GiveItem(UserSyncData, itemId, itemType, count, items);
+                if (problem != null) {
+                    JSONObject bad = new JSONObject(true);
+                    bad.put("code", 400);
+                    bad.put("msg", problem);
+                    return bad;
+                }
                 userDao.setUserData(uid, UserSyncData);
                 JSONObject result = new JSONObject(true);
                 result.put("code", 200);
                 result.put("items", items);
                 return result;
+            }
             }
         }
     }

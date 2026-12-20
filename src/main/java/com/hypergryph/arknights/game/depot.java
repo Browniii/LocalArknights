@@ -310,7 +310,19 @@ public class depot {
             JSONObject g = grants.getJSONObject(i);
             String type = g.getString("type");
             String id = g.getString("id");
-            if ("MATERIAL".equals(type)) {
+            // LMD and Orundum are counted in status, not in the inventory; some pools list them as MATERIAL
+            String currency = "4001".equals(id) ? "gold" : "4003".equals(id) ? "diamondShard" : null;
+            if (currency != null) {
+                g.put("type", "4001".equals(id) ? "GOLD" : "DIAMOND_SHD");
+                JSONObject status = UserSyncData.getJSONObject("status");
+                status.put(currency, status.getIntValue(currency) + g.getIntValue("count"));
+                JSONObject statusDelta = modified.getJSONObject("status");
+                if (statusDelta == null) {
+                    statusDelta = new JSONObject(true);
+                    modified.put("status", statusDelta);
+                }
+                statusDelta.put(currency, status.getIntValue(currency));
+            } else if ("MATERIAL".equals(type)) {
                 int now = inventory.getIntValue(id) + g.getIntValue("count");
                 inventory.put(id, now);
                 invDelta.put(id, now);

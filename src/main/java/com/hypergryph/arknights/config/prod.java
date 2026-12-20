@@ -113,21 +113,21 @@ public class prod {
         return empty;
     }
 
-    @RequestMapping({"/announce_meta/Android/preannouncement.meta.json"})
-    public JSONObject PreAnnouncement(HttpServletRequest request) {
+    @RequestMapping({"/announce_meta/{os}/preannouncement.meta.json"})
+    public JSONObject PreAnnouncement(@org.springframework.web.bind.annotation.PathVariable String os, HttpServletRequest request) {
         return announceMeta("preannouncement");
     }
 
-    @RequestMapping({"/announce_meta/Android/announcement.meta.json"})
-    public JSONObject announcement(HttpServletRequest request) {
+    @RequestMapping({"/announce_meta/{os}/announcement.meta.json"})
+    public JSONObject announcement(@org.springframework.web.bind.annotation.PathVariable String os, HttpServletRequest request) {
         return announceMeta("announcement");
     }
 
     // 注意：这里原来和上面 PreAnnouncement 抢同一个路径（@RequestMapping 全方法 + @GetMapping），
     // Spring 会报 Ambiguous mapping；按本方法自己的日志语义改到网关路径。
-    @GetMapping("/gate/meta/Android")
-    public Map<String, Object> prodGateMeta() {
-        ArknightsApplication.LOGGER.info("请求网关信息: /api/gate/meta/Android");
+    @GetMapping("/gate/meta/{os}")
+    public Map<String, Object> prodGateMeta(@org.springframework.web.bind.annotation.PathVariable String os) {
+        ArknightsApplication.LOGGER.info("请求网关信息: /api/gate/meta/" + os);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("preAnnounceId", "478");

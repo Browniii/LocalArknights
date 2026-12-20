@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Panel</title>
+<style>
+  :root { --bg:#0b0e13; --panel:#121720; --line:#232b38; --text:#e6ebf2; --dim:#8a96aa; --accent:#22b8cf; --bad:#f06a6a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:13px; letter-spacing:.18em; font-weight:700; }
+  header h1 span { color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:24px; }
+  .panel { background:var(--panel); border:1px solid var(--line); padding:20px; margin-bottom:16px; }
+  .panel h2 { margin:0 0 14px; font-size:11px; letter-spacing:.16em; color:var(--dim); font-weight:700; text-transform:uppercase; }
+  label { display:block; font-size:12px; color:var(--dim); margin:0 0 6px; }
+  input, select { width:100%; background:#0b0e13; border:1px solid var(--line); color:var(--text); padding:9px 10px; font:inherit; border-radius:0; }
+  input:focus, select:focus { outline:none; border-color:var(--accent); }
+  button { background:#1a212d; border:1px solid var(--line); color:var(--text); padding:9px 14px; font:inherit; font-weight:600; cursor:pointer; border-radius:0; white-space:nowrap; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#071014; }
+  .row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:160px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  .stat { display:flex; gap:28px; flex-wrap:wrap; }
+  .stat div { min-width:110px; }
+  .stat b { display:block; font-size:18px; }
+  .stat small { color:var(--dim); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  #login { max-width:380px; margin:64px auto; }
+  #login p { color:var(--dim); font-size:13px; margin:0 0 16px; }
+  .hidden { display:none !important; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); min-width:280px; max-width:90vw; background:var(--panel); border:1px solid var(--accent); padding:12px 16px; opacity:0; transition:opacity .2s ease; pointer-events:none; }
+  #toast.show { opacity:1; }
+  #toast.bad { border-color:var(--bad); }
+  .note { color:var(--dim); font-size:12px; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PLAYER <span>PANEL</span></h1>
+  <button id="logoutBtn" class="hidden" onclick="logout()">Sign out</button>
+</header>
+
+<main>
+  <section id="login" class="panel">
+    <h2>Sign in</h2>
+    <p>Use the e-mail you log in to the game with, and your PIN: the code you typed the first time you logged in.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username">
+    <div style="height:12px"></div>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <div style="height:16px"></div>
+    <button class="primary" style="width:100%" onclick="login()">Sign in</button>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="panel">
+      <h2>My account</h2>
+      <div class="stat">
+        <div><small>Doctor</small><b id="nick">-</b></div>
+        <div><small>Level</small><b id="lvl">-</b></div>
+        <div><small>UID</small><b id="uid">-</b></div>
+        <div><small>Tutorial</small><b id="tut">-</b></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button onclick="act({kind:'skipTutorial'}, 'Tutorial skipped. Restart the game to see it.')">Skip tutorial</button>
+        <button onclick="act({kind:'maxAll'}, 'All your operators are maxed.')">Max all my operators</button>
+      </div>
+      <p class="note" id="saveNote"></p>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Operators</h2>
+        <label for="opSearch">Search</label>
+        <input id="opSearch" placeholder="Name or id" oninput="fillOps()">
+        <div style="height:10px"></div>
+        <select id="opSelect" size="8"></select>
+        <div class="row" style="margin-top:12px">
+          <button onclick="giveOp('char')">Add</button>
+          <button class="primary" onclick="giveOp('maxChar')">Add and max</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Items</h2>
+        <label for="itemSearch">Search</label>
+        <input id="itemSearch" placeholder="Name, id or type" oninput="fillItems()">
+        <div style="height:10px"></div>
+        <select id="itemSelect" size="8"></select>
+        <div class="row" style="margin-top:12px">
+          <div><label for="itemCount">Amount</label><input id="itemCount" type="number" min="1" max="999999" value="100"></div>
+          <button class="primary" onclick="giveItem()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Change PIN</h2>
+      <div class="row">
+        <div><label for="newPin">New PIN (4 to 8 digits)</label><input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        <button onclick="changePin()">Change PIN</button>
+      </div>
+      <p class="note">Changes you make show up the next time you log in to the game.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+let CAT = { operators: [], items: [] };
+let toastTimer;
+
+function $(id) { return document.getElementById(id); }
+function toast(text, bad) {
+  const t = $('toast');
+  t.textContent = text;
+  t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 4200);
+}
+async function api(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opt));
+  return r.json();
+}
+
+async function login() {
+  const r = await api('/player/api/login', { email: $('email').value, pin: $('pin').value });
+  if (r.code !== 200) { toast(r.msg || 'Could not sign in', true); return; }
+  $('pin').value = '';
+  start();
+}
+async function logout() {
+  await api('/player/api/logout', {});
+  location.reload();
+}
+
+async function start() {
+  const me = await api('/player/api/me');
+  if (me.code !== 200) { $('login').classList.remove('hidden'); $('app').classList.add('hidden'); return; }
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');
+  $('nick').textContent = me.nickName || '-';
+  $('lvl').textContent = me.level || '-';
+  $('uid').textContent = me.uid;
+  $('tut').textContent = me.hasSave ? (me.tutorialDone ? 'Done' : 'Not done') : '-';
+  $('saveNote').textContent = me.hasSave ? '' : 'Log in to the game once so your account has a save, then come back here.';
+  CAT = await api('/player/api/catalog');
+  fillOps();
+  fillItems();
+}
+
+function fillOps() {
+  const q = $('opSearch').value.toLowerCase();
+  const sel = $('opSelect');
+  sel.innerHTML = '';
+  CAT.operators
+    .filter(o => !q || o.name.toLowerCase().includes(q) || (o.alt || '').toLowerCase().includes(q) || o.id.includes(q))
+    .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name))
+    .slice(0, 200)
+    .forEach(o => sel.add(new Option(`${o.stars}★  ${o.name}`, o.id)));
+}
+function fillItems() {
+  const q = $('itemSearch').value.toLowerCase();
+  const sel = $('itemSelect');
+  sel.innerHTML = '';
+  CAT.items
+    .filter(i => !q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || i.type.toLowerCase().includes(q))
+    .slice(0, 200)
+    .forEach(i => sel.add(new Option(`${i.name}  ·  ${i.type}`, i.id)));
+}
+
+async function act(body, okText) {
+  const r = await api('/player/api/action', body);
+  const ok = r.code === 200;
+  toast(ok ? okText : (r.msg || 'Failed'), !ok);
+  if (ok) start();
+}
+function giveOp(kind) {
+  const id = $('opSelect').value;
+  if (!id) { toast('Pick an operator first', true); return; }
+  act({ kind, id }, kind === 'maxChar' ? 'Added and maxed.' : 'Added.');
+}
+function giveItem() {
+  const id = $('itemSelect').value;
+  if (!id) { toast('Pick an item first', true); return; }
+  act({ kind: 'item', id, count: +$('itemCount').value || 1 }, 'Added.');
+}
+function changePin() {
+  act({ kind: 'pin', pin: $('newPin').value }, 'PIN changed. Use it in the game too.');
+  $('newPin').value = '';
+}
+
+start();
+</script>
+</body>
+</html>

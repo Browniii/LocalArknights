@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Rhodes Island Admin Terminal | LocalArknights</title>
+  <style>
+    :root {
+      --bg-light: #eef2f7;
+      --bg-dark: #0b0f15;
+      --surface-light: #ffffff;
+      --surface-dark: #131923;
+      --surface-2-light: #f4f7fb;
+      --surface-2-dark: #1b2331;
+      --surface-3-light: #e6ecf5;
+      --surface-3-dark: #242f42;
+      --border-light: #cfd8e6;
+      --border-dark: #2a364a;
+      --text-light: #111827;
+      --text-dark: #eaf0f7;
+      --muted-light: #4b586e;
+      --muted-dark: #94a3b8;
+      --brand-light: #026aa7;
+      --brand-dark: #38bdf8;
+      --brand-ink-light: #ffffff;
+      --brand-ink-dark: #061826;
+      --ok-light: #157347;
+      --ok-dark: #4ade80;
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+      --r6: #f97316;
+      --r5: #eab308;
+      --r4: #a855f7;
+      --r3: #38bdf8;
+      --r2: #4ade80;
+      --r1: #94a3b8;
+      --code-bg: #080c11;
+      --code-text: #d6e4f7;
+      --scroll-track-light: #e2e8f0;
+      --scroll-track-dark: #131923;
+      --scroll-thumb-light: #64748b;
+      --scroll-thumb-dark: #475569;
+
+      /* Fallback tokens for browsers without light-dark() */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --surface-3: var(--surface-3-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-ink: var(--brand-ink-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --danger: var(--danger-light);
+      --scroll-track: var(--scroll-track-light);
+      --scroll-thumb: var(--scroll-thumb-light);
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --surface-3: var(--surface-3-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-ink: var(--brand-ink-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --danger: var(--danger-dark);
+        --scroll-track: var(--scroll-track-dark);
+        --scroll-thumb: var(--scroll-thumb-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --surface-3: light-dark(var(--surface-3-light), var(--surface-3-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
+        --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light); --surface-3: var(--surface-3-light);
+      --border: var(--border-light); --text: var(--text-light); --muted: var(--muted-light);
+      --brand: var(--brand-light); --brand-ink: var(--brand-ink-light);
+      --ok: var(--ok-light); --warn: var(--warn-light); --danger: var(--danger-light);
+      --scroll-track: var(--scroll-track-light); --scroll-thumb: var(--scroll-thumb-light);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --surface-3: var(--surface-3-dark);
+      --border: var(--border-dark); --text: var(--text-dark); --muted: var(--muted-dark);
+      --brand: var(--brand-dark); --brand-ink: var(--brand-ink-dark);
+      --ok: var(--ok-dark); --warn: var(--warn-dark); --danger: var(--danger-dark);
+      --scroll-track: var(--scroll-track-dark); --scroll-thumb: var(--scroll-thumb-dark);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      accent-color: var(--brand);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      z-index: 1000;
+      padding: 0.65rem 1rem;
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    :where(a, button, input, select, textarea):focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .ico {
+      flex: none;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding: 0.9rem 1.25rem;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.85rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-mark {
+      inline-size: 2.35rem;
+      block-size: 2.35rem;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #6366f1));
+      color: var(--brand-ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--brand) 30%, transparent);
+    }
+
+    h1 { margin: 0; font-size: 1.22rem; line-height: 1.2; letter-spacing: -0.01em; }
+    .subtitle { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-dot { inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%; background: var(--muted); }
+    .status-pill[data-state="ok"] .status-dot { background: var(--ok); }
+    .status-pill[data-state="err"] .status-dot { background: var(--danger); }
+
+    .conn-form {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.2fr) minmax(170px, 1fr) auto;
+      gap: 0.65rem;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) { .conn-form { grid-template-columns: 1fr; } }
+
+    /* Doctor Live Stats Strip */
+    .doctor-strip {
+      margin-block-start: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem 1.25rem;
+      font-size: 0.85rem;
+    }
+    .doctor-strip[hidden] { display: none; }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+    }
+    .stat-chip img {
+      inline-size: 22px;
+      block-size: 22px;
+      object-fit: contain;
+    }
+    .stat-label { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+
+    /* Workspace Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr) 355px;
+      gap: 1rem;
+      padding: 1rem 1.25rem 2.5rem;
+      max-inline-size: 1760px;
+      margin-inline: auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1280px) {
+      .shell { grid-template-columns: 215px minmax(0, 1fr); }
+      .console-pane { grid-column: 1 / -1; position: static; }
+    }
+    @media (max-width: 780px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      position: sticky;
+      inset-block-start: 1rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .nav-btn {
+      inline-size: 100%;
+      text-align: start;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 0.6rem 0.75rem;
+      min-block-size: 44px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-btn-left { display: inline-flex; align-items: center; gap: 0.55rem; min-inline-size: 0; }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn[aria-current="page"] {
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-weight: 700;
+    }
+
+    .nav-count {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, currentColor 15%, transparent);
+    }
+
+    .catalog-meta {
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    /* Panels & Cards */
+    .panel { display: grid; gap: 1rem; }
+    .panel[hidden] { display: none; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    h2 { margin: 0; font-size: 1.22rem; }
+    h3 { margin: 0 0 0.7rem; font-size: 1rem; display: flex; align-items: center; gap: 0.45rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+
+    .card-desc { margin: -0.35rem 0 0.85rem; font-size: 0.84rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+
+    /* Operator Gallery Filters */
+    .gallery-toolbar {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .gallery-search-row {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.8fr) auto auto;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    @media (max-width: 720px) { .gallery-search-row { grid-template-columns: 1fr; } }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .pill-group-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-inline-end: 0.2rem;
+    }
+
+    .chip-btn {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-block-size: 34px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .chip-btn:hover { border-color: var(--brand); }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+
+    /* Operator Card Grid */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .op-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-block-start: 4px solid var(--rarity-color, var(--border));
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .op-card:hover {
+      border-color: var(--brand);
+      border-block-start-color: var(--rarity-color, var(--brand));
+      transform: translateY(-2px);
+    }
+    .op-card[data-owned="true"] {
+      background: color-mix(in srgb, var(--ok) 4%, var(--surface));
+    }
+
+    .op-card-top {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .avatar-box {
+      inline-size: 62px;
+      block-size: 62px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex: none;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .avatar-box img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .op-meta {
+      min-inline-size: 0;
+      flex: 1;
+      display: grid;
+      gap: 0.12rem;
+    }
+
+    .op-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .op-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .op-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      align-items: center;
+      margin-block-start: 0.15rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-owned {
+      background: color-mix(in srgb, var(--ok) 16%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+      color: var(--ok);
+    }
+    .badge-skins {
+      background: color-mix(in srgb, var(--brand) 14%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+      color: var(--brand);
+    }
+    .stars { color: var(--rarity-color, var(--warn)); letter-spacing: -0.05em; font-size: 0.78rem; }
+
+    .op-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      margin-block-start: auto;
+    }
+
+    /* Quick Grants with Item Icons */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.55rem;
+    }
+    .quick-grant {
+      justify-content: flex-start;
+      text-align: start;
+      padding-inline: 0.7rem;
+    }
+    .quick-grant img {
+      inline-size: 26px;
+      block-size: 26px;
+      object-fit: contain;
+      flex: none;
+    }
+
+    /* Forms */
+    fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem; margin: 0 0 0.9rem; }
+    legend { padding-inline: 0.4rem; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; margin-block-end: 0.8rem; }
+    .field:last-child { margin-block-end: 0; }
+    .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.65rem; margin-block-end: 0.8rem; }
+    .field-row .field { margin-block-end: 0; }
+    label { font-size: 0.84rem; font-weight: 600; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    input[type="text"], input[type="password"], input[type="url"], input[type="number"], input[type="search"], select, textarea {
+      inline-size: 100%;
+      font: inherit;
+      font-size: max(0.94rem, 1em);
+      min-block-size: 42px;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    @media (pointer: coarse) { input, select, button { min-block-size: 48px; } }
+    input:user-invalid, select:user-invalid { border-color: var(--danger); }
+
+    .input-with-btn { display: flex; gap: 0.4rem; align-items: stretch; }
+    .input-with-btn input { flex: 1; min-inline-size: 0; }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-block-size: 40px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .check-inline input[type="checkbox"] { inline-size: 1.1rem; block-size: 1.1rem; margin: 0; }
+    @supports not (accent-color: auto) {
+      .check-inline input[type="checkbox"] { outline: 2px solid var(--brand); }
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-block-size: 42px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .btn-ok {
+      background: color-mix(in srgb, var(--ok) 15%, var(--surface-2));
+      color: var(--ok);
+      border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+    }
+    .btn-danger {
+      background: color-mix(in srgb, var(--danger) 14%, var(--surface-2));
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .btn-sm { min-block-size: 36px; padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.55; cursor: progress; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    /* Native Modal Dialog for Operator & Skins */
+    dialog.op-modal {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      inline-size: min(860px, 94vw);
+      max-block-size: 88vh;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    dialog.op-modal[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.op-modal:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.op-modal::backdrop {
+      background: rgba(5, 10, 18, 0.72);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .modal-hero {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-inline-size: 0;
+    }
+    .modal-avatar {
+      inline-size: 74px;
+      block-size: 74px;
+      border-radius: 12px;
+      border: 2px solid var(--rarity-color, var(--brand));
+      overflow: hidden;
+      flex: none;
+      background: var(--surface-3);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .modal-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+    .modal-title { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+    .modal-body {
+      padding: 1.1rem 1.2rem 1.35rem;
+      overflow-y: auto;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 0.75rem;
+    }
+    .skin-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .skin-card[data-owned="true"] {
+      border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+    }
+    .skin-top {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+    .skin-avatar {
+      inline-size: 64px;
+      block-size: 64px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex: none;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+    .skin-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+    .skin-name { font-weight: 700; font-size: 0.9rem; line-height: 1.25; }
+    .skin-group { font-size: 0.76rem; color: var(--muted); }
+    .skin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    /* Console Pane */
+    .console-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      position: sticky;
+      inset-block-start: 1rem;
+      display: grid;
+      gap: 0.7rem;
+    }
+    .console-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .console-status {
+      font-size: 0.82rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    .console-status[data-tone="ok"] { border-color: var(--ok); color: var(--ok); }
+    .console-status[data-tone="err"] { border-color: var(--danger); color: var(--danger); }
+
+    pre.json-out {
+      margin: 0;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      color: var(--code-text);
+      color-scheme: dark;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      max-block-size: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb-dark) var(--code-bg);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      pre.json-out { scrollbar-width: auto; }
+      pre.json-out::-webkit-scrollbar { width: 10px; height: 10px; }
+      pre.json-out::-webkit-scrollbar-track { background: var(--code-bg); }
+      pre.json-out::-webkit-scrollbar-thumb { background: var(--scroll-thumb-dark); border-radius: 6px; }
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.3rem;
+      max-block-size: 210px;
+      overflow: auto;
+    }
+    .history-btn {
+      inline-size: 100%;
+      text-align: start;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .history-btn:hover { border-color: var(--brand); }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .tag-err { color: var(--danger); font-weight: 700; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.2rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline SVG Symbol Sprite (zero extra requests, inherits currentColor) -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="ak-ico-rhodes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+        <path d="M12 8v8M8 12h8"></path>
+      </symbol>
+      <symbol id="ak-ico-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </symbol>
+      <symbol id="ak-ico-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+        <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+        <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+      </symbol>
+      <symbol id="ak-ico-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+      </symbol>
+      <symbol id="ak-ico-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <path d="m22 7-10 7L2 7"></path>
+      </symbol>
+      <symbol id="ak-ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
+      </symbol>
+      <symbol id="ak-ico-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+        <path d="M6 4h12v6a6 6 0 0 1-12 0V4z"></path>
+        <path d="M12 16v5M8 21h8"></path>
+      </symbol>
+      <symbol id="ak-ico-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 17 10 11 4 5"></polyline>
+        <line x1="12" y1="19" x2="20" y2="19"></line>
+      </symbol>
+      <symbol id="ak-ico-skin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
+      </symbol>
+      <symbol id="ak-ico-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+      </symbol>
+      <symbol id="ak-ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </symbol>
+      <symbol id="ak-ico-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8z"></path>
+      </symbol>
+      <symbol id="ak-ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+        <polyline points="21 3 21 8 16 8"></polyline>
+      </symbol>
+      <symbol id="ak-ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </symbol>
+      <!-- Arknights 8 Class Icons -->
+      <symbol id="ak-cls-PIONEER" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4l14 4-14 5"></path></symbol>
+      <symbol id="ak-cls-WARRIOR" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"></path></symbol>
+      <symbol id="ak-cls-TANK" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+      <symbol id="ak-cls-SNIPER" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line></symbol>
+      <symbol id="ak-cls-CASTER" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 9 9l-7 3 7 3 3 7 3-7 7-3-7-3-3-7z"></path></symbol>
+      <symbol id="ak-cls-MEDIC" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+      <symbol id="ak-cls-SUPPORT" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9"></path></symbol>
+      <symbol id="ak-cls-SPECIAL" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></symbol>
+    </defs>
+  </svg>
+
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand-title">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="ico" width="22" height="22"><use href="#ak-ico-rhodes"></use></svg>
+        </span>
+        <div>
+          <h1>Rhodes Island Admin Terminal</h1>
+          <p class="subtitle">LocalArknights CN 2.8.01 · Visual Operator &amp; Skin Unlocker + GM Console</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="conn-pill" data-state="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="conn-pill-text">Not connected</span>
+        </span>
+        <label for="theme-select" class="visually-hidden">Color theme</label>
+        <select id="theme-select" name="theme" style="inline-size:auto;min-block-size:36px;padding-block:0.25rem;font-size:0.82rem">
+          <option value="system">Theme: System</option>
+          <option value="dark">Theme: Dark</option>
+          <option value="light">Theme: Light</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="btn-refresh-player">
+          <svg class="ico" width="15" height="15" aria-hidden="true"><use href="#ak-ico-refresh"></use></svg>
+          Refresh Save
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-reload-top">Reload Tables</button>
+      </div>
+    </div>
+
+    <form id="conn-form" class="conn-form" aria-labelledby="conn-heading">
+      <h2 id="conn-heading" class="visually-hidden">Server Connection Settings</h2>
+      <div class="field">
+        <label for="cfg-base">Server URL</label>
+        <input id="cfg-base" name="baseUrl" type="url" required autocorrect="off" autocapitalize="none" spellcheck="false" value="http://127.0.0.1:10029">
+      </div>
+      <div class="field">
+        <label for="cfg-uid">Player UID</label>
+        <input id="cfg-uid" name="uid" type="text" inputmode="numeric" list="uid-list" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. 10000000">
+      </div>
+      <button type="submit" class="btn btn-primary" id="btn-connect">Reconnect</button>
+    </form>
+
+    <div id="doctor-strip" class="doctor-strip" hidden>
+      <span class="stat-chip"><span class="stat-label">Doctor</span> <span id="st-nick">-</span> <span class="badge" id="st-lv">Lv -</span></span>
+      <span class="stat-chip"><img src="/admin/ops/icon?id=DIAMOND" alt="" width="22" height="22"><span id="st-dia">0</span></span>
+      <span class="stat-chip"><img src="/admin/ops/icon?id=DIAMOND_SHD" alt="" width="22" height="22"><span id="st-oru">0</span></span>
+      <span class="stat-chip"><img src="/admin/ops/icon?id=GOLD" alt="" width="22" height="22"><span id="st-gold">0</span></span>
+      <span class="stat-chip"><img src="/admin/ops/icon?id=TKT_GACHA_10" alt="" width="22" height="22"><span id="st-tkt10">0</span></span>
+      <span class="stat-chip"><span class="stat-label">Operators</span> <span id="st-ops">0 / 0</span></span>
+      <span class="stat-chip"><span class="stat-label">Skins</span> <span id="st-skins">0 / 0</span></span>
+    </div>
+  </header>
+
+  <datalist id="uid-list"></datalist>
+  <datalist id="char-list"></datalist>
+  <datalist id="item-list"></datalist>
+  <datalist id="skin-list"></datalist>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Command categories">
+      <ul class="nav-list">
+        <li><button type="button" class="nav-btn" data-tab="operators" aria-current="page"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-users"></use></svg><span>Operators &amp; Skins</span></span><span class="nav-count" id="nav-op-cnt">0</span></button></li>
+        <li><button type="button" class="nav-btn" data-tab="grants"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-gift"></use></svg><span>Grants &amp; Items</span></span><span class="nav-count">12+</span></button></li>
+        <li><a class="nav-btn" href="/admin/operators" style="text-decoration:none"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-sliders"></use></svg><span>Train, Recruit, Items</span></span><span class="nav-count">New</span></a></li>
+        <li><a class="nav-btn" href="/admin/operators#collection" style="text-decoration:none"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-gift"></use></svg><span>Themes, Icons, Furniture</span></span><span class="nav-count">Free</span></a></li>
+        <li><button type="button" class="nav-btn" data-tab="charbuild"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-sliders"></use></svg><span>Operator Builder</span></span><span class="nav-count">10</span></button></li>
+        <li><button type="button" class="nav-btn" data-tab="mail"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-mail"></use></svg><span>Mail Center</span></span><span class="nav-count">5</span></button></li>
+        <li><button type="button" class="nav-btn" data-tab="building"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-home"></use></svg><span>Base / Building</span></span><span class="nav-count">11</span></button></li>
+        <li><button type="button" class="nav-btn" data-tab="progression"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-trophy"></use></svg><span>Annihilation &amp; Missions</span></span><span class="nav-count">12</span></button></li>
+        <li><button type="button" class="nav-btn" data-tab="rogue"><span class="nav-btn-left"><svg class="ico" width="17" height="17" aria-hidden="true"><use href="#ak-ico-terminal"></use></svg><span>Roguelike &amp; Raw API</span></span><span class="nav-count">5+</span></button></li>
+      </ul>
+      <div class="catalog-meta" id="catalog-meta">
+        <span>Catalog: connecting...</span>
+      </div>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <!-- TAB 0: VISUAL OPERATORS & SKINS GALLERY -->
+      <section class="panel" data-panel="operators">
+        <div class="section-head">
+          <h2>Operators &amp; Skins Gallery</h2>
+          <span class="hint" id="op-results-count">Connect to load all operators and skins.</span>
+        </div>
+
+        <article class="card gallery-toolbar">
+          <search>
+            <form id="op-search-form" class="gallery-search-row">
+              <div class="field" style="margin:0">
+                <label for="op-search" class="visually-hidden">Search operators or skins</label>
+                <input id="op-search" name="q" type="search" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Search by English name, Chinese name, charId, or skin name (e.g. Ash, Wis'adel, Marcille, 祥子)...">
+              </div>
+              <label class="check-inline" for="op-has-skins">
+                <input id="op-has-skins" type="checkbox">
+                <span>Has Skins</span>
+              </label>
+              <label for="op-own-filter" class="visually-hidden">Ownership filter</label>
+              <select id="op-own-filter" name="owned" style="inline-size:auto">
+                <option value="all">All Ownership</option>
+                <option value="owned">Owned Only</option>
+                <option value="unowned">Unowned Only</option>
+              </select>
+            </form>
+          </search>
+
+          <div class="pill-row" role="group" aria-label="Filter by rarity">
+            <span class="pill-group-label">Rarity</span>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="ALL" aria-pressed="true">All</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_6" aria-pressed="false">6★</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_5" aria-pressed="false">5★</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_4" aria-pressed="false">4★</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_3" aria-pressed="false">3★</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_2" aria-pressed="false">2★</button>
+            <button type="button" class="chip-btn rarity-chip" data-rarity="TIER_1" aria-pressed="false">1★</button>
+          </div>
+
+          <div class="pill-row" role="group" aria-label="Filter by class">
+            <span class="pill-group-label">Class</span>
+            <button type="button" class="chip-btn class-chip" data-prof="ALL" aria-pressed="true">All</button>
+            <button type="button" class="chip-btn class-chip" data-prof="PIONEER" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-PIONEER"></use></svg>Vanguard</button>
+            <button type="button" class="chip-btn class-chip" data-prof="WARRIOR" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-WARRIOR"></use></svg>Guard</button>
+            <button type="button" class="chip-btn class-chip" data-prof="TANK" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-TANK"></use></svg>Defender</button>
+            <button type="button" class="chip-btn class-chip" data-prof="SNIPER" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-SNIPER"></use></svg>Sniper</button>
+            <button type="button" class="chip-btn class-chip" data-prof="CASTER" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-CASTER"></use></svg>Caster</button>
+            <button type="button" class="chip-btn class-chip" data-prof="MEDIC" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-MEDIC"></use></svg>Medic</button>
+            <button type="button" class="chip-btn class-chip" data-prof="SUPPORT" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-SUPPORT"></use></svg>Supporter</button>
+            <button type="button" class="chip-btn class-chip" data-prof="SPECIAL" aria-pressed="false"><svg class="ico" width="14" height="14" aria-hidden="true"><use href="#ak-cls-SPECIAL"></use></svg>Specialist</button>
+          </div>
+        </article>
+
+        <div id="op-grid" class="op-grid">
+          <div class="empty-state" style="grid-column:1/-1">
+            Connecting to local server at <code>127.0.0.1:10029</code>... Make sure <code>start_server.bat</code> is running.
+          </div>
+        </div>
+
+        <div class="btn-row" id="op-pager" style="justify-content:center" hidden>
+          <button type="button" class="btn" id="btn-load-more">Load More Operators</button>
+        </div>
+      </section>
+
+      <!-- TAB 1: GRANTS & ITEMS -->
+      <section class="panel" data-panel="grants" hidden>
+        <div class="section-head">
+          <h2>Grants &amp; Items</h2>
+          <span class="hint">Relog in-game to see updated balances and inventory.</span>
+        </div>
+
+        <article class="card">
+          <h3><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#ak-ico-gift"></use></svg>One-Click Resource Grants</h3>
+          <div class="quick-grid">
+            <button type="button" class="btn quick-grant" data-type="DIAMOND" data-id="4002" data-count="1000"><img src="/admin/ops/icon?id=DIAMOND" alt="" loading="lazy" width="26" height="26">+1,000 Originite Prime</button>
+            <button type="button" class="btn quick-grant" data-type="DIAMOND_SHD" data-id="4003" data-count="60000"><img src="/admin/ops/icon?id=DIAMOND_SHD" alt="" loading="lazy" width="26" height="26">+60,000 Orundum</button>
+            <button type="button" class="btn quick-grant" data-type="GOLD" data-id="4001" data-count="1000000"><img src="/admin/ops/icon?id=GOLD" alt="" loading="lazy" width="26" height="26">+1,000,000 LMD</button>
+            <button type="button" class="btn quick-grant" data-type="TKT_GACHA_10" data-id="7004" data-count="10"><img src="/admin/ops/icon?id=TKT_GACHA_10" alt="" loading="lazy" width="26" height="26">+10 Ten-Roll Permits</button>
+            <button type="button" class="btn quick-grant" data-type="TKT_GACHA" data-id="7003" data-count="50"><img src="/admin/ops/icon?id=TKT_GACHA" alt="" loading="lazy" width="26" height="26">+50 Single Permits</button>
+            <button type="button" class="btn quick-grant" data-type="AP_GAMEPLAY" data-id="AP_GAMEPLAY" data-count="500"><img src="/admin/ops/icon?id=AP_GAMEPLAY" alt="" loading="lazy" width="26" height="26">+500 Sanity</button>
+            <button type="button" class="btn quick-grant" data-type="TKT_RECRUIT" data-id="7001" data-count="50"><img src="/admin/ops/icon?id=TKT_RECRUIT" alt="" loading="lazy" width="26" height="26">+50 Recruit Permits</button>
+            <button type="button" class="btn quick-grant" data-type="TKT_INST_FIN" data-id="7002" data-count="50"><img src="/admin/ops/icon?id=TKT_INST_FIN" alt="" loading="lazy" width="26" height="26">+50 Expedited Plans</button>
+            <button type="button" class="btn quick-grant" data-type="SOCIAL_PT" data-id="SOCIAL_PT" data-count="10000"><img src="/admin/ops/icon?id=SOCIAL_PT" alt="" loading="lazy" width="26" height="26">+10,000 Credits</button>
+            <button type="button" class="btn quick-grant" data-type="TKT_TRY" data-id="6001" data-count="50"><img src="/admin/ops/icon?id=TKT_TRY" alt="" loading="lazy" width="26" height="26">+50 Drill Plans</button>
+            <button type="button" class="btn quick-grant" data-type="MCARD_VOUCHER" data-id="mcard_voucher" data-count="1"><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ak-ico-spark"></use></svg>+1 Monthly Card</button>
+            <button type="button" class="btn quick-grant" data-type="RETRO_COIN" data-id="RETRO_COIN" data-count="10"><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ak-ico-gift"></use></svg>+10 Info Fragments</button>
+          </div>
+        </article>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-send-item">Send Any Item</h3>
+            <p class="card-desc">POST <code>/admin/send/item</code> — Picking an item auto-fills <code>itemType</code>.</p>
+            <form class="api-form" data-endpoint="/admin/send/item" aria-labelledby="h-send-item">
+              <div class="field">
+                <label for="si-id">Item (<code>itemId</code>)</label>
+                <input id="si-id" name="itemId" type="text" list="item-list" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. 30013 or search name">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="si-type">Item Type</label>
+                  <select id="si-type" name="itemType" required>
+                    <option value="MATERIAL">MATERIAL</option>
+                    <option value="CARD_EXP">CARD_EXP</option>
+                    <option value="DIAMOND">DIAMOND</option>
+                    <option value="DIAMOND_SHD">DIAMOND_SHD</option>
+                    <option value="GOLD">GOLD</option>
+                    <option value="TKT_GACHA">TKT_GACHA</option>
+                    <option value="TKT_GACHA_10">TKT_GACHA_10</option>
+                    <option value="LINKAGE_TKT_GACHA">LINKAGE_TKT_GACHA</option>
+                    <option value="LINKAGE_TKT_GACHA_10">LINKAGE_TKT_GACHA_10</option>
+                    <option value="TKT_RECRUIT">TKT_RECRUIT</option>
+                    <option value="TKT_INST_FIN">TKT_INST_FIN</option>
+                    <option value="VOUCHER_PICK">VOUCHER_PICK</option>
+                    <option value="OPTIONAL_VOUCHER_PICK">OPTIONAL_VOUCHER_PICK</option>
+                    <option value="CHAR_SKIN">CHAR_SKIN</option>
+                    <option value="AP_SUPPLY">AP_SUPPLY</option>
+                    <option value="AP_GAMEPLAY">AP_GAMEPLAY</option>
+                    <option value="SOCIAL_PT">SOCIAL_PT</option>
+                    <option value="RETRO_COIN">RETRO_COIN</option>
+                    <option value="EPGS_COIN">EPGS_COIN</option>
+                    <option value="LMTGS_COIN">LMTGS_COIN</option>
+                    <option value="REP_COIN">REP_COIN</option>
+                    <option value="EXP_PLAYER">EXP_PLAYER</option>
+                    <option value="MCARD_VOUCHER">MCARD_VOUCHER</option>
+                    <option value="RENAMING_CARD">RENAMING_CARD</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="si-count">Count</label>
+                  <input id="si-count" name="count" type="number" value="10" min="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Item</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-send-furn">Send Furniture</h3>
+            <p class="card-desc">POST <code>/admin/send/furniture</code></p>
+            <form class="api-form" data-endpoint="/admin/send/furniture" aria-labelledby="h-send-furn">
+              <div class="field-row">
+                <div class="field">
+                  <label for="sf-id">Furniture ID (<code>furniId</code>)</label>
+                  <input id="sf-id" name="furniId" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. furni_eastern_cabinet_01">
+                </div>
+                <div class="field">
+                  <label for="sf-count">Count</label>
+                  <input id="sf-count" name="count" type="number" value="1" min="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Furniture</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: OPERATOR BUILDER -->
+      <section class="panel" data-panel="charbuild" hidden>
+        <div class="section-head">
+          <h2>Operator Builder</h2>
+          <span class="hint">Pick an operator once below to sync all charBuild controls.</span>
+        </div>
+
+        <article class="card">
+          <h3 id="h-cb-macro"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#ak-ico-spark"></use></svg>Target Operator &amp; One-Click Max Out</h3>
+          <form id="cb-macro-form" aria-labelledby="h-cb-macro">
+            <div class="field-row">
+              <div class="field">
+                <label for="cb-target-char">Operator (<code>charId</code>)</label>
+                <input id="cb-target-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Search operator name or charId">
+              </div>
+              <div class="field">
+                <label for="cb-max-lvl">Max Level (90=6★, 80=5★, 70=4★)</label>
+                <input id="cb-max-lvl" name="maxLevel" type="number" value="90" min="1" max="90" required>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="btn-max-op">Max Out (E2 + Max Lv + Trust 200% + Pot 6 + S7 + M3)</button>
+              <button type="button" class="btn" id="btn-unlock-skills">Unlock All Skills Only</button>
+            </div>
+          </form>
+        </article>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-cb-evolve">Promotion Phase</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeEvolvePhase" aria-labelledby="h-cb-evolve">
+              <div class="field-row">
+                <div class="field"><label for="cb-ev-char">Operator</label><input id="cb-ev-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-ev-val">Phase</label><select id="cb-ev-val" name="value"><option value="0">0 (Base)</option><option value="1">1 (Elite 1)</option><option value="2" selected>2 (Elite 2)</option></select></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Phase</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-level">Operator Level</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeLevel" aria-labelledby="h-cb-level">
+              <div class="field-row">
+                <div class="field"><label for="cb-lv-char">Operator</label><input id="cb-lv-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-lv-val">Level</label><input id="cb-lv-val" name="value" type="number" value="90" min="1" max="90" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Level</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-pot">Potential Rank</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changePotentialRank" aria-labelledby="h-cb-pot">
+              <div class="field-row">
+                <div class="field"><label for="cb-pot-char">Operator</label><input id="cb-pot-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-pot-val">Potential (0–5)</label><input id="cb-pot-val" name="value" type="number" value="5" min="0" max="5" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Potential</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-favor">Trust / Favor Points</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeFavorPoint" aria-labelledby="h-cb-favor">
+              <div class="field-row">
+                <div class="field"><label for="cb-fav-char">Operator</label><input id="cb-fav-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-fav-val">Favor (25570=200%)</label><input id="cb-fav-val" name="value" type="number" value="25570" min="0" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Trust</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-skill">Main Skill Level</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeMainSkillLvl" aria-labelledby="h-cb-skill">
+              <div class="field-row">
+                <div class="field"><label for="cb-sk-char">Operator</label><input id="cb-sk-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-sk-val">Skill Level (1–7)</label><input id="cb-sk-val" name="value" type="number" value="7" min="1" max="7" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Skill Level</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-m3">Skill Mastery Level</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeSpecializeLevel" aria-labelledby="h-cb-m3">
+              <div class="field-row">
+                <div class="field"><label for="cb-m3-char">Operator</label><input id="cb-m3-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-m3-val">Mastery (0–3)</label><input id="cb-m3-val" name="value" type="number" value="3" min="0" max="3" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Set Mastery</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-idx">Default Skill Slot &amp; EXP</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeDefaultSkillIndex" aria-labelledby="h-cb-idx" style="margin-block-end:0.85rem">
+              <div class="field-row">
+                <div class="field"><label for="cb-idx-char">Operator</label><input id="cb-idx-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-idx-val">Skill Slot (0–2)</label><input id="cb-idx-val" name="value" type="number" value="2" min="0" max="2" required></div>
+              </div>
+              <button type="submit" class="btn">Set Default Skill</button>
+            </form>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeExp" aria-label="Change operator EXP">
+              <div class="field-row">
+                <div class="field"><label for="cb-exp-char">Operator</label><input id="cb-exp-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label for="cb-exp-val">EXP Value</label><input id="cb-exp-val" name="value" type="number" value="0" min="0" required></div>
+              </div>
+              <button type="submit" class="btn">Set EXP</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3 id="h-cb-skin">Equip Operator Skin</h3>
+            <form class="api-form cb-sync" data-endpoint="/admin/charBuild/changeSkin" aria-labelledby="h-cb-skin">
+              <div class="field"><label for="cb-skin-char">Operator</label><input id="cb-skin-char" name="charId" type="text" list="char-list" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <div class="field"><label for="cb-skin-val">Skin ID</label><input id="cb-skin-val" name="value" type="text" list="skin-list" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. char_456_ash@rainbow6#1"></div>
+              <button type="submit" class="btn btn-primary">Equip Skin</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: MAIL CENTER -->
+      <section class="panel" data-panel="mail" hidden>
+        <div class="section-head"><h2>Mail Center</h2><span class="hint">Send, list, delete player mails, and manage templates.</span></div>
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-mail-send">Send Mail to Player</h3>
+            <form class="api-form" data-endpoint="/admin/mail/send" aria-labelledby="h-mail-send">
+              <div class="field-row">
+                <div class="field"><label for="ms-id">Mail ID (optional)</label><input id="ms-id" name="mailId" type="number" placeholder="e.g. 1"></div>
+                <div class="field"><label for="ms-tpl">Template Name (optional)</label><input id="ms-tpl" name="templateName" type="text" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="ms-exp">Expire Days</label><input id="ms-exp" name="expireDays" type="number" value="365" min="1"></div>
+                <div class="field"><label for="ms-from">Sender Override</label><input id="ms-from" name="from" type="text" placeholder="Rhodes Island"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Mail</button>
+            </form>
+          </article>
+          <article class="card">
+            <h3 id="h-mail-ops">Inbox &amp; Template Tools</h3>
+            <div class="btn-row" style="margin-block-end:0.85rem">
+              <button type="button" class="btn btn-primary simple-uid-btn" data-endpoint="/admin/mail/list">List Player Mails</button>
+              <button type="button" class="btn simple-no-uid-btn" data-endpoint="/admin/mail/importTemplates">Import Mail Templates</button>
+            </div>
+            <form class="api-form" data-endpoint="/admin/mail/delete" aria-label="Delete player mail" style="margin-block-end:0.85rem">
+              <div class="field"><label for="md-id">Delete Mail ID</label><input id="md-id" name="mailId" type="number" required></div>
+              <button type="submit" class="btn btn-danger">Delete Mail</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/mail/resetSurvey" aria-label="Reset survey mail">
+              <div class="field"><label for="mr-sid">Reset Survey Mail ID</label><input id="mr-sid" name="surveyMailId" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn">Reset Survey</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: BASE / BUILDING -->
+      <section class="panel" data-panel="building" hidden>
+        <div class="section-head"><h2>Base / Building</h2><span class="hint">Fast-forward production, clues, morale, training, and rooms.</span></div>
+        <article class="card">
+          <h3>Quick Base Actions</h3>
+          <div class="btn-row">
+            <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/rerollClues">Reroll Clues</button>
+            <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/resetDailyClue">Reset Daily Clue</button>
+            <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/finishClueExchange">Finish Clue Exchange</button>
+            <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/clearMessageBoard">Clear Message Board</button>
+          </div>
+        </article>
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-b-time">Time &amp; Morale</h3>
+            <form class="api-form" data-endpoint="/admin/building/fastForward" aria-labelledby="h-b-time" style="margin-block-end:0.85rem">
+              <div class="field"><label for="bf-hrs">Fast-Forward Hours</label><input id="bf-hrs" name="hours" type="number" value="20" min="1" required></div>
+              <button type="submit" class="btn btn-primary">Fast-Forward Base</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/building/resetAp" aria-label="Reset base morale" style="margin-block-end:0.85rem">
+              <div class="field-row">
+                <div class="field"><label for="ba-inst">Char Inst ID (blank=all)</label><input id="ba-inst" name="charInstId" type="number" placeholder="Optional"></div>
+                <div class="field"><label for="ba-ap">AP (8640000=full)</label><input id="ba-ap" name="ap" type="number" value="8640000" required></div>
+              </div>
+              <button type="submit" class="btn">Set Base Morale</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/building/shiftSpWeek" aria-label="Shift SP week">
+              <div class="field"><label for="bs-days">Shift SP Week (days)</label><input id="bs-days" name="days" type="number" value="8" required></div>
+              <button type="submit" class="btn">Shift SP Week</button>
+            </form>
+          </article>
+          <article class="card">
+            <h3 id="h-b-room">Room, Training &amp; Visits</h3>
+            <form class="api-form" data-endpoint="/admin/building/forceRoom" aria-labelledby="h-b-room" style="margin-block-end:0.85rem">
+              <div class="field-row">
+                <div class="field"><label for="br-slot">Slot ID</label><input id="br-slot" name="slotId" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="slot_24"></div>
+                <div class="field"><label for="br-room">Room ID</label><input id="br-room" name="roomId" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="MANUFACTURE"></div>
+                <div class="field"><label for="br-lv">Level</label><input id="br-lv" name="level" type="number" value="3" min="1" max="5" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Force Room</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/building/removeRoom" aria-label="Remove room" style="margin-block-end:0.85rem">
+              <div class="field"><label for="brm-slot">Remove Slot ID</label><input id="brm-slot" name="slotId" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn btn-danger">Remove Room</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/building/trainPoint" aria-label="Set training point" style="margin-block-end:0.85rem">
+              <div class="field"><label for="bt-pt">Training Point</label><input id="bt-pt" name="point" type="number" step="any" value="100" required></div>
+              <button type="submit" class="btn">Set Train Point</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/building/fakeVisit" data-no-uid="true" aria-label="Simulate base visit">
+              <div class="field-row">
+                <div class="field"><label for="bv-host">Host UID</label><input id="bv-host" name="host" type="text" inputmode="numeric" list="uid-list" required></div>
+                <div class="field"><label for="bv-vis">Visitor UID</label><input id="bv-vis" name="visitor" type="text" inputmode="numeric" list="uid-list" required></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="bv-nick">Nickname</label><input id="bv-nick" name="nick" type="text" value="Doctor"></div>
+                <div class="field"><label for="bv-cnt">Count</label><input id="bv-cnt" name="count" type="number" value="1" min="1"></div>
+              </div>
+              <button type="submit" class="btn">Send Fake Visit</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: ANNIHILATION & MISSIONS -->
+      <section class="panel" data-panel="progression" hidden>
+        <div class="section-head"><h2>Annihilation, Missions &amp; Account</h2><span class="hint">Campaign resets, unlocks, daily/weekly missions, and OpenServer V3.</span></div>
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-camp">Annihilation (Campaign V2)</h3>
+            <div class="btn-row" style="margin-block-end:0.85rem">
+              <button type="button" class="btn btn-primary simple-uid-btn" data-endpoint="/admin/campaign/resetWeek">Reset Weekly Cap</button>
+            </div>
+            <form class="api-form" data-endpoint="/admin/campaign/unlock" aria-labelledby="h-camp" style="margin-block-end:0.8rem">
+              <div class="field"><label for="cu-stage">Unlock Trigger Stage</label><input id="cu-stage" name="stage" type="text" value="main_01-05" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn">Unlock Annihilation</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/campaign/ageWeek" aria-label="Age campaign week" style="margin-block-end:0.8rem">
+              <div class="field"><label for="ca-days">Age Week (days)</label><input id="ca-days" name="days" type="number" value="8" required></div>
+              <button type="submit" class="btn">Age Week</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/campaign/resetReward" aria-label="Reset campaign reward" style="margin-block-end:0.8rem">
+              <div class="field"><label for="cr-stage">Reset Reward Stage ID</label><input id="cr-stage" name="stage" type="text" value="camp_01" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn">Reset Stage Reward</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/campaign/syncUnlock" aria-label="Sync campaign unlocks" style="margin-block-end:0.8rem">
+              <label class="check-inline" for="cs-prune"><input id="cs-prune" name="prune" type="checkbox" value="true"><span>Prune stale stages</span></label>
+              <div class="btn-row"><button type="submit" class="btn">Sync Campaign Unlocks</button></div>
+            </form>
+            <form class="api-form" data-endpoint="/admin/account/fixCampaignStages" aria-label="Fix campaign stages">
+              <div class="field"><label for="cf-keep">Keep Stage ID</label><input id="cf-keep" name="keep" type="text" value="camp_01" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn">Fix Campaign Stages</button>
+            </form>
+          </article>
+          <article class="card">
+            <h3 id="h-miss">Missions, OpenServer V3 &amp; Social</h3>
+            <form class="api-form" data-endpoint="/admin/mission/resetNow" aria-labelledby="h-miss" style="margin-block-end:0.8rem">
+              <div class="field"><label for="mr-type">Reset Mission Type</label><select id="mr-type" name="type"><option value="DAILY">DAILY</option><option value="WEEKLY">WEEKLY</option></select></div>
+              <button type="submit" class="btn btn-primary">Reset Missions Now</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/mission/addPoint" aria-label="Add mission points" style="margin-block-end:0.8rem">
+              <div class="field-row">
+                <div class="field"><label for="mp-type">Mission Type</label><select id="mp-type" name="type"><option value="DAILY">DAILY</option><option value="WEEKLY">WEEKLY</option></select></div>
+                <div class="field"><label for="mp-n">Points</label><input id="mp-n" name="n" type="number" value="100" required></div>
+              </div>
+              <button type="submit" class="btn">Add Mission Points</button>
+            </form>
+            <fieldset>
+              <legend>OpenServer V3 Tools</legend>
+              <div class="btn-row">
+                <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/opv3/resetGuideV3">Reset Guide V3</button>
+                <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/opv3/strip">Strip OPV3</button>
+                <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/opv3/tick">Tick OPV3</button>
+              </div>
+            </fieldset>
+            <form class="api-form" data-endpoint="/admin/social/assistColumn" aria-label="Social assist column">
+              <label class="check-inline" for="sa-clear"><input id="sa-clear" name="clear" type="checkbox" value="true"><span>Clear assist column</span></label>
+              <div class="btn-row"><button type="submit" class="btn">Update Assist Column</button></div>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 6: ROGUELIKE & RAW API -->
+      <section class="panel" data-panel="rogue" hidden>
+        <div class="section-head"><h2>Integrated Strategies &amp; Raw API</h2><span class="hint">Live IS diagnostics, hot reload, and custom endpoint runner.</span></div>
+        <div class="grid-2">
+          <article class="card">
+            <h3 id="h-rogue">Roguelike Diagnostics &amp; Hot Reload</h3>
+            <div class="btn-row" style="margin-block-end:0.85rem">
+              <button type="button" class="btn btn-primary simple-uid-btn" data-endpoint="/admin/rogue/run">Inspect Player IS Run</button>
+              <button type="button" class="btn simple-no-uid-btn" data-endpoint="/admin/reload">Reload config.json &amp; Tables</button>
+            </div>
+            <form class="api-form" data-endpoint="/admin/rogue/table" data-no-uid="true" aria-labelledby="h-rogue" style="margin-block-end:0.8rem">
+              <div class="field-row">
+                <div class="field"><label for="rt-path">Table JSON Path</label><input id="rt-path" name="path" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="details.rogue_1.relics"></div>
+                <div class="field"><label for="rt-max">Max Length</label><input id="rt-max" name="maxLen" type="number" value="3000" min="100"></div>
+              </div>
+              <button type="submit" class="btn">Query IS Table</button>
+            </form>
+            <form class="api-form" data-endpoint="/admin/rogue/seed" data-no-uid="true" aria-label="Inspect rogue seed">
+              <div class="field"><label for="rs-seed">IS Run Seed</label><input id="rs-seed" name="seed" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              <button type="submit" class="btn">Inspect Seed</button>
+            </form>
+          </article>
+          <article class="card">
+            <h3 id="h-raw">Raw Admin Endpoint Runner</h3>
+            <form id="raw-form" aria-labelledby="h-raw">
+              <div class="field-row">
+                <div class="field"><label for="raw-method">Method</label><select id="raw-method" name="method"><option value="POST" selected>POST</option><option value="GET">GET</option></select></div>
+                <div class="field"><label for="raw-path">Endpoint Path</label><input id="raw-path" name="path" type="text" value="/admin/reload" required autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+              </div>
+              <div class="field"><label for="raw-params">Query Params (one <code>key=value</code> per line)</label><textarea id="raw-params" name="params" rows="4" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="uid=10000000&#10;charId=char_456_ash"></textarea></div>
+              <button type="submit" class="btn btn-primary">Send Raw Request</button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Live Response Console -->
+    <aside class="console-pane" aria-label="Response console">
+      <div class="console-head">
+        <h2 style="font-size:0.98rem">Response Console</h2>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-sm" id="btn-copy-json">Copy</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-log">Clear</button>
+        </div>
+      </div>
+      <div id="live-status" class="console-status" role="status" aria-live="polite">Ready. Connect to load operators, skins, and your save.</div>
+      <div id="live-error" class="console-status" data-tone="err" role="alert" hidden></div>
+      <pre id="json-out" class="json-out">{}</pre>
+      <div>
+        <h3 style="font-size:0.84rem;margin:0 0 0.4rem;color:var(--muted)">Recent Requests</h3>
+        <ul id="history-list" class="history-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Native Modal Dialog for Operator Details & Skins -->
+  <dialog id="op-modal" class="op-modal" closedby="any" aria-labelledby="modal-op-title">
+    <div class="modal-head">
+      <div class="modal-hero">
+        <div class="modal-avatar" id="modal-op-avatar"></div>
+        <div style="min-inline-size:0">
+          <h1 id="modal-op-title" class="modal-title">Operator</h1>
+          <p class="subtitle" id="modal-op-sub"></p>
+          <div class="op-badges" id="modal-op-badges" style="margin-block-start:0.35rem"></div>
+        </div>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm" autofocus aria-label="Close operator dialog">
+          <svg class="ico" width="16" height="16" aria-hidden="true"><use href="#ak-ico-close"></use></svg>
+          Close
+        </button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <div class="btn-row" id="modal-op-actions"></div>
+      <div>
+        <h2 style="font-size:1rem;margin:0 0 0.65rem" id="modal-skins-heading">Skins</h2>
+        <div id="modal-skin-grid" class="skin-grid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "localarknights_admin_cfg_v2";
+      const AVATAR_LOCAL = "/admin/ops/avatar?id=";   // saved on this PC by the server
+      const RARITY_NUM = { TIER_6: 6, TIER_5: 5, TIER_4: 4, TIER_3: 3, TIER_2: 2, TIER_1: 1 };
+      const RARITY_COLOR = { TIER_6: "var(--r6)", TIER_5: "var(--r5)", TIER_4: "var(--r4)", TIER_3: "var(--r3)", TIER_2: "var(--r2)", TIER_1: "var(--r1)" };
+      const MAX_LVL_BY_RARITY = { TIER_6: 90, TIER_5: 80, TIER_4: 70, TIER_3: 55, TIER_2: 30, TIER_1: 30 };
+      const MAX_E_BY_RARITY = { TIER_6: 2, TIER_5: 2, TIER_4: 2, TIER_3: 1, TIER_2: 0, TIER_1: 0 };
+      const PROF_LABEL = { PIONEER: "Vanguard", WARRIOR: "Guard", TANK: "Defender", SNIPER: "Sniper", CASTER: "Caster", MEDIC: "Medic", SUPPORT: "Supporter", SPECIAL: "Specialist" };
+
+      const state = {
+        gmKey: "",
+        chars: [],
+        skinsByChar: new Map(),
+        allSkinsCount: 0,
+        itemTypeById: new Map(),
+        ownedChars: {},
+        ownedSkins: new Set(),
+        filterRarity: "ALL",
+        filterProf: "ALL",
+        pageLimit: 48,
+        filteredChars: [],
+        activeModalCharId: null,
+        history: [],
+        lastJsonText: "{}"
+      };
+
+      const el = {
+        base: document.getElementById("cfg-base"),
+        uid: document.getElementById("cfg-uid"),
+        connForm: document.getElementById("conn-form"),
+        connPill: document.getElementById("conn-pill"),
+        connPillText: document.getElementById("conn-pill-text"),
+        themeSelect: document.getElementById("theme-select"),
+        reloadTop: document.getElementById("btn-reload-top"),
+        refreshPlayer: document.getElementById("btn-refresh-player"),
+        doctorStrip: document.getElementById("doctor-strip"),
+        stNick: document.getElementById("st-nick"),
+        stLv: document.getElementById("st-lv"),
+        stDia: document.getElementById("st-dia"),
+        stOru: document.getElementById("st-oru"),
+        stGold: document.getElementById("st-gold"),
+        stTkt10: document.getElementById("st-tkt10"),
+        stOps: document.getElementById("st-ops"),
+        stSkins: document.getElementById("st-skins"),
+        navOpCnt: document.getElementById("nav-op-cnt"),
+        catalogMeta: document.getElementById("catalog-meta"),
+        opSearch: document.getElementById("op-search"),
+        opHasSkins: document.getElementById("op-has-skins"),
+        opOwnFilter: document.getElementById("op-own-filter"),
+        opGrid: document.getElementById("op-grid"),
+        opPager: document.getElementById("op-pager"),
+        btnLoadMore: document.getElementById("btn-load-more"),
+        opResultsCount: document.getElementById("op-results-count"),
+        opModal: document.getElementById("op-modal"),
+        modalAvatar: document.getElementById("modal-op-avatar"),
+        modalTitle: document.getElementById("modal-op-title"),
+        modalSub: document.getElementById("modal-op-sub"),
+        modalBadges: document.getElementById("modal-op-badges"),
+        modalActions: document.getElementById("modal-op-actions"),
+        modalSkinsHeading: document.getElementById("modal-skins-heading"),
+        modalSkinGrid: document.getElementById("modal-skin-grid"),
+        liveStatus: document.getElementById("live-status"),
+        liveError: document.getElementById("live-error"),
+        jsonOut: document.getElementById("json-out"),
+        historyList: document.getElementById("history-list"),
+        uidList: document.getElementById("uid-list"),
+        charList: document.getElementById("char-list"),
+        itemList: document.getElementById("item-list"),
+        skinList: document.getElementById("skin-list"),
+        siId: document.getElementById("si-id"),
+        siType: document.getElementById("si-type"),
+        cbTargetChar: document.getElementById("cb-target-char"),
+        cbMaxLvl: document.getElementById("cb-max-lvl"),
+        cbMacroForm: document.getElementById("cb-macro-form"),
+        btnUnlockSkills: document.getElementById("btn-unlock-skills"),
+        rawForm: document.getElementById("raw-form"),
+        copyJson: document.getElementById("btn-copy-json"),
+        clearLog: document.getElementById("btn-clear-log")
+      };
+
+      // Light-dismiss fallback for browsers without native dialog closedby="any"
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, d) => {
+          const r = d.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        el.opModal.addEventListener("pointerdown", e => { pressedOutside = outside(e, el.opModal); });
+        el.opModal.addEventListener("pointerup", e => { if (pressedOutside && outside(e, el.opModal)) el.opModal.close(); });
+      }
+      el.opModal.addEventListener("close", () => { el.opModal.returnValue = ""; });
+
+      function createSvgIcon(symbolId, size = 15) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "ico");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        use.setAttribute("href", `#${symbolId}`);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      function createAvatarImg(avatarId, fallbackText, fallbackCharId) {
+        const img = document.createElement("img");
+        const enc = encodeURIComponent(avatarId || fallbackCharId || "");
+        img.src = AVATAR_LOCAL + enc;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.dataset.step = "0";
+        img.addEventListener("error", () => {
+          if (img.dataset.step === "0" && fallbackCharId && fallbackCharId !== avatarId) {
+            img.dataset.step = "1";
+            img.src = AVATAR_LOCAL + encodeURIComponent(fallbackCharId);
+          } else {
+            const parent = img.parentElement;
+            img.remove();
+            if (parent) parent.textContent = (fallbackText || "?").slice(0, 3).toUpperCase();
+          }
+        });
+        return img;
+      }
+
+      function loadConfig() {
+        const defaultBase = (location.protocol === "http:" || location.protocol === "https:")
+          ? location.origin
+          : "http://127.0.0.1:10029";
+        el.base.value = defaultBase;
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("localarknights_admin_cfg_v1") || "{}");
+          if (saved.baseUrl) el.base.value = saved.baseUrl;
+          if (saved.uid) el.uid.value = saved.uid;
+          if (saved.theme) { el.themeSelect.value = saved.theme; applyTheme(saved.theme); }
+        } catch {}
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            baseUrl: el.base.value.trim().replace(/\/+$/, ""),
+            uid: el.uid.value.trim(),
+            theme: el.themeSelect.value
+          }));
+        } catch {}
+      }
+
+      function applyTheme(mode) {
+        if (mode === "light" || mode === "dark") document.documentElement.setAttribute("data-theme", mode);
+        else document.documentElement.removeAttribute("data-theme");
+      }
+
+      el.themeSelect.addEventListener("change", () => { applyTheme(el.themeSelect.value); saveConfig(); });
+
+      async function ensureLocalKey() {
+        if (state.gmKey) return state.gmKey;
+        const base = el.base.value.trim().replace(/\/+$/, "");
+        if (!base) return "";
+        try {
+          const r = await fetch(`${base}/admin/local-key`);
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.code === 200 && j.gmKey) {
+              state.gmKey = j.gmKey;
+              return state.gmKey;
+            }
+          }
+        } catch {}
+        return "";
+      }
+
+      function setStatus(msg, tone) {
+        el.liveError.hidden = true;
+        el.liveStatus.hidden = false;
+        el.liveStatus.textContent = msg;
+        if (tone) el.liveStatus.setAttribute("data-tone", tone);
+        else el.liveStatus.removeAttribute("data-tone");
+      }
+
+      function setError(msg) {
+        el.liveError.textContent = msg;
+        el.liveError.hidden = false;
+      }
+
+      function setConnState(stateName, text) {
+        el.connPill.setAttribute("data-state", stateName);
+        el.connPillText.textContent = text;
+      }
+
+      function showOutput(label, httpStatus, data, isOk) {
+        const text = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+        state.lastJsonText = text;
+        el.jsonOut.textContent = text;
+        if (isOk) setStatus(`OK [${httpStatus}] ${label}`, "ok");
+        else setError(`FAIL [${httpStatus}] ${label}`);
+
+        state.history.unshift({ time: new Date().toLocaleTimeString(), label, status: httpStatus, ok: isOk, text });
+        if (state.history.length > 30) state.history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        el.historyList.textContent = "";
+        for (const item of state.history) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "history-btn";
+          const l = document.createElement("span"); l.textContent = `[${item.time}] ${item.label}`;
+          const r = document.createElement("span"); r.className = item.ok ? "tag-ok" : "tag-err"; r.textContent = String(item.status);
+          btn.append(l, r);
+          btn.addEventListener("click", () => {
+            state.lastJsonText = item.text;
+            el.jsonOut.textContent = item.text;
+            setStatus(`Viewing [${item.status}] ${item.label}`, item.ok ? "ok" : "err");
+          });
+          li.appendChild(btn);
+          el.historyList.appendChild(li);
+        }
+      }
+
+      async function callAdmin(endpoint, params = {}, method = "POST", quiet = false) {
+        saveConfig();
+        const base = el.base.value.trim().replace(/\/+$/, "");
+        if (!base) {
+          setError("Please fill in Server URL first.");
+          el.base.focus();
+          return { ok: false, status: 0, data: null };
+        }
+        const gmKey = await ensureLocalKey();
+        const qs = new URLSearchParams();
+        for (const [k, v] of Object.entries(params)) {
+          if (v !== undefined && v !== null && String(v).trim() !== "") qs.set(k, String(v).trim());
+        }
+        const url = `${base}${endpoint}${qs.toString() ? "?" + qs.toString() : ""}`;
+        const label = `${method} ${endpoint}`;
+        if (!quiet) setStatus(`Running ${label}...`);
+        try {
+          const headers = gmKey ? { "GMKey": gmKey } : {};
+          const resp = await fetch(url, { method, headers });
+          const raw = await resp.text();
+          let parsed = raw;
+          try { parsed = JSON.parse(raw); } catch {}
+          const appCode = (parsed && typeof parsed === "object") ? parsed.code : null;
+          const appResult = (parsed && typeof parsed === "object") ? parsed.result : null;
+          const ok = resp.ok && appCode !== 401 && appCode !== 404 && appCode !== 500 && appResult !== 1;
+          if (!quiet || !ok) showOutput(label, resp.status, parsed, ok);
+          return { ok, status: resp.status, data: parsed };
+        } catch (err) {
+          showOutput(label, "NET", { error: String(err), hint: "Is start_server.bat running?" }, false);
+          return { ok: false, status: 0, data: null };
+        }
+      }
+
+      function populateDatalist(listEl, rows) {
+        listEl.textContent = "";
+        const frag = document.createDocumentFragment();
+        for (const row of rows) {
+          const opt = document.createElement("option");
+          opt.value = row.value;
+          if (row.label) opt.label = row.label;
+          frag.appendChild(opt);
+        }
+        listEl.appendChild(frag);
+      }
+
+      async function loadPlayerSummary(quiet = true) {
+        const uid = el.uid.value.trim();
+        if (!uid) return;
+        const res = await callAdmin("/admin/player/summary", { uid }, "GET", quiet);
+        if (!res.ok || !res.data || res.data.code !== 200) return;
+
+        state.ownedChars = res.data.ownedChars || {};
+        state.ownedSkins = new Set(res.data.ownedSkins || []);
+        const st = res.data.status || {};
+
+        el.doctorStrip.hidden = false;
+        el.stNick.textContent = st.nickName || `UID ${uid}`;
+        el.stLv.textContent = `Lv ${st.level ?? "-"}`;
+        el.stDia.textContent = Number(st.diamond || 0).toLocaleString();
+        el.stOru.textContent = Number(st.orundum || 0).toLocaleString();
+        el.stGold.textContent = Number(st.gold || 0).toLocaleString();
+        el.stTkt10.textContent = String(st.tenGachaTicket || 0);
+        el.stOps.textContent = `${Object.keys(state.ownedChars).length} / ${state.chars.length}`;
+        const ownedAltSkins = [...state.ownedSkins].filter(s => s.includes("@")).length;
+        el.stSkins.textContent = `${ownedAltSkins} / ${state.allSkinsCount}`;
+
+        applyOperatorFilters(false);
+        if (el.opModal.open && state.activeModalCharId) {
+          renderOpModal(state.activeModalCharId);
+        }
+      }
+
+      async function loadCatalog() {
+        const res = await callAdmin("/admin/catalog", {}, "GET");
+        if (!res.ok || !res.data || res.data.code !== 200) {
+          setConnState("err", res.data && res.data.code === 401 ? "Invalid GMKey" : "Connection failed");
+          return;
+        }
+        const accounts = res.data.accounts || [];
+        const chars = res.data.characters || [];
+        const items = res.data.items || [];
+        const skins = res.data.skins || [];
+
+        // Group skins by charId
+        state.skinsByChar.clear();
+        for (const s of skins) {
+          if (!state.skinsByChar.has(s.charId)) state.skinsByChar.set(s.charId, []);
+          state.skinsByChar.get(s.charId).push(s);
+        }
+        state.allSkinsCount = skins.length;
+
+        // Sort operators: 6★ -> 1★, then English name
+        chars.sort((a, b) => {
+          const ra = RARITY_NUM[a.rarity] || 0;
+          const rb = RARITY_NUM[b.rarity] || 0;
+          if (rb !== ra) return rb - ra;
+          return String(a.en || a.name || a.id).localeCompare(String(b.en || b.name || b.id));
+        });
+        state.chars = chars;
+        el.navOpCnt.textContent = String(chars.length);
+
+        populateDatalist(el.uidList, accounts.map(a => ({ value: String(a.uid), label: a.phone ? `Phone: ${a.phone}` : "" })));
+        if (!el.uid.value.trim() && accounts.length > 0) {
+          el.uid.value = String(accounts[0].uid);
+          saveConfig();
+        }
+        populateDatalist(el.charList, chars.map(c => ({ value: c.id, label: `${c.en || ""} / ${c.name || ""} (${RARITY_NUM[c.rarity] || "?"}★)` })));
+        state.itemTypeById.clear();
+        populateDatalist(el.itemList, items.map(it => {
+          if (it.id && it.type) state.itemTypeById.set(it.id, it.type);
+          return { value: it.id, label: `${it.name || it.id} [${it.type || ""}]` };
+        }));
+        populateDatalist(el.skinList, skins.map(s => ({ value: s.id, label: `${s.name || ""} (${s.charId || ""})` })));
+
+        setConnState("ok", `Connected (${accounts.length} acct)`);
+        el.catalogMeta.textContent = "";
+        for (const text of [`Accounts: ${accounts.length}`, `Operators: ${chars.length}`, `Skins: ${skins.length}`, `Items: ${items.length}`]) {
+          const sp = document.createElement("span");
+          sp.textContent = text;
+          el.catalogMeta.appendChild(sp);
+        }
+
+        await loadPlayerSummary(true);
+        applyOperatorFilters(true);
+      }
+
+      function applyOperatorFilters(resetPage = true) {
+        if (resetPage) state.pageLimit = 48;
+        const q = el.opSearch.value.trim().toLowerCase();
+        const onlyWithSkins = el.opHasSkins.checked;
+        const ownMode = el.opOwnFilter.value;
+
+        state.filteredChars = state.chars.filter(c => {
+          if (state.filterRarity !== "ALL" && c.rarity !== state.filterRarity) return false;
+          if (state.filterProf !== "ALL" && c.prof !== state.filterProf) return false;
+          const skins = state.skinsByChar.get(c.id) || [];
+          if (onlyWithSkins && skins.length === 0) return false;
+          const isOwned = Boolean(state.ownedChars[c.id]);
+          if (ownMode === "owned" && !isOwned) return false;
+          if (ownMode === "unowned" && isOwned) return false;
+          if (q) {
+            const hay = [
+              c.id, c.en || "", c.name || "", PROF_LABEL[c.prof] || "",
+              ...skins.map(s => `${s.name || ""} ${s.group || ""} ${s.id || ""}`)
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        renderOperatorGrid();
+      }
+
+      function renderOperatorGrid() {
+        const total = state.filteredChars.length;
+        const shown = state.filteredChars.slice(0, state.pageLimit);
+        el.opResultsCount.textContent = `Showing ${shown.length} of ${total} matching operators`;
+
+        el.opGrid.textContent = "";
+        if (shown.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = state.chars.length === 0
+            ? "Connect above to load operators."
+            : "No operators match your current search/filters.";
+          el.opGrid.appendChild(empty);
+          el.opPager.hidden = true;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const c of shown) {
+          const owned = state.ownedChars[c.id];
+          const skins = state.skinsByChar.get(c.id) || [];
+          const ownedSkinCnt = skins.filter(s => state.ownedSkins.has(s.id)).length;
+          const rNum = RARITY_NUM[c.rarity] || 1;
+          const rCol = RARITY_COLOR[c.rarity] || "var(--r1)";
+
+          const card = document.createElement("article");
+          card.className = "op-card";
+          card.style.setProperty("--rarity-color", rCol);
+          if (owned) card.dataset.owned = "true";
+
+          // Top row: avatar + name/meta
+          const top = document.createElement("div");
+          top.className = "op-card-top";
+
+          const av = document.createElement("div");
+          av.className = "avatar-box";
+          av.appendChild(createAvatarImg(c.id, c.en || c.name, c.id));
+
+          const meta = document.createElement("div");
+          meta.className = "op-meta";
+
+          const nm = document.createElement("div");
+          nm.className = "op-name";
+          nm.textContent = c.en || c.name || c.id;
+
+          const sub = document.createElement("div");
+          sub.className = "op-sub";
+          sub.textContent = c.name && c.name !== c.en ? `${c.name} · ${PROF_LABEL[c.prof] || c.prof || ""}` : (PROF_LABEL[c.prof] || c.prof || "");
+
+          const badges = document.createElement("div");
+          badges.className = "op-badges";
+
+          const stars = document.createElement("span");
+          stars.className = "stars";
+          stars.textContent = "★".repeat(rNum);
+          stars.setAttribute("aria-label", `${rNum} star`);
+          badges.appendChild(stars);
+
+          if (c.prof && PROF_LABEL[c.prof]) {
+            const clsB = document.createElement("span");
+            clsB.className = "badge";
+            clsB.appendChild(createSvgIcon(`ak-cls-${c.prof}`, 11));
+            badges.appendChild(clsB);
+          }
+
+          if (owned) {
+            const ob = document.createElement("span");
+            ob.className = "badge badge-owned";
+            ob.appendChild(createSvgIcon("ak-ico-check", 11));
+            const txt = document.createTextNode(`E${owned.evolvePhase} Lv${owned.level}`);
+            ob.appendChild(txt);
+            badges.appendChild(ob);
+          }
+
+          if (skins.length > 0) {
+            const sb = document.createElement("span");
+            sb.className = "badge badge-skins";
+            sb.appendChild(createSvgIcon("ak-ico-skin", 11));
+            sb.appendChild(document.createTextNode(`${ownedSkinCnt}/${skins.length}`));
+            badges.appendChild(sb);
+          }
+
+          meta.append(nm, sub, badges);
+          top.append(av, meta);
+
+          // Bottom action buttons
+          const acts = document.createElement("div");
+          acts.className = "op-actions";
+
+          const btnUnlock = document.createElement("button");
+          btnUnlock.type = "button";
+          btnUnlock.className = owned ? "btn btn-sm btn-ok" : "btn btn-sm btn-primary";
+          btnUnlock.appendChild(createSvgIcon(owned ? "ak-ico-check" : "ak-ico-unlock", 14));
+          btnUnlock.appendChild(document.createTextNode(owned ? "Owned" : "Unlock"));
+          btnUnlock.addEventListener("click", async () => {
+            await unlockOperator(c.id, btnUnlock);
+          });
+
+          const btnSkins = document.createElement("button");
+          btnSkins.type = "button";
+          btnSkins.className = "btn btn-sm";
+          btnSkins.appendChild(createSvgIcon("ak-ico-skin", 14));
+          btnSkins.appendChild(document.createTextNode(skins.length > 0 ? `Skins (${skins.length})` : "Details"));
+          btnSkins.addEventListener("click", () => openOpModal(c.id));
+
+          acts.append(btnUnlock, btnSkins);
+          card.append(top, acts);
+          frag.appendChild(card);
+        }
+
+        el.opGrid.appendChild(frag);
+        el.opPager.hidden = total <= state.pageLimit;
+        if (!el.opPager.hidden) {
+          el.btnLoadMore.textContent = `Load More (${total - shown.length} remaining)`;
+        }
+      }
+
+      async function unlockOperator(charId, triggerBtn) {
+        const uid = el.uid.value.trim();
+        if (!uid) { setError("Set Player UID first."); el.uid.focus(); return false; }
+        if (triggerBtn) triggerBtn.disabled = true;
+        try {
+          const res = await callAdmin("/admin/send/character", { uid, charId }, "POST");
+          if (res.ok) await loadPlayerSummary(true);
+          return res.ok;
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      async function unlockSkin(skinId, triggerBtn) {
+        const uid = el.uid.value.trim();
+        if (!uid) { setError("Set Player UID first."); el.uid.focus(); return false; }
+        if (triggerBtn) triggerBtn.disabled = true;
+        try {
+          const res = await callAdmin("/admin/send/item", { uid, itemType: "CHAR_SKIN", itemId: skinId, count: 1 }, "POST");
+          if (res.ok) await loadPlayerSummary(true);
+          return res.ok;
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      async function equipSkin(charId, skinId, triggerBtn) {
+        const uid = el.uid.value.trim();
+        if (!uid) { setError("Set Player UID first."); el.uid.focus(); return false; }
+        if (triggerBtn) triggerBtn.disabled = true;
+        try {
+          const res = await callAdmin("/admin/charBuild/changeSkin", { uid, charId, value: skinId }, "POST");
+          if (res.ok) await loadPlayerSummary(true);
+          return res.ok;
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      async function maxOutOperator(charId, rarity, triggerBtn) {
+        const uid = el.uid.value.trim();
+        if (!uid) { setError("Set Player UID first."); el.uid.focus(); return; }
+        if (triggerBtn) triggerBtn.disabled = true;
+        const maxE = MAX_E_BY_RARITY[rarity] ?? 2;
+        const maxL = MAX_LVL_BY_RARITY[rarity] ?? 90;
+        const steps = [];
+        if (!state.ownedChars[charId]) {
+          steps.push(["/admin/send/character", { uid, charId }]);
+        }
+        steps.push(
+          ["/admin/charBuild/changeEvolvePhase", { uid, charId, value: maxE }],
+          ["/admin/charBuild/changeLevel", { uid, charId, value: maxL }],
+          ["/admin/charBuild/changeFavorPoint", { uid, charId, value: 25570 }],
+          ["/admin/charBuild/changePotentialRank", { uid, charId, value: 5 }]
+        );
+        if (maxE >= 1) {
+          steps.push(
+            ["/admin/charBuild/changeMainSkillLvl", { uid, charId, value: 7 }],
+            ["/admin/charBuild/unlockAllSkills", { uid, charId }]
+          );
+        }
+        if (maxE >= 2) {
+          steps.push(["/admin/charBuild/changeSpecializeLevel", { uid, charId, value: 3 }]);
+        }
+        const summary = [];
+        try {
+          for (const [ep, p] of steps) {
+            const r = await callAdmin(ep, p, "POST", true);
+            summary.push({ endpoint: ep, ok: r.ok, response: r.data });
+            if (!r.ok) break;
+          }
+          const allOk = summary.length === steps.length && summary.every(s => s.ok);
+          showOutput(`MAX OUT ${charId}`, allOk ? 200 : 400, summary, allOk);
+          await loadPlayerSummary(true);
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      function openOpModal(charId) {
+        state.activeModalCharId = charId;
+        renderOpModal(charId);
+        if (!el.opModal.open) el.opModal.showModal();
+      }
+
+      function renderOpModal(charId) {
+        const c = state.chars.find(x => x.id === charId);
+        if (!c) return;
+        const owned = state.ownedChars[charId];
+        const skins = state.skinsByChar.get(charId) || [];
+        const rNum = RARITY_NUM[c.rarity] || 1;
+        const rCol = RARITY_COLOR[c.rarity] || "var(--r1)";
+
+        el.modalAvatar.style.setProperty("--rarity-color", rCol);
+        el.modalAvatar.textContent = "";
+        el.modalAvatar.appendChild(createAvatarImg(c.id, c.en || c.name, c.id));
+
+        el.modalTitle.textContent = c.en || c.name || c.id;
+        el.modalSub.textContent = `${c.name && c.name !== c.en ? c.name + " · " : ""}${PROF_LABEL[c.prof] || c.prof || ""} · ${c.id}`;
+
+        el.modalBadges.textContent = "";
+        const stEl = document.createElement("span");
+        stEl.className = "stars";
+        stEl.style.setProperty("--rarity-color", rCol);
+        stEl.textContent = "★".repeat(rNum);
+        el.modalBadges.appendChild(stEl);
+
+        const ownBadge = document.createElement("span");
+        ownBadge.className = owned ? "badge badge-owned" : "badge";
+        ownBadge.textContent = owned
+          ? `Owned · E${owned.evolvePhase} Lv${owned.level} · Pot ${(owned.potentialRank || 0) + 1} · S${owned.mainSkillLvl}`
+          : "Not Owned";
+        el.modalBadges.appendChild(ownBadge);
+
+        // Action buttons
+        el.modalActions.textContent = "";
+
+        const bUnlock = document.createElement("button");
+        bUnlock.type = "button";
+        bUnlock.className = owned ? "btn btn-ok" : "btn btn-primary";
+        bUnlock.appendChild(createSvgIcon(owned ? "ak-ico-check" : "ak-ico-unlock", 16));
+        bUnlock.appendChild(document.createTextNode(owned ? "Grant Duplicate (+Pot)" : "Unlock Operator"));
+        bUnlock.addEventListener("click", () => unlockOperator(c.id, bUnlock));
+        el.modalActions.appendChild(bUnlock);
+
+        const bMax = document.createElement("button");
+        bMax.type = "button";
+        bMax.className = "btn btn-primary";
+        bMax.appendChild(createSvgIcon("ak-ico-spark", 16));
+        bMax.appendChild(document.createTextNode(owned ? "Max Out Operator" : "Unlock & Max Out"));
+        bMax.addEventListener("click", () => maxOutOperator(c.id, c.rarity, bMax));
+        el.modalActions.appendChild(bMax);
+
+        if (skins.length > 0) {
+          const bAllSkins = document.createElement("button");
+          bAllSkins.type = "button";
+          bAllSkins.className = "btn";
+          bAllSkins.appendChild(createSvgIcon("ak-ico-skin", 16));
+          bAllSkins.appendChild(document.createTextNode(`Unlock All Skins (${skins.length})`));
+          bAllSkins.addEventListener("click", async () => {
+            const uid = el.uid.value.trim();
+            if (!uid) { setError("Set Player UID first."); return; }
+            bAllSkins.disabled = true;
+            const log = [];
+            try {
+              for (const s of skins) {
+                const r = await callAdmin("/admin/send/item", { uid, itemType: "CHAR_SKIN", itemId: s.id, count: 1 }, "POST", true);
+                log.push({ skin: s.id, ok: r.ok });
+              }
+              showOutput(`UNLOCK ALL SKINS (${c.id})`, 200, log, log.every(x => x.ok));
+              await loadPlayerSummary(true);
+            } finally {
+              bAllSkins.disabled = false;
+            }
+          });
+          el.modalActions.appendChild(bAllSkins);
+        }
+
+        const bBuilder = document.createElement("button");
+        bBuilder.type = "button";
+        bBuilder.className = "btn";
+        bBuilder.appendChild(createSvgIcon("ak-ico-sliders", 16));
+        bBuilder.appendChild(document.createTextNode("Edit in Builder"));
+        bBuilder.addEventListener("click", () => {
+          el.cbTargetChar.value = c.id;
+          el.cbMaxLvl.value = String(MAX_LVL_BY_RARITY[c.rarity] || 90);
+          document.querySelectorAll("form.cb-sync input[name='charId']").forEach(inp => { inp.value = c.id; });
+          el.opModal.close();
+          switchTab("charbuild");
+        });
+        el.modalActions.appendChild(bBuilder);
+
+        // Skins grid
+        el.modalSkinsHeading.textContent = `Outfits / Skins (${skins.length})`;
+        el.modalSkinGrid.textContent = "";
+        if (skins.length === 0) {
+          const p = document.createElement("p");
+          p.className = "hint";
+          p.textContent = "This operator has no alternate outfits in skin_table.json.";
+          el.modalSkinGrid.appendChild(p);
+          return;
+        }
+
+        for (const s of skins) {
+          const isOwned = state.ownedSkins.has(s.id);
+          const isEquipped = owned && owned.skin === s.id;
+          const sc = document.createElement("div");
+          sc.className = "skin-card";
+          if (isOwned) sc.dataset.owned = "true";
+
+          const top = document.createElement("div");
+          top.className = "skin-top";
+
+          const sav = document.createElement("div");
+          sav.className = "skin-avatar";
+          sav.appendChild(createAvatarImg(s.avatarId || s.id, s.name, c.id));
+
+          const info = document.createElement("div");
+          info.style.minInlineSize = "0";
+          const sn = document.createElement("div"); sn.className = "skin-name"; sn.textContent = s.name || s.id;
+          const sg = document.createElement("div"); sg.className = "skin-group"; sg.textContent = s.group || "";
+          const sid = document.createElement("div"); sid.className = "op-sub"; sid.textContent = s.id;
+          const sbRow = document.createElement("div"); sbRow.className = "op-badges";
+          if (isEquipped) {
+            const eq = document.createElement("span"); eq.className = "badge badge-skins"; eq.textContent = "Equipped"; sbRow.appendChild(eq);
+          } else if (isOwned) {
+            const ow = document.createElement("span"); ow.className = "badge badge-owned"; ow.textContent = "Owned"; sbRow.appendChild(ow);
+          }
+          info.append(sn, sg, sid, sbRow);
+          top.append(sav, info);
+
+          const sActs = document.createElement("div");
+          sActs.className = "skin-actions";
+
+          const bSkinUnlock = document.createElement("button");
+          bSkinUnlock.type = "button";
+          bSkinUnlock.className = isOwned ? "btn btn-sm btn-ok" : "btn btn-sm btn-primary";
+          bSkinUnlock.appendChild(createSvgIcon(isOwned ? "ak-ico-check" : "ak-ico-unlock", 14));
+          bSkinUnlock.appendChild(document.createTextNode(isOwned ? "Owned" : "Unlock"));
+          bSkinUnlock.addEventListener("click", () => unlockSkin(s.id, bSkinUnlock));
+
+          const bEquip = document.createElement("button");
+          bEquip.type = "button";
+          bEquip.className = "btn btn-sm";
+          bEquip.textContent = isEquipped ? "Equipped" : "Unlock & Equip";
+          bEquip.disabled = Boolean(isEquipped);
+          bEquip.addEventListener("click", async () => {
+            bEquip.disabled = true;
+            try {
+              if (!state.ownedChars[c.id]) await unlockOperator(c.id);
+              if (!state.ownedSkins.has(s.id)) await unlockSkin(s.id);
+              await equipSkin(c.id, s.id);
+            } finally {
+              bEquip.disabled = false;
+            }
+          });
+
+          sActs.append(bSkinUnlock, bEquip);
+          sc.append(top, sActs);
+          el.modalSkinGrid.appendChild(sc);
+        }
+      }
+
+      // Filter listeners
+      el.opSearch.addEventListener("input", () => applyOperatorFilters(true));
+      el.opHasSkins.addEventListener("change", () => applyOperatorFilters(true));
+      el.opOwnFilter.addEventListener("change", () => applyOperatorFilters(true));
+      document.getElementById("op-search-form").addEventListener("submit", e => e.preventDefault());
+
+      document.querySelectorAll(".rarity-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filterRarity = btn.dataset.rarity;
+          document.querySelectorAll(".rarity-chip").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          applyOperatorFilters(true);
+        });
+      });
+
+      document.querySelectorAll(".class-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filterProf = btn.dataset.prof;
+          document.querySelectorAll(".class-chip").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          applyOperatorFilters(true);
+        });
+      });
+
+      el.btnLoadMore.addEventListener("click", () => {
+        state.pageLimit += 48;
+        renderOperatorGrid();
+      });
+
+      // Tab navigation
+      const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+      function switchTab(tab) {
+        navBtns.forEach(b => {
+          if (b.dataset.tab === tab) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        panels.forEach(p => { p.hidden = p.dataset.panel !== tab; });
+      }
+      navBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+      // Connection & top actions
+      el.connForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.gmKey = "";
+        const btn = document.getElementById("btn-connect");
+        btn.disabled = true;
+        try { await loadCatalog(); } finally { btn.disabled = false; }
+      });
+
+      el.uid.addEventListener("change", () => {
+        saveConfig();
+        if (state.chars.length > 0) loadPlayerSummary(true);
+      });
+
+      el.refreshPlayer.addEventListener("click", async () => {
+        el.refreshPlayer.disabled = true;
+        try { await loadPlayerSummary(false); } finally { el.refreshPlayer.disabled = false; }
+      });
+
+      el.reloadTop.addEventListener("click", async () => {
+        el.reloadTop.disabled = true;
+        try { await callAdmin("/admin/reload", {}, "POST"); } finally { el.reloadTop.disabled = false; }
+      });
+
+      // Auto-select itemType
+      el.siId.addEventListener("change", () => {
+        const t = state.itemTypeById.get(el.siId.value.trim());
+        if (t) {
+          if (!Array.from(el.siType.options).some(o => o.value === t)) {
+            const opt = document.createElement("option"); opt.value = t; opt.textContent = t; el.siType.appendChild(opt);
+          }
+          el.siType.value = t;
+        }
+      });
+
+      // Sync target operator across builder forms
+      el.cbTargetChar.addEventListener("input", () => {
+        const val = el.cbTargetChar.value.trim();
+        document.querySelectorAll("form.cb-sync input[name='charId']").forEach(inp => { inp.value = val; });
+      });
+
+      // Quick grant buttons
+      document.querySelectorAll(".quick-grant").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const uid = el.uid.value.trim();
+          if (!uid) { setError("Set Player UID first."); el.uid.focus(); return; }
+          btn.disabled = true;
+          try {
+            const r = await callAdmin("/admin/send/item", { uid, itemType: btn.dataset.type, itemId: btn.dataset.id, count: btn.dataset.count }, "POST");
+            if (r.ok) await loadPlayerSummary(true);
+          } finally { btn.disabled = false; }
+        });
+      });
+
+      document.querySelectorAll(".simple-uid-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const uid = el.uid.value.trim();
+          if (!uid) { setError("Set Player UID first."); el.uid.focus(); return; }
+          btn.disabled = true;
+          try { await callAdmin(btn.dataset.endpoint, { uid }, "POST"); }
+          finally { btn.disabled = false; }
+        });
+      });
+
+      document.querySelectorAll(".simple-no-uid-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try { await callAdmin(btn.dataset.endpoint, {}, "POST"); }
+          finally { btn.disabled = false; }
+        });
+      });
+
+      document.querySelectorAll("form.api-form").forEach(form => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!form.reportValidity()) return;
+          const endpoint = form.dataset.endpoint;
+          const noUid = form.dataset.noUid === "true";
+          const params = {};
+          if (!noUid) {
+            const uid = el.uid.value.trim();
+            if (!uid) { setError("Set Player UID first."); el.uid.focus(); return; }
+            params.uid = uid;
+          }
+          for (const [k, v] of new FormData(form).entries()) {
+            if (String(v).trim() !== "") params[k] = v;
+          }
+          form.querySelectorAll("input[type='checkbox']").forEach(cb => { if (!cb.checked) params[cb.name] = "false"; });
+          const submitBtn = form.querySelector("button[type='submit']");
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const r = await callAdmin(endpoint, params, "POST");
+            if (r.ok && !noUid) await loadPlayerSummary(true);
+          } finally { if (submitBtn) submitBtn.disabled = false; }
+        });
+      });
+
+      el.cbMacroForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!el.cbMacroForm.reportValidity()) return;
+        const charId = el.cbTargetChar.value.trim();
+        const found = state.chars.find(c => c.id === charId);
+        const btn = document.getElementById("btn-max-op");
+        await maxOutOperator(charId, found ? found.rarity : "TIER_6", btn);
+      });
+
+      el.btnUnlockSkills.addEventListener("click", async () => {
+        const uid = el.uid.value.trim();
+        const charId = el.cbTargetChar.value.trim();
+        if (!uid || !charId) { setError("Set Player UID and Operator first."); return; }
+        el.btnUnlockSkills.disabled = true;
+        try { await callAdmin("/admin/charBuild/unlockAllSkills", { uid, charId }, "POST"); }
+        finally { el.btnUnlockSkills.disabled = false; }
+      });
+
+      el.rawForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!el.rawForm.reportValidity()) return;
+        const method = document.getElementById("raw-method").value;
+        const path = document.getElementById("raw-path").value.trim();
+        const params = {};
+        for (const line of document.getElementById("raw-params").value.split(/\r?\n/)) {
+          const t = line.trim();
+          const idx = t.indexOf("=");
+          if (idx > 0) params[t.slice(0, idx).trim()] = t.slice(idx + 1).trim();
+        }
+        const submitBtn = el.rawForm.querySelector("button[type='submit']");
+        submitBtn.disabled = true;
+        try { await callAdmin(path, params, method); }
+        finally { submitBtn.disabled = false; }
+      });
+
+      el.copyJson.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(state.lastJsonText); setStatus("Copied JSON to clipboard.", "ok"); }
+        catch { setError("Clipboard copy blocked by browser."); }
+      });
+
+      el.clearLog.addEventListener("click", () => {
+        state.history = []; state.lastJsonText = "{}"; el.jsonOut.textContent = "{}";
+        renderHistory(); setStatus("Console cleared.");
+      });
+
+      loadConfig();
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

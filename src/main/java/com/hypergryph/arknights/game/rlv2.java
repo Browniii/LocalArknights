@@ -2775,17 +2775,41 @@ public class rlv2 {
             JSONObject cur = userData.getJSONObject("rlv2").getJSONObject("current");
             String select = body == null ? "0" : body.getString("select");
             JSONObject game = cur.getJSONObject("game");
-            JSONObject cfg = initConfig(game.getString("theme"), game.getString("mode"), game.getIntValue("modeGrade"));
-            if (cfg != null) {
-                JSONArray bands = cfg.getJSONArray("initialBandRelic");
-                int idx = 0;
-                try {
-                    idx = Integer.parseInt(select);
-                } catch (Exception ignored) {
+            String bandId = null;
+            // 优先从待办 GAME_INIT_RELIC.content.initRelic.items[select] 取真正展示给玩家的那个洗牌后候选
+            JSONArray pendArr = cur.getJSONObject("player") == null ? null
+                    : cur.getJSONObject("player").getJSONArray("pending");
+            if (pendArr != null) {
+                for (int i = 0; i < pendArr.size(); i++) {
+                    JSONObject pe = pendArr.getJSONObject(i);
+                    if (pe != null && "GAME_INIT_RELIC".equals(pe.getString("type"))) {
+                        JSONObject c = pe.getJSONObject("content");
+                        JSONObject ir = c == null ? null : c.getJSONObject("initRelic");
+                        JSONObject items = ir == null ? null : ir.getJSONObject("items");
+                        JSONObject chosen = (items == null || select == null) ? null : items.getJSONObject(select);
+                        if (chosen != null && chosen.getString("id") != null && !chosen.getString("id").isEmpty()) {
+                            bandId = chosen.getString("id");
+                        }
+                        break;
+                    }
                 }
-                if (bands != null && idx >= 0 && idx < bands.size()) {
-                    String bandId = bands.getString(idx);
-                    addRelic(cur, bandId, 1);
+            }
+            if (bandId == null) {
+                JSONObject cfg = initConfig(game.getString("theme"), game.getString("mode"), game.getIntValue("modeGrade"));
+                if (cfg != null) {
+                    JSONArray bands = cfg.getJSONArray("initialBandRelic");
+                    int idx = 0;
+                    try {
+                        idx = Integer.parseInt(select);
+                    } catch (Exception ignored) {
+                    }
+                    if (bands != null && idx >= 0 && idx < bands.size()) {
+                        bandId = bands.getString(idx);
+                    }
+                }
+            }
+            if (bandId != null) {
+                addRelic(cur, bandId, 1);
                 recInc(cur, "cntInitRelic", 1);   // 初始收藏品不计入「获得物品数」
                 // 官服 brief.band 就是这件开局变体收藏品（例：rogue_6_band_8）
                 JSONObject gOuter = game.getJSONObject("outer");
@@ -2794,7 +2818,6 @@ public class rlv2 {
                     game.put("outer", gOuter);
                 }
                 gOuter.put("band", bandId);
-                }
             }
             removePending(cur, "GAME_INIT_RELIC");
             userDao.setUserData(uid, userData);
@@ -3565,6 +3588,19 @@ public class rlv2 {
                 JSONObject head = pending.getJSONObject(0);
                 if (head != null && "GAME_INIT_TEAM".equals(head.getString("type"))) {
                     addMonthTeamChars(userData, cur, head);
+                } else if (head != null && "GAME_INIT_MODE_RELIC".equals(head.getString("type"))) {
+                    JSONObject c = head.getJSONObject("content");
+                    JSONObject imr = c == null ? null : c.getJSONObject("initModeRelic");
+                    JSONArray modeItems = imr == null ? null : imr.getJSONArray("items");
+                    if (modeItems != null) {
+                        for (int mi = 0; mi < modeItems.size(); mi++) {
+                            String rid = modeItems.getString(mi);
+                            if (rid != null && !rid.isEmpty()) {
+                                addRelic(cur, rid, 1);
+                                recInc(cur, "cntInitRelic", 1);
+                            }
+                        }
+                    }
                 }
                 pending.remove(0);
             }

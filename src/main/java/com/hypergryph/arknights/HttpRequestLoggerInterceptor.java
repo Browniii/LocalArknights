@@ -24,7 +24,7 @@ public class HttpRequestLoggerInterceptor implements HandlerInterceptor {
     private static final Logger LOGGER = LoggerFactory.getLogger(HttpRequestLoggerInterceptor.class);
 
     private static final Set<String> IGNORED_PATHS = new HashSet<>(Arrays.asList(
-            "/syncPushMessage", "/pb/async", "/event", "/batch_event", "/error", "/beat"
+            "/account/syncPushMessage", "/admin/ops/avatar", "/admin/ops/icon", "/syncPushMessage", "/pb/async", "/event", "/batch_event", "/error", "/beat"
     ));
 
     @Override
