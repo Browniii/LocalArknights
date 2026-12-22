@@ -12,12 +12,9 @@ Play Arknights in your own world: on your own PC, alone or with friends. You use
 
 > **Never type your real Arknights password**, on any page or in the game.
 
-<!-- When you know the amount, fill it in here and in config.json (server.extraDownload), and remove these comment marks:
-The game may download a little extra (about ___) for old events, through the game's own download. -->
-
 ## What you get
 - **China and Global games, one save.** Play in either one and carry on in the other.
-- **Old events.** Pick an event, and its page, stages, banner and packs come back. [Which ones work fully?](docs/events.md)
+- **Old events.** Pick an event that today's game still has, and its page, stages, banner and packs come back. [Which ones work fully?](docs/events.md)
 - **Operators from the story.** Clear a stage and its operator joins you.
 - **Friends with one link.** No router settings.
 - **GM panel** for the host: events, operators, items, players and settings.
