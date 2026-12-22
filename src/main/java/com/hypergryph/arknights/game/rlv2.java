@@ -7946,6 +7946,11 @@ public class rlv2 {
                 }
                 grantBpItem(userData, uid, i, items, def);
                 claimed.put(id, 1);
+                // Integrated Strategies story operators are a level of this track; record it for the Story Atlas
+                if ("CHAR".equals(def.getString("itemType"))) {
+                    com.hypergryph.arknights.core.function.StoryAtlasHelper.markClaimed(
+                            userData, def.getString("itemID"));
+                }
             }
 
             // bp 变了就同步 buff（pointOwned = floor(point / ratio)，并被 outerBuffTokenSum 截断）
