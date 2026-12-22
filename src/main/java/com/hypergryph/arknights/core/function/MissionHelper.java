@@ -770,11 +770,11 @@ public final class MissionHelper {
         if (user == null || itemId == null) {
             return false;
         }
+        // the game's own table first: a rerun's token (act46side_token_..._rep_1) belongs to the rerun, not to the first run
+        String actId = activityActIdOfItem(itemId);
         int idx = itemId.indexOf("_token");
-        String actId = idx > 0 ? itemId.substring(0, idx) : null;
-        if (actId == null || !actId.startsWith("act")) {
-            // 前缀规则覆盖不到的非前缀代币（44 个）：用 activity_table.activityItems 反查
-            actId = activityActIdOfItem(itemId);
+        if (actId == null && idx > 0 && itemId.startsWith("act")) {
+            actId = itemId.substring(0, idx);
         }
         if (actId == null || actId.isEmpty()) {
             return false;

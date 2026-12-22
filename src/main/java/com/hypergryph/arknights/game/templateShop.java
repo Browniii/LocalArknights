@@ -213,15 +213,35 @@ public class templateShop {
         if (good == null) {
             return error("商店里没有这件商品: " + goodId);
         }
+        JSONObject tshopNode = ensureTshop(user, shopId);
+        // operator tokens: five steps, each dearer than the last. tshop.<shop>.progressInfo.<id> = {count, order}, as in
+        // the certificate shop (shop.buyProgressGood)
+        JSONObject step = null;
         if ("PROGRESS".equals(good.getString("goodType"))) {
-            return error("进度奖励不能直接购买: " + goodId);
+            String progressId = good.getString("progressGoodId");
+            JSONArray levels = progressLevels(shop, progressId);
+            if (levels == null || levels.isEmpty()) {
+                return error("进度奖励没有配置: " + goodId);
+            }
+            if (wantCount != 1) {
+                return error("进度商品一次只能买 1 个");
+            }
+            step = progressStep(tshopNode, progressId);
+            int order = Math.max(1, step.getIntValue("order"));
+            if (order > levels.size()) {
+                return error("该进度奖励已买完: " + goodId);
+            }
+            JSONObject level = levels.getJSONObject(order - 1);
+            good = JSONObject.parseObject(good.toJSONString());
+            good.put("item", level.getJSONObject("item"));
+            good.put("price", level.getIntValue("price"));
+            good.put("availCount", -1);
         }
         JSONObject item = good.getJSONObject("item");
         if (item == null) {
             return error("商品没有配置物品: " + goodId);
         }
 
-        JSONObject tshopNode = ensureTshop(user, shopId);
         String currencyId = shop.getJSONObject("price") == null ? null : shop.getJSONObject("price").getString("id");
         String currencyType = shop.getJSONObject("price") == null ? null : shop.getJSONObject("price").getString("type");
         int unitPrice = good.getIntValue("price");
@@ -313,7 +333,12 @@ public class templateShop {
         itemList.add(echoed);
 
         // ── 记录购买 + 代币余额 ──
-        bumpPurchased(tshopNode, goodId, wantCount);
+        if (step != null) {
+            step.put("count", step.getIntValue("count") + 1);
+            step.put("order", Math.max(1, step.getIntValue("order")) + 1);
+        } else {
+            bumpPurchased(tshopNode, goodId, wantCount);
+        }
         if (actState != null) {
             // 活动代币：tshop.<shop>.coin 与 activity.<类型>.<actId>.coin 同步（官方 buyGood 实测）
             tshopNode.put("coin", actState.getIntValue("coin"));
@@ -357,6 +382,37 @@ public class templateShop {
     }
 
     // ───────────────────────── 辅助 ─────────────────────────
+
+    /** shopGroup.*.progressGoods.<progressId> = [{order, price, item}], or null */
+    private static JSONArray progressLevels(JSONObject shop, String progressId) {
+        JSONObject groups = shop.getJSONObject("shopGroup");
+        if (groups == null || progressId == null) {
+            return null;
+        }
+        for (String g : groups.keySet()) {
+            JSONObject chains = groups.getJSONObject(g) == null ? null : groups.getJSONObject(g).getJSONObject("progressGoods");
+            if (chains != null && chains.getJSONArray(progressId) != null) {
+                return chains.getJSONArray(progressId);
+            }
+        }
+        return null;
+    }
+
+    private static JSONObject progressStep(JSONObject tshopNode, String progressId) {
+        JSONObject progress = tshopNode.getJSONObject("progressInfo");
+        if (progress == null) {
+            progress = new JSONObject(true);
+            tshopNode.put("progressInfo", progress);
+        }
+        JSONObject step = progress.getJSONObject(progressId);
+        if (step == null) {
+            step = new JSONObject(true);
+            step.put("count", 0);
+            step.put("order", 1);
+            progress.put(progressId, step);
+        }
+        return step;
+    }
 
     /** 商品所属 group 的 preGroup（没有则 null） */
     private static String preGroupOf(JSONObject shop, String goodId) {
