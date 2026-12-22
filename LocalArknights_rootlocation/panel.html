@@ -90,12 +90,12 @@ header{display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--
 main{min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .page{overflow-y:auto;scrollbar-gutter:stable;padding:24px 24px 64px;min-width:0;animation:page .2s var(--e)}
 @keyframes page{from{clip-path:inset(0 0 16px 0);transform:translateY(8px)}}
-.wrap-w{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wrap-w{width:100%;max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(352px,100%),1fr));gap:16px;align-items:start}
 .card{position:relative;background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card::before{content:"";position:absolute;left:-1px;top:-1px;width:32px;height:2px;background:var(--accent)}
 .card-h{display:flex;align-items:center;gap:8px;min-height:var(--h1);flex-wrap:wrap}
-.card-h h2{font-size:var(--t3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;flex:1;min-width:0}
+.card-h h2{font-size:var(--t3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;flex:1 1 192px;min-width:0}
 .list>*{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);min-width:0}
 .list>*:first-child{border-top:0}
 .list .grow small{display:block;color:var(--faint);font-size:var(--t1);overflow-wrap:anywhere}
@@ -233,6 +233,7 @@ td.down{color:var(--bad)}
 .story-top .banner{border-bottom:0;border-right:1px solid var(--line);height:100%;min-height:96px}
 .story-head{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 16px;min-width:0}
 .story-head h3{font-size:var(--t3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-head .row>.num{flex:1 0 auto;white-space:nowrap}
 .story-body{padding:12px;border-top:1px solid var(--line)}
 .story.closed .story-body{display:none}
 .opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(208px,100%),1fr));gap:8px}
@@ -331,7 +332,7 @@ dialog.wide{width:min(760px,calc(100% - 32px))}
   #preview{height:56px}
   #filters{padding:8px 12px}
   #q{width:100%}
-  #filters select{width:auto;flex:1}
+  #filters select{width:auto;flex:1 1 144px}
   #count{display:none}
   .squad{grid-template-columns:repeat(6,minmax(0,1fr))}
   .set{grid-template-columns:minmax(0,1fr) auto}
@@ -524,9 +525,9 @@ function say(text, bad, undo) {
   const m = $("msg");
   clearTimeout(msgTimer);
   m.className = bad ? "bad" : ""; m.hidden = false;
-  m.replaceChildren(el("span", {className:"grow", textContent:text}),
-    undo ? btn("Undo", () => { m.hidden = true; toggleHistory(true); }) : null,
-    btn("Close", () => m.hidden = true));
+  m.replaceChildren(...[el("span", {className:"grow", textContent:text}),
+    undo && btn("Undo", () => { m.hidden = true; toggleHistory(true); }),
+    btn("Close", () => m.hidden = true)].filter(Boolean));
   if (!bad) msgTimer = setTimeout(() => m.hidden = true, 9000);
 }
 const when = r => r.live ? " The game shows it in a few seconds." : " You will see it at the next login.";
@@ -538,7 +539,9 @@ function ask(o) {
   const input = o.field ? el("input", {value:o.field.value || "", maxLength:o.field.max || 60, inputMode:o.field.mode || "text", ariaLabel:o.field.label}) : null;
   return new Promise(done => {
     let answer = false;
-    const yes = () => { answer = input ? input.value.trim() : true; d.close(); };
+    /* answer at once: the close event waits for the next drawn frame, which a covered window may not have */
+    const finish = () => { d.close(); done(answer); };
+    const yes = () => { answer = input ? input.value.trim() : true; finish(); };
     if (input) input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); yes(); } };
     d.replaceChildren(
       el("div", {className:"dlg-h"}, el("h2", {id:"askTitle", textContent:o.title})),
@@ -546,8 +549,8 @@ function ask(o) {
         ...(o.lines || []).filter(Boolean).map(textContent => el("p", {textContent})),
         o.body, input,
         o.safe === false ? null : el("p", {className:"hint", textContent:o.safe || "A backup of the save is made first. You can undo this."})),
-      el("div", {className:"dlg-f"}, btn("Cancel", () => d.close(), "lg"), btn(o.ok || "Do it", yes, "lg " + (o.danger ? "danger" : "primary"))));
-    d.onclose = () => done(answer);
+      el("div", {className:"dlg-f"}, o.only ? null : btn("Cancel", finish, "lg"), btn(o.ok || "Do it", yes, "lg " + (o.danger ? "danger" : "primary"))));
+    d.onclose = () => { if (!d.open) done(answer); };   // Esc or a click outside; a late event must not answer the next question
     d.showModal();
     if (input) input.focus();
   });
@@ -562,7 +565,9 @@ for (const d of [$("ask"), $("opDialog")]) {
 
 /* ---------- the player being changed ---------- */
 const person = () => S.people.find(p => p.uid === S.uid);
-const who = () => { const p = person(); return p ? p.nick || "no name yet" : "this player"; };
+/* players without a name yet are told apart by their account number */
+const nameOf = p => p.nick || `No name (${p.uid})`;
+const who = () => { const p = person(); return p ? nameOf(p) : "this player"; };
 async function loadPeople() {
   try { S.people = (await tools("players")).players; }
   catch { S.people = ((S.status && S.status.accounts) || []).map(a => ({uid:Number(a.uid), nick:a.nickName, level:Number(a.level), hasSave:true})); }
@@ -572,7 +577,7 @@ async function loadPeople() {
     S.uid = best ? best.uid : null;
   }
   $("account").replaceChildren(...(shown.length
-    ? shown.map(p => new Option(`${p.nick || "no name yet"} · Lv ${p.level}`, p.uid, false, p.uid === S.uid))
+    ? shown.map(p => new Option(`${nameOf(p)} · Lv ${p.level}`, p.uid, false, p.uid === S.uid))
     : [new Option("No players yet", "")]));
 }
 async function setPlayer(uid) {
@@ -618,11 +623,11 @@ function drawStates() {
   const c = d.clients || {};
   const [cn, en] = $("home").querySelectorAll(".two .btn");
   cn.disabled = !c.cnExists; en.disabled = !c.enExists;
-  $("paths").textContent = c.cnExists || c.enExists ? "Close the game first, then start it here or from the launcher." : "No game found yet. Open the launcher and pick your Arknights folder.";
+  $("paths").textContent = c.cnExists || c.enExists ? [c.cnExists && "CN: " + c.cn, c.enExists && "EN: " + c.en, "Close the game before starting it here."].filter(Boolean).join(" · ") : "No game found yet. Open the launcher and pick your Arknights folder.";
   const ev = S.events.find(e => e.id === S.activeEventId);
   $("clockNow").textContent = ev ? "Event: " + ev.nameEn : d.serverTime === "-1" ? "Real time" : d.serverTimeLabel;
   const p = person();
-  $("playerNow").textContent = p ? `${p.nick || "no name yet"} · Lv ${p.level}${p.live ? " · playing now" : ""}` : "Nobody yet. Sign in to the game once.";
+  $("playerNow").textContent = p ? `${nameOf(p)} · Lv ${p.level}${p.live ? " · playing now" : ""}` : "Nobody yet. Sign in to the game once.";
 }
 async function drawHealth() {
   const box = $("health");
@@ -637,11 +642,21 @@ async function drawUpdates() {
   const box = $("updates");
   try {
     const d = await api("/admin/update/status");
+    const DOT = {ok:"ok", ready:"warn", waiting:"warn", checking:"warn", problem:"bad", off:""};
     const rows = [["CN", d.cn], ["EN", d.en]].filter(r => r[1]).map(([name, u]) => el("div", {},
-      el("i", {className:"dot " + (u.state === "ok" || u.state === "current" ? "ok" : "warn")}),
-      el("span", {className:"grow"}, `${name}: game ${u.game || "?"}, server ${u.server || "?"}`, el("small", {textContent:u.note || u.state || ""}))));
+      el("i", {className:"dot " + (DOT[u.state] ?? "warn")}),
+      el("span", {className:"grow"}, `${name} game data: ${u.server || "the one that came with the server"}`,
+        el("small", {textContent:[u.note, u.game ? "Game on this PC: " + u.game : ""].filter(Boolean).join(" ")}))));
     if (d.newRequests && d.newRequests.length) rows.push(el("div", {}, el("i", {className:"dot warn"}),
-      el("span", {className:"grow"}, "New things the game asked for", el("small", {textContent:d.newRequests.map(x => typeof x === "string" ? x : x.path || x.name).slice(0, 8).join(", ")}))));
+      el("span", {className:"grow"}, "New things the game asked for that this server cannot answer yet",
+        el("small", {textContent:d.newRequests.slice(0, 8).map(x => `${x.request} (${x.times}×)`).join(", ")}))));
+    const change = what => run(async () => { const r = await api("/admin/update/" + what, {}); say(r.msg); drawUpdates(); });
+    rows.push(el("div", {className:"row wrap"},
+      el("span", {className:"grow small dim", textContent:d.lastCheck ? "Last checked " + new Date(d.lastCheck * 1000).toLocaleString() : "Not checked since the server started."}),
+      d.on ? btn("Check now", change("check")) : null,
+      d.canGoBack ? btn("Use the older data", run(async () => {
+        if (await ask({title:"Go back to the older game data?", lines:["Use this if the newest game data broke something. It switches at the next server start."], ok:"Go back", safe:"Player saves are not changed."})) await change("go-back")();
+      }), "danger") : null));
     box.replaceChildren(...rows);
   } catch (e) {
     box.replaceChildren(el("div", {className:"dim", textContent:e.notReady ? "Not ready yet. Update checks come with a later update." : e.message}));
@@ -663,7 +678,7 @@ async function drawProblems(page) {
     list.replaceChildren(...(p.problems.length ? p.problems.map(x => el("div", {className:"problem"},
       el("i", {className:"dot " + (x.level === "bad" ? "bad" : x.level === "warn" ? "warn" : "")}),
       el("span", {className:"grow"}, x.title, el("small", {textContent:x.help})),
-      el("span", {className:"pill num", textContent:`${x.count} ×${x.last ? " · " + x.last.slice(-8) : ""}`}),
+      el("span", {className:"pill num", textContent:`${x.count}×${x.last ? " · " + x.last.slice(-8) : ""}`}),
       el("code", {textContent:x.line}))) : [el("div", {className:"ok", textContent:"Nothing wrong in the recent logs."})]));
   });
   page.replaceChildren(
@@ -697,23 +712,28 @@ async function drawFriends() {
     return page.replaceChildren(card("Friends", [btn("Check again", drawFriends)],
       el("p", {textContent:e.notReady ? "Not ready yet. Inviting friends comes with a later update." : e.message})));
   }
-  const change = (what, body, done) => run(async () => { await api("/admin/invite/" + what, body || {}); if (done) say(done); await drawFriends(); });
+  const change = (what, body, done) => run(async () => { const r = await api("/admin/invite/" + what, body || {}); say(done || r.msg || "Done."); await drawFriends(); });
+  const players = d.players || [];
   const linkBox = el("input", {readOnly:true, value:d.link || "", ariaLabel:"Invite link", onfocus(){ this.select(); }});
   const qr = el("div", {className:"box"});
   page.replaceChildren(el("div", {className:"cards"},
     card("Invite link", [pill(d.on ? "Friends can join" : "Closed", d.on ? "ok" : "")],
       d.on && d.link ? el("div", {className:"form"},
+        d.public === false ? el("p", {className:"bad", textContent:"Friends cannot use this link yet: the friend tunnel is not running. Turn friends on in the launcher."}) : null,
         el("div", {className:"link"}, linkBox, btn("Copy", () => copyText(d.link, "the invite link"), "primary")),
         qr, hint("Send the link, or let your friend point their phone camera at the square. Only give it to people you trust."),
         el("div", {className:"row wrap"},
           btn("Make a new link", run(async () => { if (await ask({title:"Make a new link?", lines:["The old link stops working."], safe:false})) await change("new", {}, "New link made.")(); })),
           btn("Stop friends joining", change("off", {}, "Friends cannot join now."), "danger")))
         : el("div", {className:"form"}, el("p", {textContent:"Turn this on to get a link your friends can open."}), btn("Let friends join", change("on", {}, "Friends can join now."), "primary lg"))),
-    card("Players", [btn("Refresh", drawFriends)], el("div", {className:"list"}, ...((d.players || []).length ? d.players.map(p => el("div", {},
-      el("i", {className:"dot " + (p.online ? "ok" : "")}),
-      el("span", {className:"grow"}, p.nick || "no name yet", el("small", {textContent:p.online ? "Playing now" : p.lastSeen ? "Last seen " + new Date(p.lastSeen < 1e12 ? p.lastSeen * 1000 : p.lastSeen).toLocaleString() : "Never seen"})),
-      btn("Remove", run(async () => { if (await ask({title:`Remove ${p.nick || "this friend"}?`, lines:["They can no longer connect with this invite. Their save stays."], safe:false, danger:true, ok:"Remove"})) await change("remove-player", {uid:p.uid}, "Removed.")(); }), "danger")))
-      : [el("div", {className:"dim", textContent:"No friends have joined yet."})])))));
+    card("Players", [btn("Refresh", drawFriends)], el("div", {className:"list"}, ...(players.length ? players.map(p => el("div", {},
+      el("i", {className:"dot " + (p.removed ? "bad" : p.online ? "ok" : "")}),
+      el("span", {className:"grow"}, p.nick || "no name yet", el("small", {textContent:p.removed ? "Removed" : p.online ? "Playing now" : p.lastSeen ? "Last seen " + new Date(p.lastSeen * 1000).toLocaleString() : "Never seen"})),
+      p.removed ? btn("Bring back", change("remove-player", {uid:p.uid, undo:true}))
+        : btn("Remove", run(async () => {
+          if (await ask({title:`Remove ${p.nick || "this player"}?`, lines:["They are signed out and cannot connect. Their save is never deleted.", "If they still have the link, make a new one too."], safe:"You can bring them back.", danger:true, ok:"Remove"})) await change("remove-player", {uid:p.uid})();
+        }), "danger")))
+      : [el("div", {className:"dim", textContent:"Nobody yet."})])))));
   if (d.on && d.link) api("/api/qr", {text:d.link}).then(r => qr.replaceChildren(qrPicture(r.rows))).catch(() => qr.replaceChildren(hint("The link is too long for a QR square. Use Copy.")));
 }
 
@@ -746,6 +766,7 @@ async function saveSettings() {
     out[key] = props.type === "checkbox" ? i.checked : props.type === "text" ? i.value
       : i.value.trim() === "" ? (key === "force6StarPercent" ? null : key === "produceSpeed" ? 1000 : 1) : Number(i.value);
   }
+  say("Saving... this takes a few seconds.");
   await api("/api/settings", out);
   say("Settings saved.");
   await pollStatus();
@@ -832,6 +853,11 @@ const ON_PARTS = [["page", "Event page"], ["stages", "Stages"], ["missions", "Mi
   ["packs", "Packs"], ["skins", "Outfits"], ["gifts", "Login gifts"], ["announcement", "News"]];
 
 const listMode = () => (S.status && S.status.settings && S.status.settings.catalogMode) === "en" ? "en" : "cn";
+/* the game an event runs in, picked as the server picks it: the only one that can play it, else the game list */
+const runningIn = ev => {
+  const can = ["cn", "en"].filter(r => ["Full", "Archive"].includes((ev[r] || {}).status));
+  return can.length === 1 ? can[0] : listMode();
+};
 /* the status of this event for the chosen game list; "" until the server knows it */
 const stateOf = ev => (ev[listMode()] && ev[listMode()].status) || ev.status || "";
 function reasonOf(ev) {
@@ -853,7 +879,7 @@ function drawEvents() {
   const active = S.events.find(e => e.id === S.activeEventId), time = S.eventsInfo.serverTime;
   $("evNow").textContent = active ? "On now: " + active.nameEn : time && time !== "-1" ? "A date set by hand is on" : "Normal time";
   $("evBack").disabled = !active && (!time || time === "-1");
-  const on = (active && active.on) || S.eventsInfo.on;
+  const on = active && ((active[runningIn(active)] || {}).on || active.on);
   $("evOn").replaceChildren(!active ? hint("Pick an event below to go back to its time. Log in to the game again after switching.")
     : el("div", {className:"on-list"}, ...ON_PARTS.map(([key, name]) => {
       const v = on ? on[key] : undefined;
@@ -869,8 +895,8 @@ function drawEvents() {
     b.setAttribute("aria-pressed", S.evState === k);
     return b;
   }));
-  if ($("evCat").options.length < 2) $("evCat").replaceChildren(new Option("Every kind", "all"),
-    ...[...new Set(S.events.map(e => e.category))].map(c => new Option(EV_CAT[c] || c, c)));
+  if ($("evCat").options.length < 2) $("evCat").replaceChildren(new Option(`Every kind (${S.events.length})`, "all"),
+    ...[...new Set(S.events.map(e => e.category))].map(c => new Option(`${EV_CAT[c] || c} (${S.events.filter(e => e.category === c).length})`, c)));
   const q = $("evSearch").value.trim().toLowerCase(), cat = $("evCat").value;
   const list = S.events.filter(e => (!known || S.evState === "all" || stateOf(e) === S.evState) && (cat === "all" || e.category === cat)
     && (!q || `${e.nameEn} ${e.nameCn} ${e.id} ${e.type} ${e.category} ${e.whyNotArchived || ""}`.toLowerCase().includes(q)));
@@ -888,6 +914,7 @@ function eventCard(ev) {
       el("p", {className:"dim small num", textContent:[ev.nameCn, ev.dateRange].filter(Boolean).join(" · ")}),
       el("div", {className:"tags"}, ...(states.length ? states.map(([r, s]) => pill((r ? r + ": " : "") + s.status, (STATES[s.status] || [""])[0])) : [pill("Not checked yet")])),
       stateOf(ev) ? el("p", {textContent:reasonOf(ev)}) : null,
+      (ev[listMode()] || {}).note ? el("p", {className:"small dim", textContent:ev[listMode()].note}) : null,
       ev.whyNotArchived ? el("p", {className:"small dim", textContent:ev.whyNotArchived}) : null),
     el("div", {className:"ev-foot"},
       btn(isOn ? "Stop this event" : "Start this event", run(() => activateEvent(isOn ? "live" : ev.id)), "lg " + (isOn ? "" : "primary")),
@@ -898,6 +925,7 @@ function eventCard(ev) {
 async function activateEvent(id) {
   const ev = S.events.find(e => e.id === id), st = ev && stateOf(ev);
   if ((st === "Story only" || st === "Needs files") && !await ask({title:`Start ${ev.nameEn}?`, lines:[reasonOf(ev)], ok:"Start it", safe:"You can go back to normal time at any moment."})) return;
+  say("Switching... this takes a few seconds.");
   const r = await api("/api/activate_event", {id});
   say(id === "live" ? "Back to normal time. Log in to the game again." : `${r.nameEn || (ev && ev.nameEn)} is on. Log in to the game again.`);
   await loadEvents();
@@ -939,7 +967,7 @@ function drawPlayers() {
   $("people").replaceChildren(...(list.length ? list.map(p => {
     const b = el("button", {type:"button", role:"option", disabled:!!p.combinedAway, onclick:run(() => setPlayer(p.uid))},
       el("i", {className:"dot " + (p.live ? "ok" : "")}),
-      el("span", {className:"grow"}, el("span", {className:"cut", textContent:p.nick || "no name yet"}),
+      el("span", {className:"grow"}, el("span", {className:"cut", textContent:nameOf(p)}),
         el("small", {textContent:p.combinedAway ? "Combined into another account" : p.hasSave === false ? "No save yet" : `Lv ${p.level} · ${p.operators ?? "?"} operators${p.live ? " · playing now" : ""}`})));
     b.setAttribute("aria-selected", p.uid === S.uid);
     return b;
@@ -1053,7 +1081,7 @@ const PERSON = {
     const tick = (value, label, note, disabled) => el("label", {className:"check"}, el("input", {type:"checkbox", value, disabled}), el("span", {}, label, el("small", {textContent:note})));
     const chapters = el("div", {className:"on-list"}, ...d.chapters.map(c => tick(c.zone, c.chapter === 0 ? "Prologue" : "Chapter " + c.chapter, `${c.done} of ${c.total}`, c.done >= c.total)));
     const NAMES = {MAIN:"Main missions", DAILY:"Daily", WEEKLY:"Weekly", GUIDE:"Guide", GUIDE_V3:"New guide", OPENSERVER:"Opening event", SUB:"Side missions", RETRO:"Rerun", ACTIVITY:"Event"};
-    const tasks = el("div", {className:"on-list"}, ...d.tasks.map(t => tick(t.type, NAMES[t.type] || t.type, `${t.open} open of ${t.total}`, !t.open)));
+    const tasks = el("div", {className:"on-list"}, ...d.tasks.filter(t => t.total).map(t => tick(t.type, NAMES[t.type] || t.type, `${t.open} open of ${t.total}`, !t.open)));
     const ticked = box => [...box.querySelectorAll("input:checked")].map(i => i.value);
     return [
       card("Story chapters", [btn("Finish ticked chapters", run(async () => {
@@ -1154,15 +1182,15 @@ const PERSON = {
       hint("Every change from this panel makes one first. The newest 20 are kept."),
       el("div", {className:"list"}, ...(d.backups.length ? d.backups.map(b => el("div", {},
         el("span", {className:"grow"}, whyText(b), el("small", {textContent:new Date(b.time).toLocaleString()})),
-        btn("Look", run(async () => { await ask({title:whyText(b), lines:[new Date(b.time).toLocaleString()], body:await backupTable(uid, b.id), ok:"Close", safe:false}); })),
+        btn("Look", run(async () => { await ask({title:whyText(b), lines:[new Date(b.time).toLocaleString()], body:await backupTable(uid, b.id), ok:"Close", safe:false, only:true}); })),
         btn("Go back", run(() => goBack(uid, b))))) : [el("div", {className:"dim", textContent:"No backups yet."})])))];
   },
 
   async more(uid) {
     const others = S.people.filter(p => p.uid !== uid && !p.combinedAway && p.hasSave !== false);
-    const pick = el("select", {ariaLabel:"Account to add"}, new Option("Pick the second account", ""), ...others.map(p => new Option(`${p.nick || "no name yet"} · Lv ${p.level}`, p.uid)));
+    const pick = el("select", {ariaLabel:"Account to add"}, new Option("Pick the second account", ""), ...others.map(p => new Option(`${nameOf(p)} · Lv ${p.level}`, p.uid)));
     const result = el("div", {className:"form"});
-    const label = id => { const p = S.people.find(x => x.uid === Number(id)); return p ? p.nick || "no name yet" : "account " + id; };
+    const label = id => { const p = S.people.find(x => x.uid === Number(id)); return p ? nameOf(p) : "account " + id; };
     pick.onchange = () => result.replaceChildren();
     const show = run(async () => {
       const other = Number(pick.value);
@@ -1394,7 +1422,7 @@ function form() {
     btn("Set all to Keep", () => { S.set = nothing(); form(); preview(); }, "block"),
     check("Promote if needed", "Skill 5 to 7 needs Elite 1, mastery needs Elite 2. Only used while Elite is on Keep.", S.promote, v => { S.promote = v; preview(); }),
     check("Only raise, never lower", "Operators already above the target stay as they are.", S.raise, v => { S.raise = v; preview(); }),
-    el("details", {}, el("summary", {textContent:"More"}), maxPot, head("Remove from account"), remove, hint("Amiya is always kept. A backup is made first.")));
+    el("details", {open:!!S.moreOpen, ontoggle(e){ S.moreOpen = e.target.open; }}, el("summary", {textContent:"More"}), maxPot,head("Remove from account"), remove, hint("Amiya is always kept. A backup is made first.")));
   box.scrollTop = top;
 }
 function wanted() {
@@ -2014,7 +2042,10 @@ const TAB_HOME = {operators:"train", items:"items"};
 function show(address) {
   const [tab, part] = ROUTES[address] || ROUTES.home;
   S.tab = tab;
-  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    b.setAttribute("aria-selected", b.dataset.tab === tab);
+    if (b.dataset.tab === tab) b.scrollIntoView({block:"nearest", inline:"nearest"});   // narrow screens scroll the tabs
+  });
   const gmTab = tab === "operators" || tab === "items";
   for (const id of ["home", "events", "players", "story", "friends", "settings"]) $(id).hidden = id !== tab;
   $("gm").hidden = !gmTab;
