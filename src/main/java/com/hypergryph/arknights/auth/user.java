@@ -162,7 +162,7 @@ public class user {
 
         // 构造返回数据
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("code", token);
+        data.put("code", AccountLogin.carry(name));
         data.put("uid", uid);
 
         Map<String, Object> response = new LinkedHashMap<>();

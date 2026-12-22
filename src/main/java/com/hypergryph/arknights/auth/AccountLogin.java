@@ -44,6 +44,19 @@ public final class AccountLogin {
     private static final Map<Long, long[]> FAILS = new ConcurrentHashMap<>();
     /** uid → the login that counts now */
     private static final Map<Long, RegionContext.Session> CURRENT = new ConcurrentHashMap<>();
+    private static final long PASS_MS = 24 * 60 * 60 * 1000L;
+    /** pass → the weak token it stands for; see {@link #carry} */
+    private static final Map<String, Pass> PASSES = new ConcurrentHashMap<>();
+
+    private static final class Pass {
+        final String token;
+        final long until;
+
+        Pass(String token, long until) {
+            this.token = token;
+            this.until = until;
+        }
+    }
 
     private AccountLogin() {
     }
@@ -388,8 +401,29 @@ public final class AccountLogin {
 
     /** The account behind the token the game signs in with, or null. A weak old token only counts on the host PC. */
     public static Name enter(String token, HttpServletRequest request) {
+        Pass pass = token == null ? null : PASSES.get(token);
+        if (pass != null) {
+            // gone as soon as the name gets a PIN: the weak token it stands for is replaced then
+            return pass.until < System.currentTimeMillis() ? null : byToken(pass.token);
+        }
         Name n = byToken(token);
         return n == null || (n.weak && !onHostPc(request)) ? null : n;
+    }
+
+    /**
+     * What the game carries to the next steps of its sign-in. The CN game on the host PC takes only the first step
+     * through the local proxy; the rest goes to the server's public address, where a weak token counts for nothing.
+     * So the first step, proven to be on the host PC by {@link #enter}, gives it a random pass for one day instead.
+     */
+    public static String carry(Name n) {
+        if (!n.weak) {
+            return n.token;
+        }
+        long now = System.currentTimeMillis();
+        PASSES.values().removeIf(p -> p.until < now);
+        String pass = random();
+        PASSES.put(pass, new Pass(n.token, now + PASS_MS));
+        return pass;
     }
 
     /** Starts a new login: from now on only its secret is good. */
