@@ -173,6 +173,9 @@ def status(game, t, entry):
             missing.append("event page")
         if missing_levels:
             missing.append("stage files" if missing_levels == ["?"] else "%d stage files" % len(missing_levels))
+        if not missing:
+            # the game has the page, but there is no stage list for this season in the server's data
+            missing.append("stage list on the server")
     return result, missing
 
 

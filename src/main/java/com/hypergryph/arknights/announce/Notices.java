@@ -254,6 +254,19 @@ public final class Notices {
         return new ArrayList<>(names);
     }
 
+    private static volatile JSONObject furnitureTable;
+
+    /** building_data.json is big, so it is read once. */
+    private static JSONObject furniture() {
+        JSONObject table = furnitureTable;
+        if (table == null) {
+            JSONObject custom = readObject("excel/building_data.json").getJSONObject("customData");
+            table = custom == null ? null : custom.getJSONObject("furnitures");
+            furnitureTable = table = table == null ? new JSONObject() : table;
+        }
+        return table;
+    }
+
     private static String charName(String charId, boolean english) {
         if (english) {
             return EnCatalog.charName(charId);
@@ -276,10 +289,7 @@ public final class Notices {
             return owner == null ? null : owner + (english ? " outfit" : " 时装");
         }
         if ("FURN".equals(type)) {
-            JSONObject custom = readObject((english ? "excel_en" : "excel") + "/building_data.json")
-                    .getJSONObject("customData");
-            JSONObject all = custom == null ? null : custom.getJSONObject("furnitures");
-            JSONObject f = all == null ? null : all.getJSONObject(id);
+            JSONObject f = english ? null : furniture().getJSONObject(id);
             // EN has no furniture table here
             return f != null ? f.getString("name") : english ? "Event furniture" : "活动家具";
         }
