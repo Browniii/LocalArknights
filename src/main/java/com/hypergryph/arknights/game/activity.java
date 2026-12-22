@@ -28,6 +28,9 @@ public class activity {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject getChainLogInReward(@RequestHeader(value = "secret", required = false)String secret, @RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "index")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[/" + clientIp + "] /activity/getChainLogInReward");
         LOGGER.info("getloginchain" + JsonBody);

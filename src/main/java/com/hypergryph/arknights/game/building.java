@@ -5173,6 +5173,9 @@ public class building {
     public JSONObject visitBuilding(@RequestHeader(value = "secret", required = false) String secret,
                                     @RequestBody JSONObject jsonBody,
                                     HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "friendId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String friendId = jsonBody.getString("friendId");
         ArknightsApplication.LOGGER.info("[" + "/" + ArknightsApplication.getIpAddr(request)
                 + "] /building/visitBuilding friendId=" + friendId);

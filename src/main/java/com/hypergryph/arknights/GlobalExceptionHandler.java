@@ -147,6 +147,19 @@ public class GlobalExceptionHandler {
         return result;
     }
 
+    /** A game request without a body, or with one that is not JSON. */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public JSONObject unreadableBody(HttpServletRequest request, HttpServletResponse response,
+                                     org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        String uri = request.getRequestURI();
+        if (isClientAbort(ex) || !(GAME_USER_PATHS.contains(uri) || isGameApi(uri))) {
+            return handleAny(request, response, ex);
+        }
+        LOGGER.warn("[/{}] {}: body not readable", ArknightsApplication.getIpAddr(request), uri);
+        response.setStatus(HttpStatus.OK.value());
+        return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+    }
+
     @ExceptionHandler(Exception.class)
     public JSONObject handleAny(HttpServletRequest request, HttpServletResponse response, Exception ex) {
         // 客户端断连 / 响应已提交 / 非 JSON 响应：直接放弃写 body

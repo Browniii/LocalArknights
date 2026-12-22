@@ -276,7 +276,7 @@ public class ArknightsApplication {
         }
         return switch (item_type.trim().toUpperCase(Locale.ROOT)) {
             case "GOLD" -> 1;
-            case "CARD_EXP", "MATERIAL" -> 2;
+            case "CARD_EXP", "MATERIAL", "VOUCHER_FULL_POTENTIAL" -> 2;
             case "TKT_RECRUIT", "TKT_INST_FIN", "TKT_GACHA", "CLASSIC_TKT_GACHA_10", "TKT_GACHA_10",
                  "EXCLUSIVE_TKT_GACHA", "EXCLUSIVE_TKT_GACHA_10",
                  "CLASSIC_TKT_GACHA", "TKT_GACHA_PRSV", "TKT_TRY" -> 3;
@@ -288,7 +288,7 @@ public class ArknightsApplication {
             case "CLASSIC_SHD" -> 4;      // 中坚信物（与资质凭证同类）
             case "MCARD_VOUCHER" -> 8;
             case "VOUCHER_CGACHA", "VOUCHER_MGACHA", "LIMITED_TKT_GACHA_10" -> 3;   // 寻访券类
-            case "EXTERMINATION_AGENT", "VOUCHER_SKIN", "VOUCHER_FULL_POTENTIAL" -> 5; // 消耗品/券
+            case "EXTERMINATION_AGENT", "VOUCHER_SKIN" -> 5; // 消耗品/券
             case "ITEM_PACK" -> 2;                                                      // 材料盒按材料入账
             case "HOME_THEME", "HOME_BACKGROUND", "PLAYER_AVATAR"-> 9;
             case "DIAMOND_SHD" -> 10;
