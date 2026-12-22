@@ -5,6 +5,8 @@ using System.Drawing;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -55,54 +57,67 @@ namespace LocalArknightsLauncher
         }
     }
 
-    /// <summary>First start: host my own server, or join a friend's.</summary>
+    /// <summary>The colours and buttons of the launcher and its dialogs (square, one yellow accent).</summary>
+    static class Look
+    {
+        public static readonly Color Bg = Color.FromArgb(18, 18, 18), Raised = Color.FromArgb(26, 26, 26), Field = Color.FromArgb(15, 15, 15),
+            Line = Color.FromArgb(51, 51, 51), Fg = Color.FromArgb(238, 238, 238), Soft = Color.FromArgb(196, 196, 196),
+            Yellow = Color.FromArgb(255, 250, 0), Ink = Color.FromArgb(18, 18, 18);
+
+        public static Button Flat(int x, int y, int w, int h, bool main)
+        {
+            var b = new Button { Location = new Point(x, y), Size = new Size(w, h), FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10f, FontStyle.Bold), Cursor = Cursors.Hand };
+            Paint(b, main);
+            return b;
+        }
+
+        public static void Paint(Button b, bool main)
+        {
+            b.BackColor = main ? Yellow : Raised;
+            b.ForeColor = main ? Ink : Fg;
+            b.FlatAppearance.BorderColor = main ? Yellow : Line;
+        }
+    }
+
+    /// <summary>"Play by myself" or "Join a friend": asked when Setup did not already write the choice.</summary>
     public class ModeDialog : Form
     {
         public string Mode = "HOST";
         public string JoinUrl = "";
-        public bool QuickTunnel;
-        private readonly TextBox url;
-        private readonly CheckBox share;
 
-        public ModeDialog(string currentUrl, bool currentShare)
+        public ModeDialog(string currentUrl, bool zh)
         {
+            Func<string, string, string> T = (en, cn) => zh ? cn : en;
             Text = "LocalArknights";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(520, 300);
-            BackColor = Color.FromArgb(15, 19, 26);
-            ForeColor = Color.FromArgb(232, 237, 245);
-            Font = new Font("Segoe UI", 9.5f);
+            ClientSize = new Size(560, 360);
+            BackColor = Look.Bg;
+            ForeColor = Look.Fg;
+            Font = new Font("Segoe UI", 10f);
 
-            Controls.Add(new Label { Text = "HOW DO YOU WANT TO PLAY?", Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = Color.FromArgb(34, 184, 207), Location = new Point(20, 16), AutoSize = true });
+            Controls.Add(new Label { Text = T("How do you want to play?", "你想怎么玩？"), Font = new Font("Segoe UI", 14f, FontStyle.Bold), Location = new Point(20, 16), Size = new Size(520, 32) });
 
-            var host = Btn("Host my own server", 20, 56);
-            host.Click += (s, e) => { Mode = "HOST"; QuickTunnel = share.Checked; DialogResult = DialogResult.OK; };
-            Controls.Add(host);
-            share = new CheckBox { Text = "Let friends join over the internet (free Cloudflare quick tunnel)", Checked = currentShare, Location = new Point(22, 100), AutoSize = true, ForeColor = Color.FromArgb(185, 197, 217) };
-            Controls.Add(share);
+            var alone = Look.Flat(20, 64, 240, 40, true);
+            alone.Text = T("Play by myself", "自己玩");
+            alone.Click += (s, e) => { Mode = "HOST"; DialogResult = DialogResult.OK; };
+            Controls.Add(alone);
+            Controls.Add(new Label { Text = T("The game world runs on your own PC. Nobody else can join unless you invite them.", "游戏世界在你自己的电脑上运行。除非你邀请，否则别人进不来。"), Location = new Point(20, 112), Size = new Size(520, 44), ForeColor = Look.Soft });
 
-            Controls.Add(new Label { Text = "Join a friend's server: paste the address they sent you", Location = new Point(20, 148), AutoSize = true, ForeColor = Color.FromArgb(185, 197, 217) });
-            url = new TextBox { Text = currentUrl, Location = new Point(22, 172), Size = new Size(476, 26), BackColor = Color.FromArgb(9, 12, 17), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+            Controls.Add(new Label { Text = T("Join a friend", "加入朋友"), Font = new Font("Segoe UI", 12f, FontStyle.Bold), Location = new Point(20, 184), Size = new Size(520, 26), ForeColor = Look.Yellow });
+            Controls.Add(new Label { Text = T("Your friend's PC runs the game world. You only need their link.", "游戏世界在朋友的电脑上运行。你只需要他的链接。"), Location = new Point(20, 212), Size = new Size(520, 24), ForeColor = Look.Soft });
+            var url = new TextBox { Text = currentUrl, Location = new Point(20, 246), Size = new Size(520, 30), Font = new Font("Segoe UI", 12f), BackColor = Look.Field, ForeColor = Look.Fg, BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(url);
-            var join = Btn("Join", 20, 210);
+            var join = Look.Flat(20, 292, 240, 40, false);
+            join.Text = T("Join", "加入");
             join.Click += (s, e) =>
             {
-                string u = url.Text.Trim().TrimEnd('/');
-                if (u.Length == 0) { MessageBox.Show(this, "Paste your friend's server address first, for example https://ak.example.com", "LocalArknights"); return; }
-                if (!u.Contains("://")) u = "https://" + u;
+                string u = Updater.ServerAddress(url.Text);
+                if (u == null) { MessageBox.Show(this, T("That is not a link. Ask your friend for it again and paste all of it.", "这不是一个链接。请让朋友再发一次，并完整粘贴。"), "LocalArknights"); return; }
                 Mode = "JOIN"; JoinUrl = u; DialogResult = DialogResult.OK;
             };
             Controls.Add(join);
-            Controls.Add(new Label { Text = "You can change this later with the Switch Mode button.", Location = new Point(20, 264), AutoSize = true, ForeColor = Color.FromArgb(143, 155, 179), Font = new Font("Segoe UI", 8.5f) });
-        }
-
-        private static Button Btn(string text, int x, int y)
-        {
-            var b = new Button { Text = text, Location = new Point(x, y), Size = new Size(220, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(34, 184, 207), ForeColor = Color.FromArgb(9, 16, 23), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand };
-            b.FlatAppearance.BorderColor = Color.FromArgb(34, 184, 207);
-            return b;
         }
     }
 
@@ -142,17 +157,29 @@ namespace LocalArknightsLauncher
 
         private Process mysqlProc, serverProc, proxyProc, singboxProc, cloudflaredProc, adminProc;
         private bool startedMysqlOurselves;
-        private bool shuttingDown;
+        private volatile bool shuttingDown;
         private string publicUrl;
 
-        private Label lblMode, lblMysql, lblServer, lblProxy, lblAdmin;
+        private Button btnPlay, btnGlobal, btnChina, btnLang;
+        private Label lblMode, lblStatus;
+        private FlowLayoutPanel links;
+        private Panel details;
         private TextBox txtLog;
-        private Button btnAdmin, btnGame, btnGameEn, btnAccount, btnCopy, btnRestart, btnSwitch, btnStop;
-        private System.Windows.Forms.Timer statusTimer;
+        private readonly Action[] words = new Action[2];    // re-writes every text after a language change
+        private bool zh = CultureInfo.CurrentUICulture.Name.StartsWith("zh");
+        private Func<string> statusText;
+        private volatile bool ready;            // everything PLAY needs is running
+        private bool certOk;
+        private int working;                    // 1 while services are being started
 
         private bool Host { get { return mode != "JOIN"; } }
 
-        public LauncherForm()
+        private string T(string en, string cn) { return zh ? cn : en; }
+
+        public LauncherForm() : this(null) { }
+
+        /// <summary><paramref name="preview"/>: a mode to only draw the screen with, starting nothing.</summary>
+        public LauncherForm(string preview)
         {
             rootDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
             mysqlBin = Path.Combine(rootDir, @"runtime\mysql\bin");
@@ -179,195 +206,256 @@ namespace LocalArknightsLauncher
             cloudflaredExe = File.Exists(cf) ? cf : @"C:\Program Files (x86)\cloudflared\cloudflared.exe";
             cloudflaredTokenPath = Path.Combine(rootDir, @"runtime\cloudflared_token.txt");
             settingsPath = Path.Combine(rootDir, "launcher_settings.ini");
-            Directory.CreateDirectory(Path.Combine(rootDir, "runtime"));
-            LoadSettings();
-
-            if (mode != "HOST" && mode != "JOIN") AskMode();
+            if (preview == null)
+            {
+                Directory.CreateDirectory(Path.Combine(rootDir, "runtime"));
+                LoadSettings();
+                if (mode != "HOST" && mode != "JOIN") AskMode();
+            }
+            else mode = preview;
 
             BuildUi();
+            if (preview != null) return;
             Shown += (s, e) => Task.Run(() => StartupSequence());
             FormClosing += (s, e) => ShutdownAll();
         }
 
         private void AskMode()
         {
-            using (var d = new ModeDialog(joinUrl, tunnel == "QUICK"))
+            using (var d = new ModeDialog(joinUrl, zh))
             {
                 if (d.ShowDialog() != DialogResult.OK) { Environment.Exit(0); }
                 mode = d.Mode;
                 if (mode == "JOIN") joinUrl = d.JoinUrl;
-                else if (tunnel != "TOKEN") tunnel = d.QuickTunnel ? "QUICK" : "OFF";
             }
             WriteSettings();
         }
 
-        // ───────────── UI ─────────────
+        // ───────────── UI: one large button and one status line ─────────────
 
         private void BuildUi()
         {
-            Text = "LocalArknights Launcher";
-            Size = new Size(820, 470);
-            MinimumSize = new Size(660, 440);
+            Text = "LocalArknights";
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(15, 19, 26);
-            ForeColor = Color.FromArgb(232, 237, 245);
-            Font = new Font("Segoe UI", 9.5f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(640, 440);
+            BackColor = Look.Bg;
+            ForeColor = Look.Fg;
+            Font = new Font("Segoe UI", 10f);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
-            Controls.Add(new Label
-            {
-                Text = "LOCAL ARKNIGHTS // LAUNCHER",
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(34, 184, 207),
-                Location = new Point(18, 14),
-                AutoSize = true
-            });
+            lblMode = new Label { Location = new Point(20, 24), Size = new Size(480, 24), ForeColor = Look.Soft };
+            btnLang = Look.Flat(548, 16, 72, 36, false);
+            btnLang.Click += (s, e) => { zh = !zh; Retext(); WriteSettings(); };
 
-            lblMode = new Label
-            {
-                Text = Host ? "HOST: your own server on this PC" : "JOIN: playing on " + joinUrl,
-                Font = new Font("Segoe UI", 8.5f),
-                ForeColor = Color.FromArgb(143, 155, 179),
-                Location = new Point(20, 40),
-                AutoSize = true
-            };
-            Controls.Add(lblMode);
+            btnPlay = Look.Flat(120, 88, 400, 128, false);
+            btnPlay.Font = new Font("Segoe UI", 36f, FontStyle.Bold);
+            btnPlay.Text = "PLAY";
+            btnPlay.Click += (s, e) => Play();
 
-            var statusPanel = new FlowLayoutPanel
-            {
-                Location = new Point(18, 66),
-                Size = new Size(768, 34),
-                BackColor = Color.FromArgb(23, 29, 39),
-                Padding = new Padding(8, 6, 8, 4),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-            };
-            lblMysql = MakeBadge(Host ? "MySQL: Starting..." : "");
-            lblServer = MakeBadge("Server: Waiting...");
-            lblProxy = MakeBadge("Proxy: Waiting...");
-            lblAdmin = MakeBadge(Host ? "GM Panel: Waiting..." : "");
-            statusPanel.Controls.AddRange(new Control[] { lblMysql, lblServer, lblProxy, lblAdmin });
-            Controls.Add(statusPanel);
+            btnGlobal = Look.Flat(156, 232, 160, 36, false);
+            btnGlobal.Click += (s, e) => Pick("EN");
+            btnChina = Look.Flat(324, 232, 160, 36, false);
+            btnChina.Click += (s, e) => Pick("CN");
 
-            var btnPanel = new FlowLayoutPanel
-            {
-                Location = new Point(18, 108),
-                Size = new Size(768, 84),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-            };
-            Color teal = Color.FromArgb(34, 184, 207), ink = Color.FromArgb(9, 16, 23), dark = Color.FromArgb(31, 39, 53), green = Color.FromArgb(43, 138, 62);
+            lblStatus = new Label { Location = new Point(32, 284), Size = new Size(576, 88), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f) };
 
-            btnAdmin = MakeButton("Open GM Panel", teal, ink);
-            btnAdmin.Click += (s, e) => OpenUrl("http://127.0.0.1:10030");
-
-            btnGame = MakeButton("Launch CN", green, Color.White);
-            btnGame.Click += (s, e) => { SaveAutoLaunch("CN"); LaunchGame("CN"); };
-
-            btnGameEn = MakeButton("Launch EN (Global)", green, Color.White);
-            btnGameEn.Click += (s, e) => { SaveAutoLaunch("EN"); LaunchGame("EN"); };
-
-            btnAccount = MakeButton(Host ? "Register CN Account" : "My Account", dark, Color.White);
-            btnAccount.Click += (s, e) => OpenUrl(Host ? "http://127.0.0.1:10030/account/register.html" : joinUrl + "/player");
-
-            btnCopy = MakeButton("Copy Join Address", dark, Color.White);
-            btnCopy.Click += (s, e) => CopyJoinAddress();
-
-            btnRestart = MakeButton("Restart Server", dark, Color.White);
-            btnRestart.Click += (s, e) => Task.Run(() => RestartServer());
-
-            btnSwitch = MakeButton("Switch Mode", dark, Color.White);
-            btnSwitch.Click += (s, e) => SwitchMode();
-
-            btnStop = MakeButton("Stop All & Exit", Color.FromArgb(180, 40, 40), Color.White);
-            btnStop.Click += (s, e) => { ShutdownAll(); Close(); };
-
+            links = new FlowLayoutPanel { Location = new Point(20, 388), Size = new Size(600, 40), WrapContents = false };
             if (Host)
-                btnPanel.Controls.AddRange(new Control[] { btnAdmin, btnGame, btnGameEn, btnAccount, btnCopy, btnRestart, btnSwitch, btnStop });
-            else
-                btnPanel.Controls.AddRange(new Control[] { btnGame, btnGameEn, btnAccount, btnSwitch, btnStop });
-            Controls.Add(btnPanel);
-
-            txtLog = new TextBox
             {
-                Location = new Point(18, 198),
-                Size = new Size(768, 216),
-                Multiline = true,
-                ReadOnly = true,
-                ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(9, 12, 17),
-                ForeColor = Color.FromArgb(185, 197, 217),
-                Font = new Font("Consolas", 9f),
-                BorderStyle = BorderStyle.FixedSingle,
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
-            };
-            Controls.Add(txtLog);
+                Link(() => publicUrl == null && (tunnel == "OFF" || tunnel == "") ? T("Let friends join", "让朋友加入") : T("Copy invite link", "复制邀请链接"), Invite);
+                Link(() => T("GM panel", "GM 面板"), () => OpenUrl("http://127.0.0.1:10030"));
+            }
+            Link(() => T("My account", "我的账号"), () => OpenUrl((Host ? "http://127.0.0.1:10029" : joinUrl) + "/player"));
+            Link(() => T("Change", "更换模式"), SwitchMode);
+            Link(() => T("Details", "详情"), () => { details.Visible = !details.Visible; if (details.Visible) details.BringToFront(); });
 
-            statusTimer = new System.Windows.Forms.Timer { Interval = 2000 };
-            statusTimer.Tick += (s, e) => RefreshBadges();
-            statusTimer.Start();
+            details = new Panel { Location = new Point(20, 64), Size = new Size(600, 312), Visible = false, BackColor = Look.Field };
+            txtLog = new TextBox { Location = new Point(0, 0), Size = new Size(600, 268), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Look.Field, ForeColor = Look.Soft, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 9f) };
+            var restart = Look.Flat(0, 276, 180, 36, false);
+            restart.Visible = Host;
+            restart.Click += (s, e) => Task.Run(() => RestartServer());
+            details.Controls.Add(txtLog);
+            details.Controls.Add(restart);
+
+            Controls.AddRange(new Control[] { lblMode, btnLang, btnPlay, btnGlobal, btnChina, lblStatus, links, details });
+            words[0] = () =>
+            {
+                lblMode.Text = Host ? T("Your own game world", "你自己的游戏世界") : T("Playing with a friend: ", "和朋友一起玩：") + joinUrl;
+                btnLang.Text = T("中文", "EN");
+                btnGlobal.Text = T("Global game", "国际服");
+                btnChina.Text = T("China game", "国服");
+                restart.Text = T("Restart server", "重启服务器");
+                lblStatus.Text = statusText == null ? "" : statusText();
+            };
+            Pick(Chosen(), false);
+            Status(() => T("Getting ready...", "正在准备……"));
+            Retext();
         }
 
-        private Label MakeBadge(string text)
+        /// <summary>A quiet button in the bottom row.</summary>
+        private void Link(Func<string> text, Action click)
         {
-            return new Label
-            {
-                Text = text,
-                AutoSize = true,
-                Margin = new Padding(0, 0, 14, 0),
-                ForeColor = Color.FromArgb(250, 176, 5),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                Visible = text.Length > 0
-            };
+            var b = new Button { AutoSize = true, Height = 36, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 0, 8, 0), Padding = new Padding(6, 2, 6, 2) };
+            Look.Paint(b, false);
+            b.Click += (s, e) => click();
+            words[1] += () => b.Text = text();
+            links.Controls.Add(b);
         }
 
-        private Button MakeButton(string text, Color bg, Color fg)
+        private void Retext() { foreach (var w in words) if (w != null) w(); }
+
+        private void Ui(Action act)
         {
-            var b = new Button
-            {
-                Text = text,
-                AutoSize = true,
-                Padding = new Padding(8, 4, 8, 4),
-                Height = 34,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = bg,
-                ForeColor = fg,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Margin = new Padding(0, 0, 8, 6)
-            };
-            b.FlatAppearance.BorderColor = Color.FromArgb(44, 54, 72);
-            return b;
+            try { if (InvokeRequired) BeginInvoke(act); else act(); }
+            catch (Exception) { }           // the window is closing
+        }
+
+        /// <summary>The one line under PLAY.</summary>
+        private void Status(Func<string> text)
+        {
+            Ui(() => { statusText = text; lblStatus.Text = text(); });
+        }
+
+        private void SetReady(bool now)
+        {
+            ready = now;
+            Ui(() => { Look.Paint(btnPlay, now); Retext(); });
+        }
+
+        /// <summary>The game PLAY starts: the one picked last, else the one that is installed.</summary>
+        private string Chosen()
+        {
+            if (autoLaunch == "CN" || autoLaunch == "EN") return autoLaunch;
+            foreach (string g in EnGuesses) if (File.Exists(g)) return "EN";
+            foreach (string g in CnGuesses) if (File.Exists(g)) return "CN";
+            return zh ? "CN" : "EN";
+        }
+
+        private void Pick(string which, bool save = true)
+        {
+            autoLaunch = which;
+            Look.Paint(btnGlobal, false);
+            Look.Paint(btnChina, false);
+            (which == "EN" ? btnGlobal : btnChina).FlatAppearance.BorderColor = Look.Yellow;
+            (which == "EN" ? btnGlobal : btnChina).ForeColor = Look.Yellow;
+            if (save) WriteSettings();
         }
 
         private void Log(string msg)
         {
             string line = string.Format("[{0:HH:mm:ss}] {1}{2}", DateTime.Now, msg, Environment.NewLine);
+            Ui(() => txtLog.AppendText(line));
+        }
+
+        private void Asleep()
+        {
+            Status(() => T("The server is asleep. Ask your friend to turn it on. This starts by itself.", "服务器还没开。请朋友把它打开。开了以后这里会自动继续。"));
+        }
+
+        private void Ready()
+        {
+            SetReady(true);
+            Status(() => T("Ready. Press PLAY.", "准备好了。按 PLAY。"));
+        }
+
+        private void Broken(string detail)
+        {
+            Log("[ERROR] " + detail);
+            SetReady(false);
+            Status(() => T("Something went wrong. Press PLAY to try again. Still stuck? Press Details and show your friend.", "出错了。按 PLAY 再试一次。还是不行就按“详情”给朋友看。"));
+        }
+
+        // ───────────── PLAY ─────────────
+
+        /// <summary>The game has fetched its files when its download folder holds its many groups.</summary>
+        public static bool FirstDownloadDone(string gameExePath)
+        {
+            string bundles = Path.Combine(Path.GetDirectoryName(gameExePath), @"Arknights_Data\PersistentData\Bundles");
+            try { return Directory.Exists(bundles) && Directory.GetDirectories(bundles).Length >= 5; }
+            catch (Exception) { return false; }
+        }
+
+        private void Play()
+        {
+            if (!ready)
+            {
+                if (working == 0) Task.Run(() => StartupSequence());
+                return;
+            }
+            if (Updater.GameRunning()) { Status(() => T("The game is already open.", "游戏已经打开了。")); return; }
+            string which = autoLaunch == "CN" ? "CN" : "EN";
+            string exe = FindGame(which);
+            if (exe == null)
+            {
+                Status(() => T("I can't find the game. Install it from the official launcher, open it once, then press PLAY and show me Arknights.exe.",
+                               "找不到游戏。请用官方启动器安装并打开一次，然后按 PLAY，指给我看 Arknights.exe。"));
+                return;
+            }
+            bool downloaded = FirstDownloadDone(exe);
+            if (!LaunchGame(which)) { Status(() => T("The game did not start. Open it yourself from the official launcher.", "游戏没有启动。请从官方启动器打开。")); return; }
+            if (downloaded) Status(() => T("Have fun. Keep this window open while you play. Closing it takes your game back to the official servers.",
+                                           "玩得开心。游戏时请保持此窗口打开。关闭它，游戏就回到官方服务器。"));
+            else Status(() => T("The game still has to download its files. Let it finish, then log in. Keep this window open.",
+                                "游戏还要下载文件。等它下载完再登录。请保持此窗口打开。"));
+        }
+
+        /// <summary>Host: turns the tunnel on, or copies the link friends join with.</summary>
+        private void Invite()
+        {
+            if (publicUrl == null && (tunnel == "OFF" || tunnel == "")) { LetFriendsJoin(); return; }
+            string link = null;
             try
             {
-                if (InvokeRequired) BeginInvoke((Action)(() => txtLog.AppendText(line)));
-                else txtLog.AppendText(line);
+                string key = Regex.Match(File.ReadAllText(Path.Combine(serverDir, "config.json")), "\"GMKey\"\\s*:\\s*\"([^\"]*)\"").Groups[1].Value;
+                var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:10029/admin/invite");
+                req.Headers["GMKey"] = key;
+                req.Timeout = 8000;
+                using (var resp = req.GetResponse())
+                using (var r = new StreamReader(resp.GetResponseStream()))
+                    link = Regex.Match(r.ReadToEnd(), "\"link\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
             }
-            catch { }
-        }
-
-        private void RefreshBadges()
-        {
-            if (Host)
+            catch (Exception ex) { Log("[WARN] " + ex.Message); }
+            if (string.IsNullOrEmpty(link) || link.Contains("127.0.0.1"))
             {
-                SetBadge(lblMysql, "MySQL", IsPortOpen(3306));
-                SetBadge(lblServer, "Server", IsPortOpen(10029));
-                SetBadge(lblAdmin, "GM Panel", IsPortOpen(10030));
+                Status(() => T("There is no invite link yet. Wait for Ready, then try again.", "还没有邀请链接。等显示“准备好了”后再试。"));
+                return;
             }
-            SetBadge(lblProxy, "Proxy", proxyProc != null && !proxyProc.HasExited);
+            try { Clipboard.SetText(link); } catch (Exception) { }
+            Status(() => T("Invite link copied. Send it to your friend. Anyone with it can join, so only send it to friends.",
+                           "邀请链接已复制。发给朋友。拿到链接的人都能加入，只发给朋友。"));
         }
 
-        private void SetBadge(Label lbl, string name, bool up)
+        private void LetFriendsJoin()
         {
-            lbl.Text = name + (up ? ": ON" : ": OFF");
-            lbl.ForeColor = up ? Color.FromArgb(64, 192, 87) : Color.FromArgb(250, 82, 82);
+            if (MessageBox.Show(this, T("Let friends join over the internet? Your game world gets a public address, and only people with your invite link can make an account. LocalArknights will restart.",
+                                        "让朋友通过网络加入吗？你的游戏世界会得到一个公开地址，只有拿到邀请链接的人能注册。LocalArknights 会重新启动。"),
+                                "LocalArknights", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            SetReady(false);
+            Status(() => T("Getting the part that lets friends in...", "正在下载让朋友加入所需的组件……"));
+            Task.Run(() =>
+            {
+                try
+                {
+                    if (!File.Exists(cloudflaredExe))
+                        Updater.Download("https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe",
+                                         Path.Combine(rootDir, @"runtime\cloudflared\cloudflared.exe"), null);
+                    tunnel = "QUICK";
+                    Ui(() => { WriteSettings(); Restart(); });
+                }
+                catch (Exception ex) { Broken("Could not download cloudflared: " + ex.Message); }
+            });
         }
 
-        private void SetServerBadge(string text, bool up)
+        /// <summary>Stops everything and opens the launcher again.</summary>
+        private void Restart()
         {
-            try { BeginInvoke((Action)(() => { lblServer.Text = text; lblServer.ForeColor = up ? Color.FromArgb(64, 192, 87) : Color.FromArgb(250, 82, 82); })); } catch { }
+            ShutdownAll();
+            if (Program.Single != null) { Program.Single.Dispose(); Program.Single = null; }
+            Process.Start(new ProcessStartInfo { FileName = Application.ExecutablePath, WorkingDirectory = rootDir, UseShellExecute = true });
+            Close();
         }
 
         private bool IsPortOpen(int port)
@@ -387,7 +475,7 @@ namespace LocalArknightsLauncher
 
         // ───────────── startup ─────────────
 
-        private void EnsureCertTrusted()
+        private bool EnsureCertTrusted()
         {
             try
             {
@@ -398,24 +486,23 @@ namespace LocalArknightsLauncher
                     Log("Making this PC's own proxy certificate...");
                     RunHidden(pythonExe, "-c \"from mitmproxy.certs import CertStore; from pathlib import Path; p = Path.home() / '.mitmproxy'; p.mkdir(parents=True, exist_ok=True); CertStore.from_store(p, 'mitmproxy', 2048)\"", rootDir, 30000);
                 }
-                if (File.Exists(certPath))
+                var cert = new X509Certificate2(certPath);
+                using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
                 {
-                    var cert = new X509Certificate2(certPath);
-                    using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
+                    store.Open(OpenFlags.ReadWrite);
+                    if (store.Certificates.Find(X509FindType.FindByThumbprint, cert.Thumbprint, false).Count == 0)
                     {
-                        store.Open(OpenFlags.ReadWrite);
-                        if (store.Certificates.Find(X509FindType.FindByThumbprint, cert.Thumbprint, false).Count == 0)
-                        {
-                            store.Add(cert);
-                            Log("Installed this PC's proxy certificate (Trusted Root).");
-                        }
+                        store.Add(cert);
+                        Log("Installed this PC's proxy certificate (Trusted Root).");
                     }
-                    Log("Proxy HTTPS certificate trusted OK.");
                 }
+                Log("Proxy HTTPS certificate trusted OK.");
+                return true;
             }
             catch (Exception ex)
             {
                 Log("Warning: could not trust the proxy certificate (" + ex.Message + ").");
+                return false;
             }
         }
 
@@ -436,11 +523,7 @@ namespace LocalArknightsLauncher
                 if (Updater.GameRunning()) return false;          // started meanwhile: next time
                 Updater.Apply(zip, rootDir, hash);
                 Log("Updated. Starting again...");
-                BeginInvoke((Action)(() =>
-                {
-                    Process.Start(new ProcessStartInfo { FileName = Application.ExecutablePath, WorkingDirectory = rootDir, UseShellExecute = true });
-                    Close();
-                }));
+                Ui(Restart);
                 return true;
             }
             catch (Exception ex)
@@ -452,41 +535,92 @@ namespace LocalArknightsLauncher
 
         private void StartupSequence()
         {
+            if (Interlocked.Exchange(ref working, 1) == 1) return;
             try
             {
                 if (SelfUpdate()) return;
-                if (!File.Exists(pythonExe) || !File.Exists(mitmdumpExe))
+                Status(() => T("Getting ready...", "正在准备……"));
+                if (!File.Exists(pythonExe) || !File.Exists(mitmdumpExe) || (Host && (!File.Exists(jdkJava) || !File.Exists(jarFile))))
                 {
-                    Log("[ERROR] Python / mitmproxy is missing in runtime\\. Run LocalArknights-Setup.exe again to repair.");
+                    Status(() => T("Something is missing. Run LocalArknights-Setup.exe again. It repairs this.", "缺少文件。请再运行一次 LocalArknights-Setup.exe 来修复。"));
                     return;
                 }
-                EnsureCertTrusted();
+                certOk = EnsureCertTrusted();
+                if (!certOk)
+                {
+                    Status(() => T("Windows did not accept the game certificate. Close this, open it again and press Yes when Windows asks.",
+                                   "Windows 没有接受游戏证书。请关闭后重新打开，Windows 询问时按“是”。"));
+                    return;
+                }
                 if (Host) StartHost();
                 else StartJoin();
+                Task.Run(() => Watch());
             }
             catch (Exception ex)
             {
-                Log("[ERROR] Startup exception: " + ex.Message);
+                Broken("Startup: " + ex.Message);
             }
+            finally { working = 0; }
         }
 
         private void StartJoin()
         {
             Log("JOIN mode: game traffic goes to " + joinUrl);
             File.WriteAllText(proxyTargetPath, joinUrl, new UTF8Encoding(false));
-            SetServerBadge("Server: checking...", false);
-            bool up = RemoteHealthy(joinUrl);
-            SetServerBadge(up ? "Server: ONLINE" : "Server: NOT REACHABLE", up);
-            if (!up) Log("[WARN] " + joinUrl + " does not answer. Is your friend's server running? Is the address right? (Switch Mode to change it)");
+            while (!RemoteHealthy(joinUrl))
+            {
+                Asleep();
+                if (shuttingDown) return;
+                Thread.Sleep(5000);
+            }
+            StartJoinProxy();
+            Ready();
+        }
 
-            Log("[1/1] Starting proxy for the game on this PC...");
-            proxyProc = StartBg(mitmdumpExe,
+        private void StartJoinProxy()
+        {
+            KillProc(ref proxyProc);
+            proxyProc = Keep(StartBg(mitmdumpExe,
                 string.Format("--mode local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe --set rawtcp=false -s \"{0}\"", proxyScript),
-                rootDir, proxyLogPath);
+                rootDir, proxyLogPath));
             Thread.Sleep(1500);
-            Log("Proxy active. Log in with your e-mail; the first code you type becomes your PIN.");
-            Log("\"My Account\" opens your account page (skip tutorial, add operators, change PIN).");
-            AutoLaunch();
+            Log("Proxy active.");
+        }
+
+        private Thread watcher;
+
+        /// <summary>Keeps things running while the window is open: restarts what stopped, and notices a sleeping server.</summary>
+        private void Watch()
+        {
+            if (Interlocked.CompareExchange(ref watcher, Thread.CurrentThread, null) != null) return;
+            int repairs = 0;
+            bool asleep = false;
+            while (!shuttingDown)
+            {
+                Thread.Sleep(asleep ? 5000 : 10000);
+                if (shuttingDown || working == 1) continue;
+                try
+                {
+                    bool proxyDown = proxyProc != null && proxyProc.HasExited;
+                    bool serverDown = Host && ready && !IsPortOpen(10029);
+                    if (proxyDown || serverDown)
+                    {
+                        if (++repairs > 3) { Broken(proxyDown ? "The proxy keeps stopping." : "The server keeps stopping."); continue; }
+                        Status(() => T("Something stopped. Starting it again...", "有组件停止了，正在重新启动……"));
+                        SetReady(false);
+                        if (serverDown) StartServerOnly();
+                        if (proxyDown) { if (Host) StartHostProxy(); else StartJoinProxy(); }
+                        if (!Host || IsPortOpen(10029)) Ready(); else Broken("The server did not start again.");
+                    }
+                    else if (!Host)
+                    {
+                        bool up = RemoteHealthy(joinUrl);
+                        if (!up && !asleep) { asleep = true; SetReady(false); Asleep(); }
+                        else if (up && asleep) { asleep = false; Ready(); }
+                    }
+                }
+                catch (Exception ex) { Log("[WARN] " + ex.Message); }
+            }
         }
 
         private bool RemoteHealthy(string baseUrl)
@@ -512,35 +646,27 @@ namespace LocalArknightsLauncher
                 if (!Directory.Exists(mysqlData) || Directory.GetFileSystemEntries(mysqlData).Length == 0 || !File.Exists(mysqlIni))
                 {
                     Log("[1/4] First start: preparing MySQL (up to a minute)...");
-                    if (RunPython(firstRunScript, "mysql-files", 180000) != 0) { Log("[ERROR] MySQL setup failed (see above)."); return; }
+                    if (RunPython(firstRunScript, "mysql-files", 180000) != 0) { Broken("MySQL setup failed (see above)."); return; }
                 }
                 Log("[1/4] Starting MySQL on 127.0.0.1:3306...");
                 mysqlProc = StartBg(Path.Combine(mysqlBin, "mysqld.exe"), string.Format("--defaults-file=\"{0}\"", mysqlIni), mysqlBin, null);
                 startedMysqlOurselves = true;
-                if (!WaitForPort(3306, 60)) { Log("[ERROR] MySQL did not start within 60 seconds."); return; }
+                if (!WaitForPort(3306, 60)) { Broken("MySQL did not start within 60 seconds."); return; }
                 Log("[1/4] MySQL is ready.");
             }
             else Log("[1/4] MySQL is already running.");
-            if (RunPython(firstRunScript, "database", 60000) != 0) { Log("[ERROR] Database setup failed (see above)."); return; }
+            if (RunPython(firstRunScript, "database", 60000) != 0) { Broken("Database setup failed (see above)."); return; }
 
             // 1b. Tunnel first, so the server starts with its public address
             StartTunnel();
 
             // 2. Server
+            Status(() => T("Starting your game world (about a minute)...", "正在启动你的游戏世界（大约一分钟）……"));
             StartServerOnly();
+            if (!IsPortOpen(10029)) { Broken("The server did not start."); return; }
 
             // 3. Proxy: this PC's game, and phones on the Wi-Fi (:8080) if enabled
-            string modes = "--mode local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe";
-            if (phoneProxy)
-            {
-                EnsureFirewallRules();
-                modes += " --mode regular@0.0.0.0:8080";
-            }
-            Log("[3/4] Starting proxy" + (phoneProxy ? " (this PC + phones on :8080)" : "") + "...");
-            // phone_guard first: tunnels of the phone bridge may only reach game addresses
-            proxyProc = StartBg(mitmdumpExe, string.Format("{0} --set rawtcp=false -s \"{1}\" -s \"{2}\"", modes, Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, proxyLogPath);
-            Thread.Sleep(1500);
-            Log("[3/4] Proxy active.");
+            StartHostProxy();
 
             // 3b. Optional private VLESS-WS bridge (only if you set up runtime\sing-box yourself).
             // Only the safe copy of its settings is ever run: game addresses only, one ID per player.
@@ -551,7 +677,7 @@ namespace LocalArknightsLauncher
                 else
                 {
                     string safeConfig = Path.Combine(Path.GetDirectoryName(singboxConfig), "config.safe.json");
-                    singboxProc = StartBg(singboxExe, string.Format("run -c \"{0}\"", safeConfig), Path.GetDirectoryName(singboxExe), null);
+                    singboxProc = Keep(StartBg(singboxExe, string.Format("run -c \"{0}\"", safeConfig), Path.GetDirectoryName(singboxExe), null));
                     WaitForPort(8081, 8);
                     Log("[3b] Phone bridge on 127.0.0.1:8081 (game addresses only).");
                 }
@@ -567,28 +693,42 @@ namespace LocalArknightsLauncher
             Log("[4/4] GM panel ready at http://127.0.0.1:10030 (only this PC can open it).");
 
             Log("All services are ONLINE.");
-            if (publicUrl != null)
-                Log("Friends: send them  " + publicUrl + "  (Copy Join Address). Their account page: " + publicUrl + "/player");
-            OpenUrl("http://127.0.0.1:10030");
-            AutoLaunch();
-            Log("Keep this window open while playing. Close it to shut everything down.");
+            if (publicUrl != null) Log("Friends can join: press Copy invite link.");
+            Ready();
+        }
+
+        private void StartHostProxy()
+        {
+            KillProc(ref proxyProc);
+            string modes = "--mode local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe";
+            if (phoneProxy)
+            {
+                EnsureFirewallRules();
+                modes += " --mode regular@0.0.0.0:8080";
+            }
+            Log("[3/4] Starting proxy" + (phoneProxy ? " (this PC + phones on :8080)" : "") + "...");
+            // phone_guard first: tunnels of the phone bridge may only reach game addresses
+            proxyProc = Keep(StartBg(mitmdumpExe, string.Format("{0} --set rawtcp=false -s \"{1}\" -s \"{2}\"", modes, Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, proxyLogPath));
+            Thread.Sleep(1500);
+            Log("[3/4] Proxy active.");
         }
 
         private void StartTunnel()
         {
+            KillProc(ref cloudflaredProc);      // a second try must not leave the first one running
             string mode = tunnel;
             if (mode == "") mode = File.Exists(cloudflaredTokenPath) ? "TOKEN" : "OFF";
             if (mode == "OFF") { publicUrl = null; return; }
             if (!File.Exists(cloudflaredExe))
             {
-                Log("[WARN] cloudflared.exe not found; friends can't join over the internet. Run Setup again and tick 'let friends join'.");
+                Log("[WARN] cloudflared.exe not found; friends can't join over the internet. Run Setup again.");
                 return;
             }
             if (mode == "TOKEN" && File.Exists(cloudflaredTokenPath))
             {
                 string cfToken = File.ReadAllText(cloudflaredTokenPath).Trim();
                 if (cfToken.Length == 0) return;
-                cloudflaredProc = StartBg(cloudflaredExe, "tunnel --no-autoupdate run --token " + cfToken, rootDir, tunnelLogPath);
+                cloudflaredProc = Keep(StartBg(cloudflaredExe, "tunnel --no-autoupdate run --token " + cfToken, rootDir, tunnelLogPath));
                 publicUrl = ReadServerUrl();
                 Log("[1b] Cloudflare tunnel (your own named tunnel) started" + (publicUrl != null ? ": " + publicUrl : "."));
                 return;
@@ -602,6 +742,7 @@ namespace LocalArknightsLauncher
                 var m = Regex.Match(line, @"https://[a-z0-9-]+\.trycloudflare\.com");
                 if (m.Success && found == null) { found = m.Value; got.Set(); }
             });
+            Keep(cloudflaredProc);
             if (!got.WaitOne(40000) || found == null)
             {
                 Log("[WARN] The quick tunnel gave no address (see runtime\\launcher_tunnel.log). Friends can't join this time.");
@@ -624,39 +765,22 @@ namespace LocalArknightsLauncher
             return null;
         }
 
-        private void CopyJoinAddress()
-        {
-            string u = publicUrl ?? ReadServerUrl();
-            if (u == null)
-            {
-                MessageBox.Show(this, "Friends can't join yet: no tunnel is running.\r\n\r\nClick Switch Mode, choose Host and tick \"Let friends join\".", "LocalArknights");
-                return;
-            }
-            try { Clipboard.SetText(u); } catch { }
-            MessageBox.Show(this, "Copied:\r\n\r\n" + u + "\r\n\r\nSend this to your friends. In their launcher they choose \"Join\" and paste it.\r\nThey log in in the game with any e-mail; the first code they type becomes their PIN.\r\nTheir own account page: " + u + "/player", "LocalArknights");
-        }
-
         private void SwitchMode()
         {
-            string oldMode = mode, oldUrl = joinUrl, oldTunnel = tunnel;
-            mode = "";
-            AskModeKeepRunning();
-            if (mode == oldMode && joinUrl == oldUrl && tunnel == oldTunnel) return;
-            MessageBox.Show(this, "Saved. The launcher will now close; start it again to use the new mode.", "LocalArknights");
-            ShutdownAll();
-            Close();
-        }
-
-        private void AskModeKeepRunning()
-        {
-            using (var d = new ModeDialog(joinUrl, tunnel == "QUICK"))
+            using (var d = new ModeDialog(joinUrl, zh))
             {
-                if (d.ShowDialog(this) != DialogResult.OK) { mode = Host ? "HOST" : "JOIN"; LoadSettings(); return; }
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                if (d.Mode == mode && (mode == "HOST" || d.JoinUrl == joinUrl)) return;
+                if (d.Mode == "HOST" && !File.Exists(jdkJava))
+                {
+                    Status(() => T("To play by yourself, run LocalArknights-Setup.exe and choose \"Play by myself\".", "想自己玩的话，请运行 LocalArknights-Setup.exe，选择“自己玩”。"));
+                    return;
+                }
                 mode = d.Mode;
                 if (mode == "JOIN") joinUrl = d.JoinUrl;
-                else if (tunnel != "TOKEN") tunnel = d.QuickTunnel ? "QUICK" : "OFF";
             }
             WriteSettings();
+            Restart();
         }
 
         private void EnsureFirewallRules()
@@ -693,29 +817,14 @@ namespace LocalArknightsLauncher
 
         private void RestartServer()
         {
+            if (!ready) return;                 // starting up, or already being restarted
+            SetReady(false);                    // so the watcher leaves it alone
+            Status(() => T("Restarting your game world...", "正在重启你的游戏世界……"));
             Log("Restarting LocalArknights server...");
             KillProc(ref serverProc);
             Thread.Sleep(1000);
             StartServerOnly();
-        }
-
-        private int ConfiguredClientCount()
-        {
-            int count = 0;
-            if (!string.IsNullOrWhiteSpace(gameExe) && File.Exists(gameExe)) count++;
-            if (!string.IsNullOrWhiteSpace(gameExeEn) && File.Exists(gameExeEn)) count++;
-            return count;
-        }
-
-        private void AutoLaunch()
-        {
-            if (ConfiguredClientCount() >= 2)
-            {
-                Log("Multiple clients configured (CN & EN) — click \"Launch CN\" or \"Launch EN (Global)\" to pick which one to start.");
-                return;
-            }
-            if (autoLaunch == "EN") LaunchGame("EN");
-            else if (autoLaunch == "CN") LaunchGame("CN");
+            if (IsPortOpen(10029)) Ready(); else Broken("The server did not start again.");
         }
 
         // ───────────── settings ─────────────
@@ -740,6 +849,7 @@ namespace LocalArknightsLauncher
                     else if (key == "TUNNEL") tunnel = val.ToUpperInvariant();
                     else if (key == "PHONE_PROXY") phoneProxy = val.ToUpperInvariant() != "OFF";
                     else if (key == "AUTO_UPDATE") autoUpdate = val.ToUpperInvariant() != "OFF";
+                    else if (key == "LANG") zh = val.ToLowerInvariant() == "zh";
                 }
             }
             catch (Exception) { } // bad settings file: keep defaults
@@ -762,18 +872,14 @@ namespace LocalArknightsLauncher
                     "# Path to each game's Arknights.exe (asked the first time you press Launch)\r\n" +
                     "CN_GAME=" + gameExe + "\r\n" +
                     "EN_GAME=" + gameExeEn + "\r\n" +
-                    "# Game started when the launcher is ready: CN, EN or NONE (set by the last Launch button you pressed)\r\n" +
+                    "# Game the PLAY button starts: CN, EN or NONE\r\n" +
                     "AUTO_LAUNCH=" + autoLaunch + "\r\n" +
                     "# Get new versions by itself when the launcher starts: ON or OFF\r\n" +
-                    "AUTO_UPDATE=" + (autoUpdate ? "ON" : "OFF") + "\r\n", Encoding.UTF8);
+                    "AUTO_UPDATE=" + (autoUpdate ? "ON" : "OFF") + "\r\n" +
+                    "# Language of this window: en or zh\r\n" +
+                    "LANG=" + (zh ? "zh" : "en") + "\r\n", Encoding.UTF8);
             }
             catch (Exception) { }
-        }
-
-        private void SaveAutoLaunch(string which)
-        {
-            autoLaunch = which;
-            WriteSettings();
         }
 
         private static readonly string[] CnGuesses =
@@ -823,19 +929,48 @@ namespace LocalArknightsLauncher
             return path;
         }
 
-        private void LaunchGame(string label)
+        private bool LaunchGame(string label)
         {
             string exe = FindGame(label);
-            if (exe == null) { Log("[WARN] Arknights " + label + " was not picked; not launching."); return; }
+            if (exe == null) return false;
             try
             {
                 Process.Start(new ProcessStartInfo { FileName = exe, WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true });
                 Log("Launched Arknights " + label + ".");
+                return true;
             }
             catch (Exception ex)
             {
                 Log("[ERROR] Failed launching Arknights " + label + ": " + ex.Message);
+                return false;
             }
+        }
+
+        public static void Shots(string folderOut)
+        {
+            foreach (string m in new[] { "HOST", "JOIN" })
+                foreach (bool cn in new[] { false, true })
+                    foreach (string state in new[] { "ready", "asleep" })
+                    {
+                        if (m == "HOST" && state == "asleep") continue;
+                        using (var f = new LauncherForm(m))
+                        {
+                            f.zh = cn;
+                            f.joinUrl = "https://my-friend.example.com";
+                            f.StartPosition = FormStartPosition.Manual;
+                            f.Location = new Point(-4000, -4000);
+                            f.ShowInTaskbar = false;
+                            f.Show();
+                            if (state == "ready") f.Ready(); else f.Asleep();
+                            f.Retext();
+                            Application.DoEvents();
+                            using (var bmp = new Bitmap(f.Width, f.Height))
+                            {
+                                f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                                bmp.Save(Path.Combine(folderOut, "play-" + m.ToLower() + "-" + state + (cn ? "-zh" : "-en") + ".png"));
+                            }
+                        }
+                    }
         }
 
         // ───────────── helpers ─────────────
@@ -933,6 +1068,48 @@ namespace LocalArknightsLauncher
             }
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct BasicLimits
+        {
+            public long PerProcessUserTime, PerJobUserTime;
+            public uint Flags;
+            public UIntPtr MinWorkingSet, MaxWorkingSet;
+            public uint ActiveProcessLimit;
+            public UIntPtr Affinity;
+            public uint PriorityClass, SchedulingClass;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct ExtendedLimits
+        {
+            public BasicLimits Basic;
+            public ulong ReadOps, WriteOps, OtherOps, ReadBytes, WriteBytes, OtherBytes;
+            public UIntPtr ProcessMemory, JobMemory, PeakProcessMemory, PeakJobMemory;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr CreateJobObject(IntPtr security, string name);
+        [DllImport("kernel32.dll")] private static extern bool SetInformationJobObject(IntPtr job, int kind, ref ExtendedLimits info, int length);
+        [DllImport("kernel32.dll")] private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        private static IntPtr job;
+
+        /// <summary>
+        /// Ties a helper program to this window: Windows ends it when the launcher ends, even after a crash,
+        /// so the game is never left pointing at the private server. Returns the process.
+        /// </summary>
+        public static Process Keep(Process p)
+        {
+            if (job == IntPtr.Zero)
+            {
+                job = CreateJobObject(IntPtr.Zero, null);
+                var limits = new ExtendedLimits();
+                limits.Basic.Flags = 0x2000;        // kill on job close
+                SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(limits));
+            }
+            try { if (p != null) AssignProcessToJobObject(job, p.Handle); }
+            catch (Exception) { }                   // it already ended
+            return p;
+        }
+
         private void KillProc(ref Process p)
         {
             try
@@ -966,12 +1143,22 @@ namespace LocalArknightsLauncher
             }
             catch { }
         }
+    }
+
+    static class Program
+    {
+        public static Mutex Single;
 
         [STAThread]
-        public static void Main()
+        public static void Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            // draws the screen into pictures and quits, starting nothing: for looking at the design
+            if (args.Length == 2 && args[0] == "--shots") { LauncherForm.Shots(args[1]); return; }
+            bool first;
+            Single = new Mutex(true, "Global\\LocalArknightsLauncher", out first);
+            if (!first) { MessageBox.Show("LocalArknights is already open.\r\nLocalArknights 已经打开了。", "LocalArknights"); return; }
             Application.Run(new LauncherForm());
         }
     }

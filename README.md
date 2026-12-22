@@ -3,28 +3,36 @@
 A fork of [loongling/LocalArknights](https://github.com/loongling/LocalArknights) (AGPL v3.0) that adds:
 
 - **Global / EN Windows client** support (YoStar SDK login, `rawtcp` fix for the U8 token request)
-- **One small Setup.exe**: pick *Host* or *Join*, it downloads only what that needs and makes a desktop shortcut
-- **Friends over the internet** with a free Cloudflare quick tunnel (or your own named tunnel)
-- **E-mail + PIN logins**: the first code you type for an e-mail becomes its PIN; nobody else can log in as you
-- **Player panel** (`/player`): friends manage *only their own* account (skip tutorial, add/max operators, items, change PIN)
+- **One small Setup.exe**: *Play by myself* or *Join a friend*. It downloads only what that needs, carries on after a broken download, and updates itself
+- **Friends over the internet** with one invite link (a free Cloudflare quick tunnel, or your own named tunnel)
+- **Accounts by invite**: friends make a name and a 6-number PIN on your invite page; one account for the CN and Global games
+- **Player page** (`/player`): friends manage *only their own* account (skip tutorial, add operators and items, change PIN, combine two accounts)
 - **GM panel** (this PC only): CN/EN catalog switch, skip tutorial, auto-skip for new accounts, login banner text
 
 ## Install
 
-1. Download **LocalArknights-Setup.exe** from [Releases](../../releases/latest) and run it.
-2. Choose **Host my own server** (tick *Let friends join* to share it) or **Join a friend's server** (paste their address).
-3. Start **LocalArknights** from the desktop shortcut. Windows asks for admin: the proxy needs it to capture the game.
-4. Press **Launch CN** or **Launch EN**. The first time, point it at your `Arknights.exe`.
+1. Get the official game (Global or China) from its official launcher or store. Open it once, wait for the login screen, don't log in, close it.
+2. Download **LocalArknights-Setup.exe** from [Releases](../../releases/latest) and run it. If Windows says it does not know the app, press *More info*, then *Run anyway*.
+3. Choose **Play by myself**, or **Join a friend** (paste the link your friend sent).
+4. Open **LocalArknights** from the desktop and press **PLAY**. Windows asks for admin: the app needs it to connect the game.
 
-Host: **Copy Join Address** gives the link to send to friends. The quick-tunnel address changes each time you start.
-Join: **My Account** opens your account page on your friend's server.
+The game always comes from its official launcher or store.
+<!-- When you know the amount, fill it in here and in config.json (server.extraDownload), and remove these comment marks:
+The game may download a little extra (about ___) for old events, through the game's own download. -->
 
-Run Setup again to update. Your accounts, `config.json` and launcher settings are kept.
+**Never type your real Arknights password**, on any page or in the game.
+
+Friends: open the invite link first and make your account there. Then install the app and press PLAY.
+
+Host: press **Let friends join**, then **Copy invite link** and send it. With the free tunnel the link changes each time you start.
+
+Closing LocalArknights takes your game back to the official servers. It gets new versions by itself when you open it, never during play.
 
 ## Safety
 
 - The GM panel and every `/admin` route answer only to the host PC itself, never through the tunnel, proxy or another site.
-- The proxy refuses requests aimed at this PC or the LAN, so friends and phones can only reach the game server.
+- New accounts need your invite link. You can turn it off, replace it, or remove a player.
+- The proxy refuses requests aimed at this PC or the LAN. The phone bridge opens game addresses only, with one ID per player.
 - Each install makes its own GM key, database password and proxy certificate. Nothing from the release is shared.
 
 ## Build
@@ -33,7 +41,7 @@ Run Setup again to update. Your accounts, `config.json` and launcher settings ar
 mvnw -o package -DskipTests                       # server -> target/*.jar
 csc -target:winexe -win32manifest:launcher\app.manifest -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Launcher.cs launcher\Update.cs
 csc -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Setup.cs launcher\Update.cs
-python tools/make_release.py                      # dist/LocalArknights-core.zip (secrets stripped)
+python tools/make_release.py                      # builds both programs and the release files into dist/ (secrets stripped)
 ```
 
 ---
