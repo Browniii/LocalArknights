@@ -76,6 +76,8 @@ def clean_config():
     mailer = cfg.get("yostar", {}).get("mailer", {})
     if mailer:
         mailer.update({"enable": False, "account": "", "password": ""})
+    # A fresh install must not treat lost battles as 3-star wins: that is a host-only debug switch.
+    cfg.setdefault("battle", {})["debug"] = False
     return json.dumps(cfg, ensure_ascii=False, indent=4)
 
 
