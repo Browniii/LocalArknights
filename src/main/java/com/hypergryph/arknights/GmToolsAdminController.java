@@ -290,8 +290,12 @@ public class GmToolsAdminController {
     static Map<String, List<String>> mainChapters() {
         Map<String, List<String>> zones = new java.util.TreeMap<>(Comparator.comparingInt(z -> Integer.parseInt(z.substring(5))));
         for (String id : ArknightsApplication.stageTable.keySet()) {
-            String zone = ArknightsApplication.stageTable.getJSONObject(id).getString("zoneId");
-            if (zone != null && zone.matches("main_\\d+")) {
+            JSONObject s = ArknightsApplication.stageTable.getJSONObject(id);
+            String zone = s.getString("zoneId");
+            // 有些活动（迷你故事集）关卡借用了主线 zoneId（如洪炉示岁 act6d5_* 挂在 main_2）。
+            // 「通关整章」只能标记真正的主线关，否则清一章会连带把这些活动关标成通关，
+            // 登录补发时就会白送活动限定干员（年等）到一个全新账号上。保留 MAIN/SUB/SPECIAL_STORY，排除 ACTIVITY。
+            if (zone != null && zone.matches("main_\\d+") && !"ACTIVITY".equals(s.getString("stageType"))) {
                 zones.computeIfAbsent(zone, z -> new ArrayList<>()).add(id);
             }
         }

@@ -47,6 +47,31 @@ class GmToolsTest {
     }
 
     @Test
+    void chaptersNeverIncludeEventActivityStages() {
+        // Regression: Ancient Forge (act6d5_*), act7d5_* and Code of Brawl (act4d0_*) are ACTIVITY stages that
+        // carry a main_N zoneId. They must NOT be in any chapter, or clearing a chapter would mark them cleared
+        // and hand their limited operators (e.g. Nian char_2014_nian) to a brand-new account on next login.
+        for (java.util.Map.Entry<String, List<String>> ch : GmToolsAdminController.mainChapters().entrySet()) {
+            for (String id : ch.getValue()) {
+                String type = ArknightsApplication.stageTable.getJSONObject(id).getString("stageType");
+                assertNotEquals("ACTIVITY", type, ch.getKey() + " wrongly contains event stage " + id);
+            }
+        }
+        List<String> main2 = GmToolsAdminController.mainChapters().get("main_2");
+        assertFalse(main2.contains("act6d5_01"), "main_2 must not contain Nian's event stage");
+        assertFalse(main2.contains("act7d5_01"));
+        assertFalse(main2.contains("act4d0_02"));
+
+        // And clearing main_2 must not leave an event stage marked cleared in the save.
+        JSONObject user = emptyUser();
+        GmToolsAdminController.markCleared(user, list("main_2"));
+        JSONObject stages = user.getJSONObject("dungeon").getJSONObject("stages");
+        JSONObject nianStage = stages.getJSONObject("act6d5_01");
+        assertTrue(nianStage == null || nianStage.getIntValue("state") < 2,
+                "clearing main_2 must not mark Nian's event stage as cleared");
+    }
+
+    @Test
     void clearingAChapterMarksEveryStageAndIsSafeToRepeat() {
         JSONObject user = emptyUser();
         int total = GmToolsAdminController.mainChapters().get("main_1").size();
