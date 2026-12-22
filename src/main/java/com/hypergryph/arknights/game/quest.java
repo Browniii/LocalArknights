@@ -454,6 +454,8 @@ public class quest {
             }
 
             // 9. 战斗成功处理
+            JSONObject recordBefore = UserSyncData.getJSONObject("dungeon").getJSONObject("stages").getJSONObject(stageId);
+            int prevState = recordBefore == null ? 0 : recordBefore.getIntValue("state");
             updateStageState(UserSyncData, stageId, completeState);
 
             int missionCompleteTimes = UserSyncData.getJSONObject("dungeon")
@@ -485,9 +487,6 @@ public class quest {
             // ONCE（首通）与 COMPLETE（首次三星源石）必须解耦：
             // 首次只 2 星 → 只发 ONCE；之后补打 3 星 → 只发 COMPLETE
             boolean FirstClear = checkFirstClear(UserSyncData, stageId);
-            JSONObject stageRecord = UserSyncData.getJSONObject("dungeon").getJSONObject("stages")
-                    .getJSONObject(stageId);
-            int prevState = stageRecord == null ? 0 : stageRecord.getIntValue("completeState");
             boolean firstThreeStar = prevState < 3 && completeState >= 3;
             JSONObject recruit = new JSONObject();
             JSONObject charGet = null;
