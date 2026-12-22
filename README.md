@@ -31,8 +31,8 @@ Run Setup again to update. Your accounts, `config.json` and launcher settings ar
 
 ```
 mvnw -o package -DskipTests                       # server -> target/*.jar
-csc -target:winexe -win32manifest:launcher\app.manifest -r:System.Windows.Forms.dll -r:System.Drawing.dll launcher\Launcher.cs
-csc -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Setup.cs
+csc -target:winexe -win32manifest:launcher\app.manifest -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Launcher.cs launcher\Update.cs
+csc -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Core.dll launcher\Setup.cs launcher\Update.cs
 python tools/make_release.py                      # dist/LocalArknights-core.zip (secrets stripped)
 ```
 

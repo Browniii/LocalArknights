@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using LocalArknights;
 
 namespace LocalArknightsLauncher
 {
@@ -137,6 +138,7 @@ namespace LocalArknightsLauncher
         private string gameExe = "";
         private string gameExeEn = "";
         private string autoLaunch = "NONE"; // CN, EN or NONE
+        private bool autoUpdate = true;
 
         private Process mysqlProc, serverProc, proxyProc, singboxProc, cloudflaredProc, adminProc;
         private bool startedMysqlOurselves;
@@ -417,10 +419,42 @@ namespace LocalArknightsLauncher
             }
         }
 
+        /// <summary>
+        /// Gets a newer release before anything starts, so never during play. Only for folders Setup installed.
+        /// True: the launcher is starting again and nothing else must run.
+        /// </summary>
+        private bool SelfUpdate()
+        {
+            try { File.Delete(Application.ExecutablePath + ".old"); } catch (Exception) { }
+            if (!autoUpdate || !Updater.MayUpdateItself(rootDir) || Updater.GameRunning() || IsPortOpen(10029)) return false;
+            try
+            {
+                string hash = Updater.LatestHash();
+                if (hash == Updater.InstalledHash(rootDir)) return false;
+                Log("A new version is out. Downloading it...");
+                string zip = Updater.FetchCore(rootDir, hash, null);
+                if (Updater.GameRunning()) return false;          // started meanwhile: next time
+                Updater.Apply(zip, rootDir, hash);
+                Log("Updated. Starting again...");
+                BeginInvoke((Action)(() =>
+                {
+                    Process.Start(new ProcessStartInfo { FileName = Application.ExecutablePath, WorkingDirectory = rootDir, UseShellExecute = true });
+                    Close();
+                }));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log("No update this time (" + ex.Message + ").");
+                return false;
+            }
+        }
+
         private void StartupSequence()
         {
             try
             {
+                if (SelfUpdate()) return;
                 if (!File.Exists(pythonExe) || !File.Exists(mitmdumpExe))
                 {
                     Log("[ERROR] Python / mitmproxy is missing in runtime\\. Run LocalArknights-Setup.exe again to repair.");
@@ -705,6 +739,7 @@ namespace LocalArknightsLauncher
                     else if (key == "JOIN_URL") joinUrl = val.TrimEnd('/');
                     else if (key == "TUNNEL") tunnel = val.ToUpperInvariant();
                     else if (key == "PHONE_PROXY") phoneProxy = val.ToUpperInvariant() != "OFF";
+                    else if (key == "AUTO_UPDATE") autoUpdate = val.ToUpperInvariant() != "OFF";
                 }
             }
             catch (Exception) { } // bad settings file: keep defaults
@@ -728,7 +763,9 @@ namespace LocalArknightsLauncher
                     "CN_GAME=" + gameExe + "\r\n" +
                     "EN_GAME=" + gameExeEn + "\r\n" +
                     "# Game started when the launcher is ready: CN, EN or NONE (set by the last Launch button you pressed)\r\n" +
-                    "AUTO_LAUNCH=" + autoLaunch + "\r\n", Encoding.UTF8);
+                    "AUTO_LAUNCH=" + autoLaunch + "\r\n" +
+                    "# Get new versions by itself when the launcher starts: ON or OFF\r\n" +
+                    "AUTO_UPDATE=" + (autoUpdate ? "ON" : "OFF") + "\r\n", Encoding.UTF8);
             }
             catch (Exception) { }
         }
