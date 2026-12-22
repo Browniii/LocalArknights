@@ -79,6 +79,7 @@ public class ArknightsApplication {
     public static JSONObject ExtraGoodList;
     public static JSONObject LMTGSGoodList;
     public static JSONObject EPGSGoodList;
+    public static JSONObject sandBoxPermTable;
     public static JSONObject RepGoodList;
     public static JSONObject FurniGoodList;
     public static JSONObject SocialGoodList;
@@ -156,11 +157,11 @@ public class ArknightsApplication {
         }
 
         LOGGER.info("数据库版本 " + MysqlVersion);
-        LOGGER.info("服务端版本 v0.5.1.5 Beta");
-        LOGGER.info("客户端版本1: CN Android 2.7.81");
-        LOGGER.info("客户端版本2: CN Windows 2.7.81:");
+        LOGGER.info("服务端版本 v0.6.6.0 Beta");
+        LOGGER.info("客户端版本1: CN Android 2.8.01");
+        LOGGER.info("客户端版本2: CN Windows 2.8.01");
         LOGGER.info("客户端版本3: Global Android 37.7.41");
-        LOGGER.info("构建时间 2026年10月19日 12:00:00");
+        LOGGER.info("构建时间 2026年12月16日");
         if (serverConfig.getJSONObject("server").getString("GMKey") == null || serverConfig.getJSONObject("server").getString("GMKey").isEmpty()) {
             serverConfig.getJSONObject("server").put("GMKey", randomPwd.getRandomPwd(64));
             IOTools.SaveJsonFile(System.getProperty("user.dir") + "/config.json", serverConfig);
@@ -191,6 +192,9 @@ public class ArknightsApplication {
         if(userDao.tableExists("autochessBattle").isEmpty()) {
             autochessBattleDao.insertTable();
             LOGGER.info("卫戍协议战斗服务数据库不存在，已生成");
+        } else {
+            // 2026-12-21：老库补 snapshot 列（局内快照落库/重连恢复）+ 清理残留 autochessBattlePlayer
+            autochessBattleDao.ensureSchema();
         }
 
         if(userDao.tableExists("community").isEmpty()) {
@@ -1609,6 +1613,7 @@ public class ArknightsApplication {
         activityStage = buildActivityStage();
         retroStage = buildRetroStage();
         CAMPAIGN_TABLE = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/campaign_table.json");
+        sandBoxPermTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/sandbox_perm_table.json");
         try {
             JSONObject campaignRaw = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/battle/campaignStages.json");
             campaignStages = campaignRaw == null ? new JSONObject() : campaignRaw.getJSONObject("CampaignStage");
@@ -1698,6 +1703,7 @@ public class ArknightsApplication {
         skinGoodList = new JSONObject();
         skinTable = new JSONObject();
         charwordTable = new JSONObject();
+        sandBoxPermTable = new JSONObject();
         CrisisData = new JSONObject();
         CrisisV2Data = new JSONObject();
         CashGoodList = new JSONArray();

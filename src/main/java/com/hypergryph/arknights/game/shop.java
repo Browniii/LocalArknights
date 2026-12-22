@@ -1006,6 +1006,11 @@ public class shop {
      * 统一双端源石扣费：androidDiamond / iosDiamond 必须同步扣减，
      * 否则单边扣费后跨端登录会出现「一边够一边不够」的白嫖/负余额。
      *
+     * <p>注意：本方法是普通工具方法，<b>不是</b> HTTP 处理器——{@code @PostMapping("/buySkinGood")}
+     * 必须贴在 {@link #buySkinGood} 上；曾因注解误贴在 spendDiamond 上，Spring 把
+     * {@code JSONObject status, int price} 当请求参数解析，客户端不带 {@code price} 时直接 500
+     * （Optional int parameter 'price' is present but cannot be translated into a null value）。
+     *
      * @return 余额足够并扣费成功返回 true
      */
     public static boolean spendDiamond(JSONObject status, int price) {

@@ -403,6 +403,17 @@ public class account {
                     UserSyncData.remove("monthlySub");
                     LOGGER.info("[syncData] 已清掉不兼容的 monthlySub（uid=" + uid + "）");
                 }
+                // 2026-12-20 特勤干员：旧存档已领 RL 战令 bp_level_1 但旧服务只落了 inventory 脏数据 → 补发 + 初始化
+                try {
+                    int soFixed = com.hypergryph.arknights.game.SpecialOperatorHelper
+                            .backfillClaimedBattlePass(UserSyncData);
+                    if (soFixed > 0) {
+                        userDao.setUserData(uid, UserSyncData);
+                        LOGGER.info("[syncData] 特勤干员补发/自愈 " + soFixed + " 项（bp_level_1 旧存档）");
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[syncData] 特勤干员补发失败: " + e.toString());
+                }
                 try {
                     int ticketFixed = com.hypergryph.arknights.core.work.processArray
                             .repairTicketPlacement(UserSyncData);
@@ -492,6 +503,15 @@ public class account {
                     LOGGER.warn("[syncData] 修复默认皮肤失败: " + e.toString());
                 }
                 try {
+                    // 2026-12-20：按 HIRE(人才办公室) 等级自愈公招位解锁（Lv2→slot2、Lv3→slot3；通关0-2→slot0/1）
+                    if (gacha.autoUnlockRecruitSlots(UserSyncData)) {
+                        userDao.setUserData(uid, UserSyncData);
+                        LOGGER.info("[syncData] 已按 HIRE 等级自动解锁公招位");
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[syncData] 自动解锁公招位失败: " + e.toString());
+                }
+                try {
                     if (com.hypergryph.arknights.game.campaignV2.syncRotationAndWeekly(UserSyncData)) {
                         boolean friendFlagChanged = calibrateFriendRequestFlag(UserSyncData, uid);
                         boolean retroChanged = false;
@@ -547,6 +567,11 @@ public class account {
                         }
                         userDao.setUserData(uid, UserSyncData);
                         LOGGER.info("[syncData] 已补齐 rlv2（集成战略）节点");
+                    }
+                    // 历史坏数据自愈：rlv2.outer.*.record.bandCnt 旧结构 {band:int} → {band:{ending:int}}（客户端强类型）
+                    if (com.hypergryph.arknights.game.rlv2.repairOuterRecords(UserSyncData)) {
+                        userDao.setUserData(uid, UserSyncData);
+                        LOGGER.info("[syncData] rlv2.outer.record 字段类型已修正（bandCnt 嵌套结构）");
                     }
                     // 局内状态自愈：卡住的 GAME_SETTLE 待办 / PENDING 空待办
                     if (com.hypergryph.arknights.game.rlv2.repairCurrent(UserSyncData)) {
@@ -798,6 +823,8 @@ public class account {
                 outboundUser.remove(com.hypergryph.arknights.core.region.RegionView.WAITING_RUN);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.LEGACY_KEY);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.SENT_KEY);
+                // 生息演算引擎私有计数节点（sandboxPermMeta.bossKillsByDiff 等）：仅服务端持久化用，官方无此顶层键 → 不下发
+                outboundUser.remove("sandboxPermMeta");
 
                 JSONObject result = new JSONObject(true);
                 JSONObject playerDataDelta = new JSONObject(true);
