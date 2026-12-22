@@ -72,6 +72,7 @@ class Env:
             c["server"].setdefault("autochess", {}).update(room=16001 + 10 * self.slot, multiServer=16101 + 10 * self.slot)
             c["database"].update(host="127.0.0.1", port=self.mysql)
             c["timer"] = {"set_server_time": "-1"}
+            c["server"]["autoUpdate"] = False           # tests decide themselves which tables they use
             cfg_file.write_text(json.dumps(c, ensure_ascii=False, indent=4), encoding="utf-8")
         for page in self.root.glob("*.html"):
             shutil.copy2(page, self.server / page.name)

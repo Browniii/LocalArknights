@@ -63,3 +63,4 @@ set_ios_domain.py
 set_ios_domain.bat
 __pycache__/
 *.pyc
+LocalArknights_rootlocation/game_updates/
