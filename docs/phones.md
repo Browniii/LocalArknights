@@ -1,21 +1,52 @@
 # Phones and tablets
 
-> **This part is for people who like to try things.** It is not tested on every phone. Playing on a Windows PC is much easier.
+> **Not tested on any phone yet.** These steps are for people who like to try things. A Windows PC is much easier.
 
-A phone cannot use the Windows app. It needs a small connection app instead, and the host has to help.
+A phone cannot use the Windows app. It needs a **connection app** that sends the game to the host's PC. The **host** is the friend whose PC runs the game world.
 
-**What you do**
-1. Get the official game from its store or website. Open it once, wait for the login screen, and close it.
-2. Open your friend's invite link on the phone. Make your account and save your login card.
-3. Ask your friend for your **phone settings**. Each person has their own.
-4. Put the settings in the connection app (for example **Karing**) and turn it on.
-5. Install the certificate your friend sends you. It lets their PC answer the game.
-   - **iPhone:** Settings > General > VPN & Device Management > install it. Then Settings > General > About > Certificate Trust Settings > turn it on.
-   - **Android:** many Android games ignore certificates that you add yourself. It may not work without extra steps.
-6. Open the game and log in with your card.
+## Before you start
 
-**When you stop playing,** turn the connection app off. If you stop for good, remove the certificate too.
+The setup program does **not** prepare phones. Ask your host first whether they can give you phone settings. Setting this up needs technical skill.
 
-Only do this with a friend you trust. The certificate lets their PC read what the phone sends through this connection.
+> **Trust matters here.** You will install the host's **certificate** (a small file that lets their PC answer in place of a website). It is not limited to the game. While the connection app is on, their PC can read what your phone sends through it. Only do this with a friend you trust completely.
 
-**What the host does:** each player's ID is in `runtime\sing-box\phone_ids.json`. Send each person only their own. When you remove a player, their ID stops working.
+> **Never type your real Arknights password**, on any page or in the game.
+
+## Steps
+
+**1. Get the official game** from its store or website.
+
+**2. Open the game once, and close it at the login screen.** Do not log in.
+
+**3. Open your host's invite link on the phone.**
+
+**4. Make your account** and save your **login card** (it shows what to type in the game).
+
+**5. Ask your host for your phone settings.** Each person has their own.
+
+**6. Put the settings in a connection app** (for example **Karing**).
+
+**7. Install the certificate your host sends you.**
+
+- **iPhone or iPad:** open **Settings > General > VPN & Device Management** and install it.
+- **iPhone or iPad, second part:** open **Settings > General > About > Certificate Trust Settings** and turn it on.
+- **Android:** many Android games ignore certificates that you add yourself. It may not work at all.
+
+**8. Turn the connection app on.**
+
+**9. Open the game and log in with your login card.**
+
+## When you stop playing
+
+- Turn the connection app off.
+- If you stop for good, remove the certificate too.
+
+## For the host
+
+On your home Wi-Fi, a phone can use your PC as its proxy (port 8080). This starts after you have pressed **PLAY** once.
+
+Away from home, phones need an extra "phone bridge" that you set up by hand. If you have it, each player's ID is in `runtime\sing-box\phone_ids.json`. Send each person only their own. When you remove a player, their ID stops working after you restart LocalArknights. Their account is blocked at once.
+
+---
+
+[Front page](../README.md) · [Play by myself](play-alone.md) · [Join a friend](join.md) · [Host for friends](host.md) · [Switch events](events.md) · [Phones](phones.md) · [Something is wrong](fix.md) · [How it works](how-it-works.md) · [What we added](changes.md)

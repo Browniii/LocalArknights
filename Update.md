@@ -1,3 +1,5 @@
+> This is the original project's technical change log, in Chinese, written by loongling. For what this copy adds, in plain English, see [What we added](docs/changes.md).
+
 # Update — v0.7.1.0 Beta
 
 ## 修复

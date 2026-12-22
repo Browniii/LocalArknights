@@ -1,35 +1,49 @@
 # LocalArknights
 
-Play Arknights in your own world: on your own PC, alone or with friends. You use the official game, and your saves stay with you.
+Play Arknights in your own game world: on your own PC, alone or with friends. You use the official game, and your saves stay on your own world's PC.
 
 ![The PLAY screen](docs/img/play.png)
 
 | **[Play by myself](docs/play-alone.md)** | **[Join a friend](docs/join.md)** | **[Host for friends](docs/host.md)** |
 |---|---|---|
-| Everything runs on your PC | You only need their link | Send one link |
+| Everything runs on your PC | You only need their link | Your PC runs the world |
 
 **[Download](../../releases/latest)** · [Switch events](docs/events.md) · [Phones](docs/phones.md) · [Something is wrong](docs/fix.md) · [How it works](docs/how-it-works.md) · [What we added](docs/changes.md)
 
 > **Never type your real Arknights password**, on any page or in the game.
 
 ## What you get
+
 - **China and Global games, one save.** Play in either one and carry on in the other.
-- **Old events.** Pick an event that today's game still has, and its page, stages, banner and packs come back. [Which ones work fully?](docs/events.md)
-- **Operators from the story.** Clear a stage and its operator joins you.
+- **Old events.** Go back to an old event (a limited-time story or mode). Not every event still works: see [switch events](docs/events.md).
+- **Operators from the story.** An operator is a playable character. Clear a story stage (a battle level) and its operators join you.
+- **No paid gacha.** "Gacha" is the game's random draw for new operators (the game calls it headhunting). Only the beginner banner is open. While an old event is switched on, that event's own banner opens too. Draws use in-game currency. Nothing costs real money.
 - **Friends with one link.** No router settings.
-- **GM panel** for the host: events, operators, items, players and settings.
+- **GM panel** (the host's control page): events, operators, items, players and settings.
 
 ![The Events page](docs/img/panel-events.png)
 
+## How ready is it?
+
+This is new. Most of it has been checked on a test server, but **not yet in the real game**. [What we added](docs/changes.md) marks each feature.
+
 ## Safe to use
-- The game always comes from its official launcher or store. Nothing in its folder is changed.
+
+- The game comes from its official launcher or store. The files in its folder are not changed.
 - Close LocalArknights and your game goes back to the official servers.
+- To connect the game to your world, LocalArknights adds a certificate to Windows. It is made on your own PC. [How it works](docs/how-it-works.md) · [How to remove it](docs/fix.md#removing-localarknights)
 - The GM panel answers only on the host's own PC. Friends can change only their own account.
 - Each install makes its own keys. Nothing is shared.
 
-This is a fan project. It is not made or approved by Hypergryph or Yostar, and it is free. It is a fork of [loongling/LocalArknights](https://github.com/loongling/LocalArknights), who made the server, under the [AGPL v3.0](LICENSE).
+## Credits and licence
 
-## Build
+This is an unofficial fan project. It is not made or approved by Hypergryph or Yostar, and it is free. It is a fork (a changed copy) of [loongling/LocalArknights](https://github.com/loongling/LocalArknights), who made the server. It is shared under the [AGPL v3.0](LICENSE) licence.
+
+## For programmers
+
+Running the server by hand: [HowToSetUp.md](HowToSetUp.md) (Chinese). The original project's change log: [Update.md](Update.md) (Chinese).
+
+Build:
 
 ```
 mvnw -o package -DskipTests                       # server -> target/*.jar
@@ -38,48 +52,22 @@ csc -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.I
 python tools/make_release.py                      # builds both programs and the release files into dist/ (secrets stripped)
 ```
 
----
+<details>
+<summary>The original author's notes (Chinese)</summary>
 
-# ArknightsServer
-这是一个明日方舟本地服务端,对应的客户端是CN 2.8.01 Windows|CN 2.8.01 Android|Global 37.7.41 Android,该服务端理论上支持多人游戏.本仓库不提供将数据代理到本地的方法,请自行解决 
+These are loongling's notes, kept for credit and for the settings list. Parts that do not apply to this copy were left out. The full original is in [the original project](https://github.com/loongling/LocalArknights). For setting up and playing, use the guides above.
 
-# 本仓库使用AGPL v3.0 开源协议
+### ArknightsServer
+这是一个明日方舟本地服务端,该服务端理论上支持多人游戏.
+
+#### 本仓库使用AGPL v3.0 开源协议
 Discord服务器:https://discord.gg/9MCwVqfJuH
-## 集成战略不保证能正常游玩(这几天打肉鸽快打疯了,还是不能完善头痛,想整终末地结果被困死在SRSA了)
-## 集成战略的得分曲线不保证与官方一致(误差大概在2.91%,不排除极端情况下的巨大误差请谅解)
-## 集成战略地图生成逻辑不保证与官服完全一致
+#### 集成战略不保证能正常游玩(这几天打肉鸽快打疯了,还是不能完善头痛,想整终末地结果被困死在SRSA了)
+#### 集成战略的得分曲线不保证与官方一致(误差大概在2.91%,不排除极端情况下的巨大误差请谅解)
+#### 集成战略地图生成逻辑不保证与官服完全一致
  ![卫戍协议房间服务实拍](./images/autochess_room.png)
-## 支持客户端
-|   设备  | 是否支持  |
-|:-------:|:---:|
-|  CN Windows | Support 支持|
-|    CN Android   | Support 支持|
-|    CN IOS   | Not Planned 未计划|
-|    Global Android   | Support 支持|
-|    Global Windows   | Not Support 暂不支持|
-|    Global IOS   | Not Planned 未计划|
-
-## 兼容版本
-|   版本  | 是否支持  |
-|:-------:|:---:|
-|  CN 2.7.61 | Support 支持|
-|  CN 2.7.81 | Support 支持|
-|  CN 2.7.91 | Support 支持|
-
-## 如何在外部修改密码和注册？
-双击项目根目录的 `login.html` 在网页里完成
-
-# 更新日志
-请阅读[更新日志](./Update.md)
-
-# 2.4.61老版本用户注意！
-若您是从2.4.61版本的服务端迁移至2.8.01请注意，因新版用户数据文件与旧版有较大的差别，所以所有数据库中的用户数据需要清空！
-
-## 如何部署本服务端?
-请阅读[操作指南](./HowToSetUp.md)
-
-## 配置文件
-### 可更改
+#### 配置文件
+##### 可更改
 ```
 "server"： {
 "url": //服务器BaseURL
@@ -145,37 +133,10 @@ Discord服务器:https://discord.gg/9MCwVqfJuH
 }
 ```
 
-## 怎么启动/解决中文乱码问题
-请使用java17以上(JDK25以下)的java版本在CMD或Powershell中运行,MySQL(8.0以上)请自行准备,不要忘记改config.json中的设置
-
-1、首先运行 `chcp 65001`  
-2、在项目根目录运行`hypergryph-0.5.0.0 Alpha.jar`
-```bash
-chcp 65001
-java -jar "hypergryph-0.5.0.0 Alpha.jar"
-```
-
-## 已知问题
+#### 已知问题
 
 1. 肉鸽玩法  
 2. stage.json不完善  
 3. 可能有更多问题
 
-## 如何注册?
-## 新账户首次登陆点击 开始唤醒 时可能会在加载进度100%之后返回主界面，此时再次点击 开始唤醒 即可开始游戏
-### 注册成功后 不会!!! 自动登录
-
-在登录界面选择 `账号管理` ,再选择 `登录其他账号` 通过手机号+验证码登录(手机号为为11位随便填,验证码也是6位随便填),成功注册后进入手机号+密码登录界面,默认密码为ArkNightsLoongling001
-
-## 进度
-|   目标功能  | 进度  | 完成情况 | 备注 |
-|:-------:|:---:|:----:|:---:|
-|    战斗   | 已完成 | 已完成 | 可能有问题 |
-|  基建   | 修复中 | 未完成  | 还有问题但可用 |
-|   剿灭作战  | OK | OK  | 可能有问题 |
-|  生息演算   | 未开始 | 未开始  | 缺数据 |
-|  肉鸽   | 修复中 | 不保证能玩  | 抓数据中 |
-|  卫戍协议   | 抓数据 | 能开房了  | 缺数据 |
-|  危机合约   | 未开始 | 未开始  | 缺数据 |
-
-## 找朋友借了4个号，结果有2个纯新号(你们知道当实名认证窗口弹出来时的绝望吗)
+</details>
