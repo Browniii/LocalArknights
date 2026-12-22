@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  G[Official game] --> P[Connection helper on your PC]
+  G[Official game] --> P[Local proxy on your PC]
   P -->|game requests| S[LocalArknights server]
   P -->|game files| O[Official download servers]
   S --> D[(Your saves)]
@@ -12,7 +12,7 @@ flowchart LR
 
 ## The parts
 - **The game** comes from its official launcher or store. Nothing in its folder is edited.
-- **The connection helper** (a proxy) sends the game's requests to the server. Files still come from the official servers.
+- **The local proxy** (a small helper program) sends the game's requests to the server. Files still come from the official servers.
 - **The server** (Java) answers like the real one: battles, base, headhunting, shop, mail.
 - **The database** (MySQL) keeps the saves. It answers only to this PC.
 - **The GM panel** is the host's control page. It answers only to this PC.
@@ -21,10 +21,10 @@ flowchart LR
 ## One account, two games
 The China and Global games use the same save. Some things exist only in the China game. The server keeps them in your save but does not show them to the Global game, so nothing is lost when you switch. Packs you bought count in both.
 
-## Stage level limits
+## Stage level cap
 A stage can have a highest level, like in the real game. The server sends lower levels for that battle only, and your real levels come back afterwards. Your save is never lowered. A friend's support unit cannot be lowered.
 
-If a chosen skill or module needs a higher level than the stage allows, there are two ways, and the host picks one in **Settings > Strict level limits**: the operator uses a skill that fits (strict), or keeps the level the skill needs.
+If a chosen skill or module needs a higher level than the stage allows, there are two ways, and the host picks one in **Settings > Strict level cap**: the operator uses a skill that fits (strict), or keeps the level the skill needs.
 
 ## Operators from stories
 When you clear certain stages, you get the operator from that story. You see it on the results screen as a drop. Stories without a battle send it by mail.

@@ -99,9 +99,10 @@ main{min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr);grid
 .list>*{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);min-width:0}
 .list>*:first-child{border-top:0}
 .list .grow small{display:block;color:var(--faint);font-size:var(--t1);overflow-wrap:anywhere}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .stat{background:var(--raise);padding:8px 12px;min-height:64px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .stat small{font-size:var(--t1);color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+.stat em{font-style:normal;font-size:var(--t1);color:var(--faint);line-height:1.3}
 .stat b{font-size:var(--t3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{padding:48px 16px;text-align:center;color:var(--faint)}
 
@@ -165,7 +166,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:grid;gri
 #info p{color:var(--dim);font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #info p.wrap-t{white-space:normal}
 #form{overflow-y:auto;scrollbar-gutter:stable;padding:12px 16px}
-.field{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;min-height:40px}
+.field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;min-height:40px}
 .seg{display:flex;min-width:0}
 .seg button{flex:1;height:var(--h1);min-width:0;background:var(--raise);border:1px solid var(--line);margin-left:-1px;color:var(--dim);font-size:var(--t1);text-align:center}
 .seg button:first-child{flex:1.5;margin-left:0}
@@ -180,6 +181,9 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:grid;gri
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .hint{color:var(--faint);font-size:var(--t1)}
+.field .label small{display:block;letter-spacing:0;text-transform:none;line-height:1.3}
+.btn.note{height:auto;min-height:56px;padding:8px 12px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;white-space:normal;text-align:left;letter-spacing:0}
+.btn.note small{color:var(--faint);font-size:var(--t1);font-weight:400;line-height:1.3}
 #amount{width:100%;height:var(--h2);font-size:var(--t3)}
 .apply{border-top:1px solid var(--line);padding:12px 16px 16px}
 #preview{height:80px;overflow-y:auto;font-size:var(--t1);color:var(--dim);margin-bottom:8px}
@@ -212,7 +216,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:grid;gri
 .person{display:flex;flex-direction:column;gap:16px;min-width:0}
 .person>h1{font-size:var(--t4);font-weight:600;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .more{position:relative}
-.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:8px}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:8px}
 .squad{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
 .squad span{aspect-ratio:1;background:var(--raise);display:block;min-width:0}
 .squad img{display:block;width:100%;height:100%;object-fit:contain}
@@ -365,8 +369,8 @@ dialog.wide{width:min(760px,calc(100% - 32px))}
   <section id="events" class="page" hidden><div class="wrap-w">
     <div class="card">
       <div class="card-h">
-        <h2 id="evNow">Normal time</h2>
-        <button class="btn primary lg" id="evBack">Back to normal time</button>
+        <h2 id="evNow">Live time (no event)</h2>
+        <button class="btn primary lg" id="evBack">Back to live time</button>
       </div>
       <div id="evOn"></div>
     </div>
@@ -397,12 +401,12 @@ dialog.wide{width:min(760px,calc(100% - 32px))}
       <input type="search" id="q" placeholder="Search (press /)" aria-label="Search" autocomplete="off">
       <div class="chips opf" id="stars" role="group" aria-label="Stars"></div>
       <div class="chips opf" id="classes" role="group" aria-label="Class"></div>
-      <select class="opf" id="branch" aria-label="Branch"></select>
-      <select class="opf" id="faction" aria-label="Group"></select>
-      <select class="opf ownf" id="need" aria-label="Not finished">
-        <option value="">Finished or not</option><option value="lv">Below top level</option><option value="e2">Not fully promoted</option>
-        <option value="sk">Skills below 7</option><option value="m3">Mastery missing</option><option value="mod">Modules missing</option>
-        <option value="pot">Potential missing</option><option value="tr">Trust below 200%</option></select>
+      <select class="opf" id="branch" aria-label="Branch (subclass)"></select>
+      <select class="opf" id="faction" aria-label="Faction"></select>
+      <select class="opf ownf" id="need" aria-label="Build">
+        <option value="">Any build</option><option value="lv">Below max level</option><option value="e2">Below max Elite (promotion)</option>
+        <option value="sk">Skill rank below 7</option><option value="m3">Masteries below M3</option><option value="mod">Modules below Stage 3</option>
+        <option value="pot">Below max Potential</option><option value="tr">Trust below 200%</option></select>
       <select class="opf" id="sort" aria-label="Sort by"></select>
       <button class="btn opf" id="dir" aria-label="Sort direction"></button>
       <label class="check colf"><input type="checkbox" id="missing" checked>Missing only</label>
@@ -432,14 +436,14 @@ dialog.wide{width:min(760px,calc(100% - 32px))}
     <div class="card">
       <div class="card-h">
         <h2 id="atlasTitle">Story operators</h2>
-        <button class="btn primary lg" id="atlasSync">Give operators for cleared stages</button>
+        <button class="btn primary lg" id="atlasSync">Claim story operators for cleared stages</button>
       </div>
       <i class="bar" id="atlasBar"></i>
       <div class="row wrap">
-        <label class="check"><input type="checkbox" id="atlasToggle" checked>Clearing a story gives its operators</label>
+        <label class="check"><input type="checkbox" id="atlasToggle" checked>Story operator unlocks: clearing a stage drops its operators</label>
         <span class="grow"></span>
         <span class="dim" id="atlasEvent"></span>
-        <button class="btn" id="atlasLive" hidden>Back to normal time</button>
+        <button class="btn" id="atlasLive" hidden>Back to live time</button>
       </div>
     </div>
     <div class="chips" id="atlasCats" role="group" aria-label="Kind of story"></div>
@@ -473,11 +477,13 @@ const el = (tag, props, ...kids) => {
 };
 /* one button, one card: every screen is built from these */
 const btn = (label, onclick, cls = "") => el("button", {type:"button", className:"btn " + cls, textContent:label, onclick});
+/* a button with the game's own word for it, and what that means underneath */
+const noteBtn = (label, note, onclick, cls = "") => el("button", {type:"button", className:"btn note " + cls, onclick}, el("span", {textContent:label}), el("small", {textContent:note}));
 const card = (title, actions, ...body) => el("section", {className:"card"},
   el("div", {className:"card-h"}, el("h2", {textContent:title}), ...(actions || [])), ...body);
 const hint = textContent => el("p", {className:"hint", textContent});
 const pill = (textContent, cls = "") => el("span", {className:"pill " + cls, textContent});
-const stat = (label, value) => el("div", {className:"stat"}, el("small", {textContent:label}), el("b", {className:"num", textContent:value, title:String(value)}));
+const stat = (label, value, note) => el("div", {className:"stat"}, el("small", {textContent:label}), el("b", {className:"num", textContent:value, title:String(value)}), note ? el("em", {textContent:note}) : null);
 const link = (textContent, href, cls = "btn") => el("a", {className:cls, textContent, href, target:"_blank", rel:"noopener noreferrer"});
 const plural = (n, one, many = one + "s") => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -497,7 +503,7 @@ const S = {
 };
 
 /* ---------- talking to the server ---------- */
-const OFF = "The game server is not answering. Press START in the launcher.";
+const OFF = "The game server is not answering. Open LocalArknights and wait for Ready.";
 async function api(path, body) {
   let r, j;
   try {
@@ -605,10 +611,10 @@ function drawHome() {
         el("div", {className:"two"}, btn("Start CN game", () => launch("CN"), "primary lg"), btn("Start EN game", () => launch("EN"), "primary lg")),
         el("p", {className:"hint", id:"paths"}),
         el("div", {className:"list"},
-          el("div", {}, el("span", {className:"grow"}, "Server clock", el("small", {id:"clockNow"})), btn("Events", () => location.hash = "events")),
+          el("div", {}, el("span", {className:"grow"}, "Server time", el("small", {id:"clockNow"})), btn("Events", () => location.hash = "events")),
           el("div", {}, el("span", {className:"grow"}, "Player", el("small", {id:"playerNow"})), btn("Open", () => location.hash = "players")))),
       card("Health check", [btn("Check again", run(drawHealth))], el("div", {className:"list", id:"health"}, el("div", {className:"dim", textContent:"Checking..."}))),
-      card("Updates", null, el("div", {id:"updates", className:"list"}, el("div", {className:"dim", textContent:"Checking..."}))),
+      card("Game data updates", null, hint("Operators, stages and items come from the game's data tables. New ones switch on at the next server start."), el("div", {id:"updates", className:"list"}, el("div", {className:"dim", textContent:"Checking..."}))),
       card("Something broken?", [btn("What went wrong", () => location.hash = "problems")],
         hint("Shows recent problems in simple words. Passwords, e-mails and numbers are hidden, so it is safe to send to whoever helps you."))));
   drawStates(); drawHealth(); drawUpdates();
@@ -616,10 +622,10 @@ function drawHome() {
 function drawStates() {
   const d = S.status;
   if (!d || !$("states")) return;
-  const state = (name, up, on = "On", off = "Off", calm) => el("div", {className:"stat"},
-    el("small", {textContent:name}), el("b", {className:"row"}, el("i", {className:"dot " + (up ? "ok" : calm ? "" : "bad")}), up ? on : off));
-  $("states").replaceChildren(state("Database", d.mysql), state("Game server", d.server), state("Connection helper", d.proxy),
-    state("Friend tunnel", d.tunnel, "On", "Off", true), state("Game", d.game, "Running", "Closed", true));
+  const state = (name, note, up, on = "On", off = "Off", calm) => el("div", {className:"stat"},
+    el("small", {textContent:name}), el("b", {className:"row"}, el("i", {className:"dot " + (up ? "ok" : calm ? "" : "bad")}), up ? on : off), el("em", {textContent:note}));
+  $("states").replaceChildren(state("MySQL database", "Holds every save", d.mysql), state("Game server", "Answers the game", d.server), state("Local proxy", "Sends this PC's game to your server", d.proxy),
+    state("Cloudflare Tunnel", "Lets friends in from outside", d.tunnel, "On", "Off", true), state("Game client", "Arknights on this PC", d.game, "Running", "Closed", true));
   const c = d.clients || {};
   const [cn, en] = $("home").querySelectorAll(".two .btn");
   cn.disabled = !c.cnExists; en.disabled = !c.enExists;
@@ -645,16 +651,16 @@ async function drawUpdates() {
     const DOT = {ok:"ok", ready:"warn", waiting:"warn", checking:"warn", problem:"bad", off:""};
     const rows = [["CN", d.cn], ["EN", d.en]].filter(r => r[1]).map(([name, u]) => el("div", {},
       el("i", {className:"dot " + (DOT[u.state] ?? "warn")}),
-      el("span", {className:"grow"}, `${name} game data: ${u.server || "the one that came with the server"}`,
+      el("span", {className:"grow"}, `${name} data version: ${u.server || "the one that came with the server"}`,
         el("small", {textContent:[u.note, u.game ? "Game on this PC: " + u.game : ""].filter(Boolean).join(" ")}))));
     if (d.newRequests && d.newRequests.length) rows.push(el("div", {}, el("i", {className:"dot warn"}),
-      el("span", {className:"grow"}, "New things the game asked for that this server cannot answer yet",
+      el("span", {className:"grow"}, "Unanswered requests: the game asked for these, the server has no answer yet",
         el("small", {textContent:d.newRequests.slice(0, 8).map(x => `${x.request} (${x.times}×)`).join(", ")}))));
     const change = what => run(async () => { const r = await api("/admin/update/" + what, {}); say(r.msg); drawUpdates(); });
     rows.push(el("div", {className:"row wrap"},
       el("span", {className:"grow small dim", textContent:d.lastCheck ? "Last checked " + new Date(d.lastCheck * 1000).toLocaleString() : "Not checked since the server started."}),
       d.on ? btn("Check now", change("check")) : null,
-      d.canGoBack ? btn("Use the older data", run(async () => {
+      d.canGoBack ? btn("Roll back data", run(async () => {
         if (await ask({title:"Go back to the older game data?", lines:["Use this if the newest game data broke something. It switches at the next server start."], ok:"Go back", safe:"Player saves are not changed."})) await change("go-back")();
       }), "danger") : null));
     box.replaceChildren(...rows);
@@ -669,7 +675,7 @@ async function launch(region) {
 async function drawProblems(page) {
   const list = el("div", {className:"list"}, el("div", {className:"dim", textContent:"Reading the logs..."}));
   const log = el("pre", {className:"log", id:"log"});
-  const tabs = el("div", {className:"subtabs"}, ...["server", "proxy"].map(k => btn(k === "server" ? "Game server" : "Connection helper", () => showLog(k))));
+  const tabs = el("div", {className:"subtabs"}, ...["server", "proxy"].map(k => btn(k === "server" ? "Game server" : "Local proxy", () => showLog(k))));
   let logs = {server:"", proxy:""}, current = "server";
   const showLog = k => { current = k; log.textContent = logs[k] || "(empty)"; log.scrollTop = log.scrollHeight; [...tabs.children].forEach((b, i) => b.setAttribute("aria-selected", ["server", "proxy"][i] === k)); };
   const load = run(async () => {
@@ -740,21 +746,21 @@ async function drawFriends() {
 /* ---------- Settings ---------- */
 const SETTINGS = {
   play:[
-    ["dropRate", "Drop amount", "1 = normal, 10 = ten times more", {type:"number", min:0, step:"0.5"}],
-    ["force6StarPercent", "6-star chance (%)", "Empty = normal headhunting odds", {type:"number", min:0, max:100, step:1}],
-    ["produceSpeed", "Base speed", "1000 = normal", {type:"number", min:1, step:100}],
-    ["stageLevelCap", "Stage level limits", "Operators fight stages at most at the stage's level, like the real game", {type:"checkbox"}],
-    ["levelCapSwapPicks", "Strict level limits", "If a chosen skill needs a higher level than the stage allows, use one that fits. Off: that operator keeps the level its skill needs", {type:"checkbox"}],
-    ["storyAtlasUnlock", "Stories give operators", "Clearing a story unlocks the operators from it", {type:"checkbox"}],
-    ["recruitRobotsOnly", "Recruitment gives only robots", "A random 1-star robot each time. Off: normal recruitment", {type:"checkbox"}],
-    ["skipTutorial", "Skip tutorial for new accounts", "", {type:"checkbox"}],
-    ["allowRegister", "New accounts allowed", "Off = nobody new can sign up", {type:"checkbox"}],
-    ["marquee", "Message on the login screen", "", {type:"text", maxLength:120}]],
+    ["dropRate", "Drop rate multiplier", "How many times the normal stage drops you get. 1 = as in the real game, 10 = ten times", {type:"number", min:0, step:"0.5"}],
+    ["force6StarPercent", "6★ headhunting rate (%)", "Chance of a 6★ on every pull. Empty = real banner rates with pity", {type:"number", min:0, max:100, step:1}],
+    ["produceSpeed", "Base (RIIC) production speed", "How fast factories and trading posts work. 1 = as in the real game, 1000 = nearly instant", {type:"number", min:1, step:100}],
+    ["stageLevelCap", "Stage level cap", "Operators above a stage's recommended level are lowered for that battle only. Your save keeps their real level", {type:"checkbox"}],
+    ["levelCapSwapPicks", "Strict level cap", "Skills and modules must fit the cap too: at Elite 0 only skill 1 works. Off: an operator with skill 3 stays at Elite 2, level 1", {type:"checkbox"}],
+    ["storyAtlasUnlock", "Story operator unlocks", "Clearing a stage gives the operators who first appear in its story, as a stage drop", {type:"checkbox"}],
+    ["recruitRobotsOnly", "Robot-only Recruitment", "Recruitment always gives a random 1★ robot, whatever the tags are. Off: normal tags and rarities", {type:"checkbox"}],
+    ["skipTutorial", "Skip tutorial (new accounts)", "New players start after the training stages", {type:"checkbox"}],
+    ["allowRegister", "Registration open", "New accounts can be made. Off: only existing players can sign in", {type:"checkbox"}],
+    ["marquee", "Login announcement (marquee)", "One line of text that scrolls across the game", {type:"text", maxLength:120}]],
   more:[
-    ["battleDebug", "Battle debug", "For testing", {type:"checkbox"}],
-    ["enableAllChar", "All operators in Integrated Strategies", "", {type:"checkbox"}],
-    ["freeVehicle", "Free vehicle in Integrated Strategies", "", {type:"checkbox"}],
-    ["disableEquipUlk", "Modules need no missions", "", {type:"checkbox"}]]};
+    ["battleDebug", "Battle debug mode", "Testing only: a lost battle is saved as a 3★ clear", {type:"checkbox"}],
+    ["enableAllChar", "All operators in Integrated Strategies", "Recruit any operator in a run, also ones you do not own", {type:"checkbox"}],
+    ["freeVehicle", "Free vehicle in Integrated Strategies", "Vehicles use no movement points and never run out", {type:"checkbox"}],
+    ["disableEquipUlk", "Skip module missions", "Unlock modules without their missions. Level, trust and materials still count", {type:"checkbox"}]]};
 const settingRow = ([key, name, note, props]) => {
   const st = (S.status && S.status.settings) || {}, input = el("input", {...props, id:"s_" + key, ariaLabel:name});
   if (props.type === "checkbox") input.checked = ["stageLevelCap", "storyAtlasUnlock", "recruitRobotsOnly"].includes(key) ? st[key] !== false : !!st[key];
@@ -788,16 +794,16 @@ async function drawSettings() {
   const date = el("input", {type:"date", ariaLabel:"Date"});
   const clock = body => run(async () => { await api("/api/set_time", body); say("Clock changed. Log in to the game again."); await drawSettings(); });
   page.replaceChildren(el("div", {className:"cards"},
-    card("Playing", [btn("Save", run(saveSettings), "primary")], el("div", {}, ...SETTINGS.play.map(settingRow)),
+    card("Gameplay", [btn("Save", run(saveSettings), "primary")], el("div", {}, ...SETTINGS.play.map(settingRow)),
       el("details", {}, el("summary", {textContent:"More"}), ...SETTINGS.more.map(settingRow))),
     el("div", {className:"wrap-w"},
-      card("Game list", null, hint("Which game's events and names the server follows."), modeButtons),
-      card("Server clock", null, el("p", {className:"num", textContent:S.status ? S.status.serverTimeLabel : ""}),
+      card("Event schedule region", null, hint("CN and EN run events on different dates. This picks whose dates and names the Events page uses."), modeButtons),
+      card("Server time", null, hint("The date the game believes it is. Events open and close by it."), el("p", {className:"num", textContent:S.status ? S.status.serverTimeLabel : ""}),
         el("div", {className:"row wrap"}, date, btn("Set this date", () => date.value ? clock({date:date.value})() : say("Pick a date first.", true))),
         el("div", {className:"row"}, btn("Back to real time", clock({ts:"-1"}))),
-        hint("Events have their own buttons on the Events page.")),
-      card("Server", null, hint("Use this after editing config.json by hand."),
-        el("div", {className:"row"}, btn("Reload settings file", run(async () => { await api("/api/gm", {path:"/admin/reload", params:{}}); say("Settings file loaded again."); })))))));
+        hint("For an event, use its button on the Events page. It sets the right date for you.")),
+      card("Config file", null, hint("config.json holds every setting. Reload it after editing it by hand."),
+        el("div", {className:"row"}, btn("Reload config.json", run(async () => { await api("/api/gm", {path:"/admin/reload", params:{}}); say("Settings file loaded again."); })))))));
 }
 
 /* ---------- names ---------- */
@@ -823,13 +829,13 @@ const ITEM_EN = {"4001":"LMD","4002":"Originite Prime","4003":"Orundum","4004":"
 const GROUPS = [
   ["Currency", i => /^(4\d{3}|SOCIAL_PT|AP_GAMEPLAY|EPGS_COIN|REP_COIN|RETRO_COIN|3401|3003|3141|classic_normal_ticket|6001|STORY_REVIEW_COIN|CRISIS_.*)$/.test(i.id)],
   ["Headhunting", i => /TKT_GACHA|TKT_RECRUIT|TKT_INST|CGACHA|CLASSIC_FES/.test(i.type)],
-  ["EXP and skills", i => i.type === "CARD_EXP" || /^(330\d|mod_u)/.test(i.id)],
+  ["Battle Records and Skill Summaries", i => i.type === "CARD_EXP" || /^(330\d|mod_u)/.test(i.id)],
   ["Upgrade materials", i => /^(30|31)\d{3}$/.test(i.id)],
-  ["Chips", i => /^32\d+$/.test(i.id)],
-  ["Base", i => /^31\d\d$/.test(i.id)],
+  ["Chips (promotion)", i => /^32\d+$/.test(i.id)],
+  ["Base materials", i => /^31\d\d$/.test(i.id)],
   ["Sanity", i => /^AP_/.test(i.type)],
   ["Vouchers", i => /VOUCHER|GIFTPACKAGE|ITEM_PACK|RENAMING|EXTERMINATION/.test(i.type)],
-  ["Operator tokens", i => /^(class_)?p_char_|^tier\d/.test(i.id) || i.type === "ACTIVITY_POTENTIAL"],
+  ["Tokens (Potential)", i => /^(class_)?p_char_|^tier\d/.test(i.id) || i.type === "ACTIVITY_POTENTIAL"],
   ["Event and other", () => true]];
 const LATIN = {char_4208_wintim:"Snegurochka",char_196_sunbr:"Gummy",char_115_headbr:"Zima",char_4245_alga:"Olga",char_194_leto:"Leto",char_4224_turdus:"Ukusik",char_4207_branch:"Vetochki",
  char_195_glassb:"Istina",char_4223_botany:"Botany",char_4244_tocka:"Toska",char_4055_bgsnow:"Pozemka",char_197_poca:"Rosa",char_4226_veen:"Viy",char_4246_dminon:"Territoriya"};
@@ -847,12 +853,12 @@ const EV_CATS = [["collab", "Collabs"], ["side_story", "Side Stories"], ["cc", "
   ["unarchived", "Unarchived Side Stories"], ["special_mode", "Special Combat Modes"], ["coop", "Co-op and Multiplayer"], ["ministory", "Mini-Story Stages"]];
 const EV_CAT = Object.fromEntries(EV_CATS);
 const STATES = {
-  "Full":["ok", "Everything in this event works."],
-  "Archive":["ok", "Play it from the Archive screen in the game."],
-  "Story only":["", "You can read the story. The stages cannot be played."],
-  "Needs files":["bad", "Something is missing."]};
-const ON_PARTS = [["page", "Event page"], ["stages", "Stages"], ["missions", "Missions"], ["shop", "Event shop"], ["banner", "Banner"],
-  ["packs", "Packs"], ["skins", "Outfits"], ["gifts", "Login gifts"], ["announcement", "News"]];
+  "Full":["ok", "Stages, missions, shop and rewards all work."],
+  "Archive":["ok", "Permanent: play it any time from the Archive (Side Stories) in the game."],
+  "Story only":["", "The story can be read, but the stages cannot be played."],
+  "Needs files":["bad", "The game no longer has this event's files."]};
+const ON_PARTS = [["page", "Event page"], ["stages", "Stages"], ["missions", "Missions"], ["shop", "Event shop"], ["banner", "Headhunting banner"],
+  ["packs", "Store packs"], ["skins", "Outfits"], ["gifts", "Login rewards"], ["announcement", "Announcement"]];
 
 const listMode = () => (S.status && S.status.settings && S.status.settings.catalogMode) === "en" ? "en" : "cn";
 /* the game an event runs in, picked as the server picks it: the only one that can play it, else the game list */
@@ -879,10 +885,10 @@ async function loadEvents() {
 }
 function drawEvents() {
   const active = S.events.find(e => e.id === S.activeEventId), time = S.eventsInfo.serverTime;
-  $("evNow").textContent = active ? "On now: " + active.nameEn : time && time !== "-1" ? "A date set by hand is on" : "Normal time";
+  $("evNow").textContent = active ? "On now: " + active.nameEn : time && time !== "-1" ? "A date set by hand is on" : "Live time (no event)";
   $("evBack").disabled = !active && (!time || time === "-1");
   const on = active && ((active[runningIn(active)] || {}).on || active.on);
-  $("evOn").replaceChildren(!active ? el("p", {className:"hint"}, "Pick an event below to go back to its time. Log in to the game again after switching. ", link("How to switch events", "https://github.com/Browniii/LocalArknights/blob/main/docs/events.md", ""))
+  $("evOn").replaceChildren(!active ? el("p", {className:"hint"}, "Starting an event sets the server time to its dates. Log in to the game again after switching. ", link("How to switch events", "https://github.com/Browniii/LocalArknights/blob/main/docs/events.md", ""))
     : el("div", {className:"on-list"}, ...ON_PARTS.map(([key, name]) => {
       const v = on ? on[key] : undefined;
       return el("div", {}, el("i", {className:"dot " + (v === true ? "ok" : v === false ? "bad" : "")}), el("span", {className:"grow cut", textContent:name}),
@@ -926,10 +932,10 @@ function eventCard(ev) {
 }
 async function activateEvent(id) {
   const ev = S.events.find(e => e.id === id), st = ev && stateOf(ev);
-  if ((st === "Story only" || st === "Needs files") && !await ask({title:`Start ${ev.nameEn}?`, lines:[reasonOf(ev)], ok:"Start it", safe:"You can go back to normal time at any moment."})) return;
+  if ((st === "Story only" || st === "Needs files") && !await ask({title:`Start ${ev.nameEn}?`, lines:[reasonOf(ev)], ok:"Start it", safe:"You can go back to live time at any moment."})) return;
   say("Switching... this takes a few seconds.");
   const r = await api("/api/activate_event", {id});
-  say(id === "live" ? "Back to normal time. Log in to the game again." : `${r.nameEn || (ev && ev.nameEn)} is on. Log in to the game again.`);
+  say(id === "live" ? "Back to live time. Log in to the game again." : `${r.nameEn || (ev && ev.nameEn)} is on. Log in to the game again.`);
   await loadEvents();
   await pollStatus();
   if (S.tab === "story" && S.atlas) drawAtlas();
@@ -939,10 +945,10 @@ $("evSearch").oninput = drawEvents;
 $("evCat").onchange = drawEvents;
 
 /* ---------- Players ---------- */
-const PERSON_TABS = [["overview", "Overview"], ["signin", "Sign-in"], ["progress", "Progress"], ["squads", "Squads and base"], ["mail", "Mail"], ["saves", "Saves"], ["more", "More"]];
-const GIFTS = [["4003", 60000, "Orundum"], ["4002", 500, "Originite Prime"], ["4001", 10000000, "LMD"], ["7004", 50, "10-roll permits"],
-  ["7001", 200, "Recruit permits"], ["7002", 200, "Expedited plans"], ["AP_GAMEPLAY", 999, "Sanity"], ["4004", 1000, "Gold certificates"]];
-const NUMBERS = [["level", "Level"], ["operators", "Operators"], ["stages", "Stages cleared"], ["skins", "Outfits"], ["lmd", "LMD"], ["orundum", "Orundum"], ["originium", "Originite Prime"], ["items", "Kinds of item"]];
+const PERSON_TABS = [["overview", "Overview"], ["signin", "Sign-in and PIN"], ["progress", "Progress"], ["squads", "Squads and Base"], ["mail", "Mail"], ["saves", "Save backups"], ["more", "Merge accounts"]];
+const GIFTS = [["4003", 60000, "Orundum", "100 headhunting pulls"], ["4002", 500, "Originite Prime", "Outfits, Sanity, or 180 Orundum each"], ["4001", 10000000, "LMD", "Money for levels and skills"], ["7004", 50, "Ten-roll Headhunting Permits", "10 pulls each"],
+  ["7001", 200, "Recruitment Permits", "One Recruitment each"], ["7002", 200, "Expedited Plans", "Finish a Recruitment at once"], ["AP_GAMEPLAY", 999, "Sanity", "Energy for playing stages"], ["4004", 1000, "Distinction Certificates", "Yellow certs for the store"]];
+const NUMBERS = [["level", "Doctor level", "Account level"], ["operators", "Operators", "Characters owned"], ["stages", "Stages cleared", "2★ or better"], ["skins", "Outfits", "Skins owned"], ["lmd", "LMD", "Money for upgrades"], ["orundum", "Orundum", "600 = one pull"], ["originium", "Originite Prime", "Premium currency"], ["items", "Item types", "Different items in the Depot"]];
 const WHY = {
   train:n => `Before training ${n}`, recruit:n => `Before recruiting ${n}`, remove:n => `Before removing ${plural(n, "operator")}`,
   atlas:n => `Before story operators (${n})`, unlock:n => `Before unlocking ${n}`, give:n => `Before adding ${plural(n, "item")}`,
@@ -970,7 +976,7 @@ function drawPlayers() {
     const b = el("button", {type:"button", role:"option", disabled:!!p.combinedAway, onclick:run(() => setPlayer(p.uid))},
       el("i", {className:"dot " + (p.live ? "ok" : "")}),
       el("span", {className:"grow"}, el("span", {className:"cut", textContent:nameOf(p)}),
-        el("small", {textContent:p.combinedAway ? "Combined into another account" : p.hasSave === false ? "No save yet" : `Lv ${p.level} · ${p.operators ?? "?"} operators${p.live ? " · playing now" : ""}`})));
+        el("small", {textContent:p.combinedAway ? "Merged into another account" : p.hasSave === false ? "No save yet" : `Lv ${p.level} · ${p.operators ?? "?"} operators${p.live ? " · playing now" : ""}`})));
     b.setAttribute("aria-selected", p.uid === S.uid);
     return b;
   }) : [el("div", {className:"empty", textContent:"No players yet."})]));
@@ -1033,7 +1039,7 @@ async function backupTable(uid, id) {
 }
 async function goBack(uid, b) {
   const body = await backupTable(uid, b.id).catch(() => null);
-  if (!await ask({title:"Go back to this save?", lines:[`${whyText(b)}, ${new Date(b.time).toLocaleString()}.`, "Everything played after that moment is undone too."], body, ok:"Go back", safe:"The save as it is now is kept, so you can undo this as well."})) return;
+  if (!await ask({title:"Restore this save?", lines:[`${whyText(b)}, ${new Date(b.time).toLocaleString()}.`, "Everything played after that moment is undone too."], body, ok:"Go back", safe:"The save as it is now is kept, so you can undo this as well."})) return;
   const r = await opsApi("restore", {uid, id:b.id});
   S.backups = r.backups;
   say("The earlier save is back. Log in to the game again.");
@@ -1044,11 +1050,11 @@ const PERSON = {
   async overview(uid) {
     const {now} = await tools("saves?uid=" + uid);
     return [
-      el("div", {className:"stats"}, ...NUMBERS.map(([k, label]) => stat(label, (now[k] ?? 0).toLocaleString()))),
-      card("Quick gifts", null, el("div", {className:"gifts"}, ...GIFTS.map(([id, n, name]) => btn(`+${n >= 1e6 ? n / 1e6 + "M" : n.toLocaleString()} ${name}`, run(() => give(id, n, name)), "lg")))),
+      el("div", {className:"stats"}, ...NUMBERS.map(([k, label, note]) => stat(label, (now[k] ?? 0).toLocaleString(), note))),
+      card("Quick gifts", null, el("div", {className:"gifts"}, ...GIFTS.map(([id, n, name, note]) => noteBtn(`+${n >= 1e6 ? n / 1e6 + "M" : n.toLocaleString()} ${name}`, note, run(() => give(id, n, name)))))),
       card("Change more", null, el("div", {className:"gifts"},
-        btn("Operators", () => location.hash = "train", "lg"), btn("Items", () => location.hash = "items", "lg"),
-        btn("Outfits and furniture", () => location.hash = "collection", "lg"), btn("Story operators", () => location.hash = "story", "lg")))];
+        noteBtn("Operators", "Elite, level, skills, masteries, modules", () => location.hash = "train"), noteBtn("Items", "Any item in any amount", () => location.hash = "items"),
+        noteBtn("Outfits and furniture", "Skins, base furniture, medals", () => location.hash = "collection"), noteBtn("Story operators", "Who comes from which stage", () => location.hash = "story")))];
   },
 
   async signin(uid) {
@@ -1081,27 +1087,27 @@ const PERSON = {
   async progress(uid) {
     const d = await tools("progress?uid=" + uid);
     const tick = (value, label, note, disabled) => el("label", {className:"check"}, el("input", {type:"checkbox", value, disabled}), el("span", {}, label, el("small", {textContent:note})));
-    const chapters = el("div", {className:"on-list"}, ...d.chapters.map(c => tick(c.zone, c.chapter === 0 ? "Prologue" : "Chapter " + c.chapter, `${c.done} of ${c.total}`, c.done >= c.total)));
-    const NAMES = {MAIN:"Main missions", DAILY:"Daily", WEEKLY:"Weekly", GUIDE:"Guide", GUIDE_V3:"New guide", OPENSERVER:"Opening event", SUB:"Side missions", RETRO:"Rerun", ACTIVITY:"Event"};
+    const chapters = el("div", {className:"on-list"}, ...d.chapters.map(c => tick(c.zone, c.chapter === 0 ? "Prologue" : "Episode " + c.chapter, `${c.done} of ${c.total} stages cleared`, c.done >= c.total)));
+    const NAMES = {MAIN:"Main missions", DAILY:"Daily missions", WEEKLY:"Weekly missions", GUIDE:"Beginner missions", GUIDE_V3:"New Doctor missions", OPENSERVER:"Launch event missions", SUB:"Side missions", RETRO:"Archive (Side Story) missions", ACTIVITY:"Event missions"};
     const tasks = el("div", {className:"on-list"}, ...d.tasks.filter(t => t.total).map(t => tick(t.type, NAMES[t.type] || t.type, `${t.open} open of ${t.total}`, !t.open)));
     const ticked = box => [...box.querySelectorAll("input:checked")].map(i => i.value);
     return [
-      card("Story chapters", [btn("Finish ticked chapters", run(async () => {
+      card("Main story progress", [btn("Clear ticked episodes", run(async () => {
         const zones = ticked(chapters);
-        if (!zones.length) return say("Tick a chapter first.", true);
-        await toolChange("stages", {zones}, {title:"Finish these chapters?", lines:p => [`${plural(p.changed, "stage")} will count as cleared for ${who()}.`, "Story operators arrive at the next login."]},
+        if (!zones.length) return say("Tick an episode first.", true);
+        await toolChange("stages", {zones}, {title:"Clear these episodes?", lines:p => [`${plural(p.changed, "stage")} will count as cleared for ${who()}.`, "Story operators arrive at the next login."]},
           r => `${plural(r.changed, "stage")} finished.`);
       }), "primary")], chapters),
-      card("Missions", [btn("Fill ticked missions", run(async () => {
+      card("Missions", [btn("Complete ticked missions", run(async () => {
         const types = ticked(tasks);
         if (!types.length) return say("Tick a kind of mission first.", true);
-        await toolChange("tasks", {types}, {title:"Fill these missions?", lines:p => [`${plural(p.changed, "mission")} will be complete for ${who()}.`, "Rewards are still collected in the game."]},
+        await toolChange("tasks", {types}, {title:"Complete these missions?", lines:p => [`${plural(p.changed, "mission")} will be complete for ${who()}.`, "Rewards are still collected in the game."]},
           r => `${plural(r.changed, "mission")} filled.`);
       }), "primary")], tasks),
       card("More", null, el("div", {className:"gifts"},
-        btn("Skip the tutorial", run(skipTutorial)),
-        btn("Reset Annihilation week", run(() => toolChange("base", {action:"annihilation"}, {dryRun:false, title:"Reset this week's Annihilation?", lines:() => ["The weekly Orundum can be earned again."]}, () => "Annihilation week reset."))),
-        btn("Give missed story operators", run(syncStoryAtlas))))];
+        noteBtn("Skip tutorial", "Marks the training stages as done", run(skipTutorial)),
+        noteBtn("Reset weekly Annihilation", "The weekly Orundum can be earned again", run(() => toolChange("base", {action:"annihilation"}, {dryRun:false, title:"Reset this week's Annihilation?", lines:() => ["The weekly Orundum can be earned again."]}, () => "Annihilation week reset."))),
+        noteBtn("Claim missed story operators", "Checks every cleared stage again", run(syncStoryAtlas))))];
   },
 
   async squads(uid) {
@@ -1112,7 +1118,7 @@ const PERSON = {
         el("span", {className:"grow"}, el("span", {textContent:s.name || "Squad " + (i + 1)}),
           el("div", {className:"squad"}, ...s.chars.map(c => el("span", {title:c ? (S.ops.find(o => o.id === c) || {}).en || c : ""}, c ? picture(pic(c)) : null)))),
         el("div", {className:"row wrap"},
-          btn("Strongest 12", run(() => squadChange(s, "best", "Fill with the strongest 12?", ["The operators in this squad are replaced."]))),
+          btn("Auto-fill: strongest 12", run(() => squadChange(s, "best", "Fill with the strongest 12?", ["The operators in this squad are replaced."]))),
           btn("Rename", run(async () => {
             const name = await ask({title:"New squad name", field:{label:"Squad name", value:s.name || "", max:10}, ok:"Rename"});
             if (name === false) return;
@@ -1120,14 +1126,14 @@ const PERSON = {
             say("Squad renamed." + when(r), false, true); await changed();
           })),
           btn("Empty", run(() => squadChange(s, "clear", "Empty this squad?", ["All 12 places are cleared."])), "danger")))))),
-      card("Base and clues", null, el("div", {className:"gifts"}, ...[
-        ["morale", "Refill morale", "All operators in the base get full morale."],
-        ["produce", "Produce 20 hours", "The factory and trading posts work 20 hours at once."],
-        ["finishclues", "Finish clue exchange", "The running exchange ends now."],
-        ["newclues", "New clues", "The clues are drawn again."],
+      card("Base (RIIC)", null, el("div", {className:"gifts"}, ...[
+        ["morale", "Restore Morale", "Every operator in the Base is fully rested."],
+        ["produce", "Fast-forward 20 hours", "Factories and Trading Posts make 20 hours of goods at once."],
+        ["finishclues", "End Clue Exchange", "The running exchange in the Reception Room ends now."],
+        ["newclues", "Redraw clues", "The Reception Room's clues are drawn again."],
         ["dailyclue", "Reset daily clue", "Today's free clue can be taken again."],
-        ["board", "Clear message board", "The visitor messages are removed."]].map(([action, label, what]) =>
-        btn(label, run(() => toolChange("base", {action}, {dryRun:false, title:label + "?", lines:() => [what]}, () => label + ": done."))))))];
+        ["board", "Clear message board", "Messages from visitors are removed."]].map(([action, label, what]) =>
+        noteBtn(label, what, run(() => toolChange("base", {action}, {dryRun:false, title:label + "?", lines:() => [what]}, () => label + ": done."))))))];
   },
 
   async mail(uid) {
@@ -1164,15 +1170,15 @@ const PERSON = {
       drawPerson();
     });
     return [
-      card("Write a mail", [btn("Send", send, "primary")], names,
+      card("Send in-game mail", [btn("Send", send, "primary")], names,
         el("div", {className:"form"},
-          el("label", {}, "To", to), el("label", {}, "Title", subject), el("label", {}, "Message", content), el("label", {}, "Stays for (days)", days)),
+          el("label", {}, "To", to), el("label", {}, "Title", subject), el("label", {}, "Message", content), el("label", {}, "Expires after (days)", days)),
         rows, el("div", {className:"row"}, btn("Add an item", addRow))),
-      card("Sent before", null, el("div", {className:"list"}, ...(sent.length ? sent.map(m => el("div", {},
+      card("Sent mail", null, el("div", {className:"list"}, ...(sent.length ? sent.map(m => el("div", {},
         el("span", {className:"grow"}, el("span", {textContent:m.subject}),
           el("small", {textContent:`${new Date(m.time).toLocaleString()} · ${m.total} sent · ${m.waiting} not opened${m.removed ? " · " + m.removed + " removed" : ""}`})),
-        m.waiting ? btn("Take back", run(async () => {
-          if (!await ask({title:"Take this mail back?", lines:[`${plural(m.waiting, "letter")} not opened yet will disappear.`], ok:"Take back", danger:true, safe:"Mail already opened stays."})) return;
+        m.waiting ? btn("Recall", run(async () => {
+          if (!await ask({title:"Recall this mail?", lines:[`${plural(m.waiting, "letter")} not opened yet will disappear.`], ok:"Recall", danger:true, safe:"Mail already opened stays."})) return;
           const r = await tools("mail-takeback", {batch:m.batch});
           say(`${plural(r.changed, "letter")} taken back.`); drawPerson();
         }), "danger") : null)) : [el("div", {className:"dim", textContent:"Nothing sent yet."})])))];
@@ -1180,12 +1186,12 @@ const PERSON = {
 
   async saves(uid) {
     const d = await tools("saves?uid=" + uid);
-    return [card("Backups", [btn("Make a backup now", run(async () => { await tools("backup", {uid}); say("Backup made."); drawPerson(); }), "primary")],
-      hint("Every change from this panel makes one first. The newest 20 are kept."),
+    return [card("Save backups", [btn("Back up now", run(async () => { await tools("backup", {uid}); say("Backup made."); drawPerson(); }), "primary")],
+      hint("A copy of this player's whole save. One is made before every change from this panel; the newest 20 are kept."),
       el("div", {className:"list"}, ...(d.backups.length ? d.backups.map(b => el("div", {},
         el("span", {className:"grow"}, whyText(b), el("small", {textContent:new Date(b.time).toLocaleString()})),
-        btn("Look", run(async () => { await ask({title:whyText(b), lines:[new Date(b.time).toLocaleString()], body:await backupTable(uid, b.id), ok:"Close", safe:false, only:true}); })),
-        btn("Go back", run(() => goBack(uid, b))))) : [el("div", {className:"dim", textContent:"No backups yet."})])))];
+        btn("Compare", run(async () => { await ask({title:whyText(b), lines:[new Date(b.time).toLocaleString()], body:await backupTable(uid, b.id), ok:"Close", safe:false, only:true}); })),
+        btn("Restore", run(() => goBack(uid, b))))) : [el("div", {className:"dim", textContent:"No backups yet."})])))];
   },
 
   async more(uid) {
@@ -1200,21 +1206,21 @@ const PERSON = {
       const {preview:v} = await account("combine-preview", {keep:uid, other});
       const table = compare([["Stays", v.keep], ["Added", v.other], ["Together", v.combined]]);
       result.replaceChildren(table, hint(`${plural(v.newOperators.length, "operator")} new to the account that stays.`),
-        el("div", {className:"row"}, btn("Combine the two", run(async () => {
-          if (!await ask({title:"Combine these accounts?", lines:[`${label(other)} becomes part of ${who()}.`, "Both sign-in names open the combined account."], ok:"Combine", safe:"You can take them apart again under More."})) return;
+        el("div", {className:"row"}, btn("Merge accounts", run(async () => {
+          if (!await ask({title:"Merge these accounts?", lines:[`${label(other)} becomes part of ${who()}.`, "Both sign-in names open the merged account."], ok:"Merge", safe:"You can undo this here later."})) return;
           const r = await account("combine", {keep:uid, other}); say(r.msg); await changed();
         }), "primary lg")));
     });
     const history = (await account("names?uid=" + uid)).combined || [];
     return [
-      card("Combine two accounts", null, hint(`For one person with two accounts. ${who()} stays; the other one is added to it.`),
-        el("div", {className:"row wrap"}, pick, btn("Show what happens", show)), result),
-      card("Combined before", null, el("div", {className:"list"}, ...(history.length ? history.map(h => el("div", {},
-        el("span", {className:"grow"}, `${label(h.otherUid)} into ${label(h.keepUid)}`, el("small", {textContent:new Date(h.madeAt).toLocaleString() + (h.undoneAt ? " · taken apart again" : "")})),
+      card("Merge two accounts", null, hint(`For one person with two accounts. ${who()} stays; the other one is added to it.`),
+        el("div", {className:"row wrap"}, pick, btn("Preview merge", show)), result),
+      card("Past merges", null, el("div", {className:"list"}, ...(history.length ? history.map(h => el("div", {},
+        el("span", {className:"grow"}, `${label(h.otherUid)} into ${label(h.keepUid)}`, el("small", {textContent:new Date(h.madeAt).toLocaleString() + (h.undoneAt ? " · undone" : "")})),
         h.undoneAt ? null : btn("Undo", run(async () => {
-          if (!await ask({title:"Take them apart again?", lines:["Both accounts get their old save back. What was played after combining is undone."], ok:"Take apart", safe:false, danger:true})) return;
+          if (!await ask({title:"Undo this merge?", lines:["Both accounts get their old save back. What was played after the merge is lost."], ok:"Undo merge", safe:false, danger:true})) return;
           const r = await account("combine-undo", {id:h.id}); say(r.msg); await changed();
-        }), "danger"))) : [el("div", {className:"dim", textContent:"Nothing combined."})])))];
+        }), "danger"))) : [el("div", {className:"dim", textContent:"No merges yet."})])))];
   }
 };
 
@@ -1253,7 +1259,7 @@ function showGm(view) {
   if (S.view !== view) { S.sel.clear(); S.last = null; S.scope = "owned"; $("gridPane").scrollTop = 0; }
   S.view = view;
   const coll = view === "collection", things = coll || view === "items";
-  $("gmSub").replaceChildren(...(S.tab === "items" ? [["items", "Items"], ["collection", "Outfits, furniture and more"]] : [["train", "My operators"], ["recruit", "Not owned"]]).map(([v, t]) => {
+  $("gmSub").replaceChildren(...(S.tab === "items" ? [["items", "Items"], ["collection", "Outfits, furniture and more"]] : [["train", "Owned: build"], ["recruit", "Not owned: recruit"]]).map(([v, t]) => {
     const n = v === "train" ? S.ops.filter(own).length : v === "recruit" ? S.ops.filter(o => !own(o)).length : 0;
     const b = el("button", {type:"button", role:"tab", textContent:S.ops.length && n ? `${t} (${n})` : t, onclick(){ location.hash = v; }});
     b.setAttribute("aria-selected", v === view);
@@ -1353,20 +1359,20 @@ function info(o) {
 }
 
 /* ---------- side form ---------- */
-function seg(label, values, current, set) {
-  return el("div", {className:"field"}, el("span", {className:"label", textContent:label}),
+function seg(label, values, current, set, note) {
+  return el("div", {className:"field"}, el("span", {className:"label"}, label, note ? el("small", {textContent:note}) : null),
     el("div", {className:"seg num"}, ...values.map(([v, t]) => {
       const b = el("button", {type:"button", textContent:t, className:v === null ? "keep" : "", onclick(){ set(v); form(); preview(); }});
       b.setAttribute("aria-pressed", v === current); b.setAttribute("aria-label", label + " " + t); return b; })));
 }
 const KEEP = [null, "Keep"], nothing = () => ({phase:null, level:90, skill:null, m:[null,null,null], pot:null, trust:null, mod:null});
 const PRESETS = [
-  ["Max everything", {phase:2, level:90, skill:7, m:[3,3,3], pot:5, trust:200, mod:3}],
-  ["Max level only", {phase:2, level:90}],
-  ["Elite 2, level 1", {phase:2, level:1, skill:7}],
-  ["Elite 1 max, skill 7", {phase:1, level:80, skill:7}],
-  ["Skill 7 and all M3", {skill:7, m:[3,3,3]}],
-  ["Max trust, potential", {pot:5, trust:200}]];
+  ["Max everything", "E2 max, SL7, M3 on all, Mod 3, Pot 6", {phase:2, level:90, skill:7, m:[3,3,3], pot:5, trust:200, mod:3}],
+  ["E2 max level", "Highest level only", {phase:2, level:90}],
+  ["E2 Lv1, SL7", "Just promoted, opens skill 3", {phase:2, level:1, skill:7}],
+  ["E1 max, SL7", "Mid-game build", {phase:1, level:80, skill:7}],
+  ["SL7 M3 ×3", "All skills at their strongest", {skill:7, m:[3,3,3]}],
+  ["Trust 200%, Pot 6", "Bonus stats, lower DP cost", {pot:5, trust:200}]];
 const check = (label, note, on, fn) => el("label", {className:"check"}, el("input", {type:"checkbox", checked:on, onchange(e){ fn(e.target.checked); }}), el("span", {}, label, el("small", {textContent:note})));
 const head = textContent => el("h3", {className:"head", textContent});
 
@@ -1397,8 +1403,8 @@ function form() {
   if (S.view === "recruit") return box.replaceChildren(head("New operators start at"),
     hint("Elite 0, level 1, skill 1, trust 0, no mastery, no modules."),
     seg("Potential", [[5,"Max"],[0,"1"],[1,"2"],[2,"3"],[3,"4"],[4,"5"]], S.rec.pot, v => S.rec.pot = v),
-    check("Train them right away", "Uses what is set on My operators: " + describe(), S.rec.train, v => { S.rec.train = v; preview(); }),
-    hint("Each recruit also gives the usual bonus certificate, as in the game."));
+    check("Build them right away", "Uses the build set under Owned: " + describe(), S.rec.train, v => { S.rec.train = v; preview(); }),
+    hint("Each new operator also brings the usual Distinction or Commendation Certificates."));
 
   const lvl = el("input", {type:"number", min:1, max:90, value:s.level, disabled:s.phase === null, ariaLabel:"Level",
     oninput(e){ s.level = Math.min(90, Math.max(1, +e.target.value || 1)); preview(); }});
@@ -1409,22 +1415,22 @@ function form() {
   remove.disabled = !S.sel.size || S.busy;
 
   box.replaceChildren(
-    head("Choose who"),
+    head("Apply to"),
     seg("Who", [["owned", "All mine"], ["shown", "Shown"], ["sel", "Selected"]], S.scope, v => S.scope = v),
-    head("Ready-made"),
-    el("div", {className:"two"}, ...PRESETS.map(([t, p]) => btn(t, () => { S.set = {...nothing(), ...p, m:[...(p.m || [null,null,null])]}; form(); preview(); }))),
-    head("Set to"),
-    el("div", {className:"field"}, el("span", {className:"label", textContent:"Level"}), el("div", {className:"lvl"},
+    head("Build presets"),
+    el("div", {className:"two"}, ...PRESETS.map(([t, note, p]) => noteBtn(t, note, () => { S.set = {...nothing(), ...p, m:[...(p.m || [null,null,null])]}; form(); preview(); }))),
+    head("Custom build"),
+    el("div", {className:"field"}, el("span", {className:"label"}, "Elite, level", el("small", {textContent:"Promotion rank"})), el("div", {className:"lvl"},
       seg("Elite", [KEEP, [0,"E0"], [1,"E1"], [2,"E2"]], s.phase, v => { s.phase = v; if (v !== null) s.level = [50,80,90][v]; }).lastChild, lvl)),
-    seg("Skill", [KEEP, ...[1,2,3,4,5,6,7].map(v => [v, v])], s.skill, v => s.skill = v),
-    ...[0,1,2].map(i => seg("Mastery " + (i + 1), [KEEP, [0,"0"], [1,"M1"], [2,"M2"], [3,"M3"]], s.m[i], v => s.m[i] = v)),
-    seg("Potential", [KEEP, ...[0,1,2,3,4,5].map(v => [v, v + 1])], s.pot, v => s.pot = v),
-    seg("Trust", [KEEP, [0,"0%"], [50,"50%"], [100,"100%"], [200,"200%"]], s.trust, v => s.trust = v),
-    seg("Modules", [KEEP, [0,"Off"], [1,"1"], [2,"2"], [3,"3"]], s.mod, v => s.mod = v),
-    btn("Set all to Keep", () => { S.set = nothing(); form(); preview(); }, "block"),
-    check("Promote if needed", "Skill 5 to 7 needs Elite 1, mastery needs Elite 2. Only used while Elite is on Keep.", S.promote, v => { S.promote = v; preview(); }),
-    check("Only raise, never lower", "Operators already above the target stay as they are.", S.raise, v => { S.raise = v; preview(); }),
-    el("details", {open:!!S.moreOpen, ontoggle(e){ S.moreOpen = e.target.open; }}, el("summary", {textContent:"More"}), maxPot,head("Remove from account"), remove, hint("Amiya is always kept. A backup is made first.")));
+    seg("Skill rank", [KEEP, ...[1,2,3,4,5,6,7].map(v => [v, v])], s.skill, v => s.skill = v, "SL, all skills"),
+    ...[0,1,2].map(i => seg(`S${i + 1} Mastery`, [KEEP, [0,"0"], [1,"M1"], [2,"M2"], [3,"M3"]], s.m[i], v => s.m[i] = v, `Extra ranks, skill ${i + 1}`)),
+    seg("Potential", [KEEP, ...[0,1,2,3,4,5].map(v => [v, v + 1])], s.pot, v => s.pot = v, "From duplicates"),
+    seg("Trust", [KEEP, [0,"0%"], [50,"50%"], [100,"100%"], [200,"200%"]], s.trust, v => s.trust = v, "Bonus stats"),
+    seg("Module stage", [KEEP, [0,"Off"], [1,"1"], [2,"2"], [3,"3"]], s.mod, v => s.mod = v, "E2 equipment"),
+    btn("Clear build (keep all as is)", () => { S.set = nothing(); form(); preview(); }, "block"),
+    check("Auto-promote", "SL5 to SL7 need Elite 1, masteries need Elite 2. Promotes by itself while Elite is on Keep.", S.promote, v => { S.promote = v; preview(); }),
+    check("Never lower stats", "Operators already above this build stay as they are.", S.raise, v => { S.raise = v; preview(); }),
+    el("details", {open:!!S.moreOpen, ontoggle(e){ S.moreOpen = e.target.open; }}, el("summary", {textContent:"More"}), maxPot, head("Remove from account"), remove, hint("Amiya is always kept. A backup is made first.")));
   box.scrollTop = top;
 }
 function wanted() {
@@ -1465,7 +1471,7 @@ function preview() {
     return set(n ? `${n} to recruit` : "Select who to recruit", n ? [S.rec.train ? "Then trained to: " + describe() : `Level 1, potential ${S.rec.pot === 5 ? "max" : S.rec.pot + 1}, everything else zero`] : ["Use Select shown to take everyone in the list."], n ? `Recruit ${n}` : "Recruit", n);
   }
   const body = wanted(), list = targets();
-  if (!Object.keys(body).length) return set("Nothing to change yet", ["Pick a ready-made choice or set a value above."], "Apply", false);
+  if (!Object.keys(body).length) return set("Nothing to change yet", ["Pick a preset or set a value above."], "Apply", false);
   if (list !== "owned" && !list.length) return set("Nobody selected", ["Click operators, or switch to All mine."], "Apply", false);
   go.disabled = true;
   previewTimer = setTimeout(async () => {
@@ -1481,7 +1487,7 @@ function preview() {
 }
 async function train(charIds, set, onlyRaise) {
   if (S.busy) return;
-  if (!onlyRaise && !await ask({title:"This can lower operators", lines:["Some operators may lose levels, skills or modules.", "Turn on \"Only raise\" to avoid that."], ok:"Change them", danger:true})) return;
+  if (!onlyRaise && !await ask({title:"This can lower operators", lines:["Some operators may lose levels, skills or modules.", "Turn on \"Never lower stats\" to avoid that."], ok:"Change them", danger:true})) return;
   S.busy = true; $("go").disabled = true;
   try { const r = await opsApi("train", {uid:S.uid, charIds, set, onlyRaise}); Object.assign(S.owned, r.owned); S.backups = r.backups; say(`${r.changed} changed.` + when(r), false, true); }
   catch (e) { say(e.message, true); }
@@ -1659,7 +1665,7 @@ function drawAtlas() {
   $("atlasTitle").textContent = `Story operators: ${have} of ${ops.length}`;
   $("atlasBar").style.setProperty("--p", (ops.length ? 100 * have / ops.length : 0) + "%");
   const active = S.events.find(e => e.id === S.activeEventId);
-  $("atlasEvent").textContent = active ? "On now: " + active.nameEn : "Normal time";
+  $("atlasEvent").textContent = active ? "On now: " + active.nameEn : "Live time (no event)";
   $("atlasLive").hidden = !S.activeEventId;
   $("atlasCats").replaceChildren(...ATLAS_CATS.map(c => {
     const n = c === "all" ? ops.length : ops.filter(o => c === "Switchable" ? switchable.has(o.storyEn) : o.category === c).length;
@@ -1887,7 +1893,7 @@ function storyOpMenu(o) {
     has ? null : {label:"Give operator", run:() => grantStory(o.charId, o.nameEn)},
     has ? null : {label:"Give and max out", run:async () => { await grantStory(o.charId, o.nameEn); await maxOut(o.charId, o.nameEn); }},
     has ? {label:"Max out", run:() => maxOut(o.charId, o.nameEn)} : null,
-    {label:has ? "Open in My operators" : "Open in Not owned", run:() => showOperator(o.charId)},
+    {label:has ? "Open in Owned" : "Open in Not owned", run:() => showOperator(o.charId)},
     o.storyEn ? {label:"Show only this story", run:() => showStory(o.storyEn)} : null, "-",
     {label:"Arknights Wiki", run:() => open(wikiPage(o.nameEn), "_blank", "noopener")},
     o.nameCn ? {label:"PRTS Wiki", run:() => open(prtsPage(o.nameCn), "_blank", "noopener")} : null,
@@ -1912,7 +1918,7 @@ function storyMenu(node) {
 function eventMenu(ev) {
   const on = ev.id === S.activeEventId, story = S.atlas && (S.atlas.stories || []).find(s => s.eventId === ev.id);
   return {title:ev.nameEn, items:[
-    {label:on ? "Back to normal time" : "Start this event", main:true, run:() => activateEvent(on ? "live" : ev.id)},
+    {label:on ? "Back to live time" : "Start this event", main:true, run:() => activateEvent(on ? "live" : ev.id)},
     {label:"See its operators", run:async () => {
       if (!S.atlas) await loadAtlas();
       const s = story || (S.atlas.stories || []).find(x => x.eventId === ev.id);
@@ -1987,10 +1993,10 @@ document.addEventListener("contextmenu", e => {
     {label:$("atlasCollapse").textContent, run:() => $("atlasCollapse").click()},
     {label:$("atlasState").value === "locked" ? "Show all" : "Show not owned only", run:() => { $("atlasState").value = $("atlasState").value === "locked" ? "all" : "locked"; drawAtlas(); }},
     {label:"Give operators for cleared stages", main:true, run:syncStoryAtlas},
-    S.activeEventId ? {label:"Back to normal time", run:() => activateEvent("live")} : null, "-",
+    S.activeEventId ? {label:"Back to live time", run:() => activateEvent("live")} : null, "-",
     {label:"Read again", run:loadAtlas}]});
   if (at("#events")) return show({title:"Events", items:[
-    {label:"Back to normal time", main:true, run:() => activateEvent("live")},
+    {label:"Back to live time", main:true, run:() => activateEvent("live")},
     {label:"Clear search and filters", run:() => { S.evState = "all"; $("evCat").value = "all"; $("evSearch").value = ""; drawEvents(); }},
     {label:"Read again", run:loadEvents}]});
   if (at("#home")) return show({title:"Home", items:[

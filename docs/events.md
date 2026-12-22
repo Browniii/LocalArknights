@@ -12,7 +12,7 @@ An event is a limited-time story or mode. Only the host can switch, and it switc
 
 **4. Close the game and open it again.** The event is on the home screen, with its banner and free packs.
 
-**To go back:** open **Events** and press **Back to normal time**. Then open the game again.
+**To go back:** open **Events** and press **Back to live time**. Then open the game again.
 
 ## What the words mean
 

@@ -35,9 +35,9 @@ def scrub(text):
 # (which log, pattern, how bad, what happened, what to do)
 PROBLEMS = [
     ("server", r"Port \d+ (?:was|is) already in use|Address already in use|BindException", "bad",
-     "Another program is using a port the server needs.", "Close other copies of the server, then press START in the launcher."),
+     "Another program is using a port the server needs.", "Close other copies of the server, then close and open LocalArknights again."),
     ("server", r"Communications link failure|CannotGetJdbcConnection|Access denied for user", "bad",
-     "The server cannot reach its database.", "Stop everything in the launcher and press START again."),
+     "The server cannot reach its database.", "Close and open LocalArknights again."),
     ("server", r"OutOfMemoryError", "bad", "The server ran out of memory.", "Restart it from the launcher."),
     ("server", r"Save backup failed|No space left|not enough space", "bad",
      "A save backup could not be written.", "Make room on the disk. Nothing was changed."),
@@ -55,8 +55,8 @@ PROBLEMS = [
     ("proxy", r"(?i)client does not trust|certificate unknown|TLS handshake failed", "warn",
      "A device does not trust the server's certificate.", "Install the certificate on that device again."),
     ("proxy", r"(?i)address already in use|error while attempting to bind", "bad",
-     "The connection helper could not start: its port is taken.", "Close other copies, then press START again."),
-    ("proxy", r"(?i)Traceback|Addon error", "warn", "The connection helper hit an error.",
+     "The local proxy could not start: its port is taken.", "Close other copies, then close and open LocalArknights again."),
+    ("proxy", r"(?i)Traceback|Addon error", "warn", "The local proxy hit an error.",
      "If the game cannot connect, restart from the launcher."),
     ("tunnel", r"(?i)\bERR\b.*(?:connection|register|dial)", "warn", "The friends tunnel lost its connection.",
      "It retries by itself. If friends cannot join, restart the launcher."),
@@ -115,12 +115,12 @@ def home_routes(logs, read_cfg, port_open, running_programs, read_clients, load_
         server = cfg.get("server", {})
         programs = running_programs()
         db = port_open(int(cfg.get("database", {}).get("port", 3306)))
-        add("database", "Database", "ok" if db else "bad", "Running." if db else "Off. Press START in the launcher.")
+        add("database", "MySQL database", "ok" if db else "bad", "Running." if db else "Off. Open LocalArknights and wait for Ready.")
         up = port_open(int(server.get("http", 10029)))
-        add("server", "Game server", "ok" if up else "bad", "Running." if up else "Off. Press START in the launcher.")
+        add("server", "Game server", "ok" if up else "bad", "Running." if up else "Off. Open LocalArknights and wait for Ready.")
         helper = "mitmdump.exe" in programs
-        add("proxy", "Connection helper", "ok" if helper else "bad",
-            "Running." if helper else "Off, so the game cannot reach this server. Press START in the launcher.")
+        add("proxy", "Local proxy", "ok" if helper else "bad",
+            "Running." if helper else "Off, so the game cannot reach this server. Open LocalArknights and wait for Ready.")
         clients = read_clients()
         has_game = clients["cnExists"] or clients["enExists"]
         add("game", "Game on this PC", "ok" if has_game else "warn",
@@ -128,15 +128,15 @@ def home_routes(logs, read_cfg, port_open, running_programs, read_clients, load_
         timer = cfg.get("timer", {})
         ts = str(timer.get("set_server_time", "-1"))
         if ts == "-1":
-            add("clock", "Server clock", "ok", "Real time.")
+            add("clock", "Server time", "ok", "Real time.")
         else:
             events = load_events()
             event = next((e for e in events if e.get("id") == timer.get("event_id")), None) or next(
                 (e for e in events if str(e.get("ts")) == ts), None)
             if event:
-                add("clock", "Server clock", "ok", f"Set for the event: {event.get('nameEn', event['id'])}.")
+                add("clock", "Server time", "ok", f"Set for the event: {event.get('nameEn', event['id'])}.")
             else:
-                add("clock", "Server clock", "warn", "Set to a date by hand. Daily things may look odd.", "clock")
+                add("clock", "Server time", "warn", "Set to a date by hand. Daily things may look odd.", "clock")
         if not server.get("storyAtlasUnlock", True):
             add("story", "Story operators", "warn", "Clearing stories gives no operators right now.", "story")
         free = shutil.disk_usage(root).free / 1e9

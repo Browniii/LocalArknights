@@ -103,10 +103,10 @@ namespace LocalArknightsLauncher
             alone.Text = T("Play by myself", "自己玩");
             alone.Click += (s, e) => { Mode = "HOST"; DialogResult = DialogResult.OK; };
             Controls.Add(alone);
-            Controls.Add(new Label { Text = T("The game world runs on your own PC. Nobody else can join unless you invite them.", "游戏世界在你自己的电脑上运行。除非你邀请，否则别人进不来。"), Location = new Point(20, 112), Size = new Size(520, 44), ForeColor = Look.Soft });
+            Controls.Add(new Label { Text = T("Your own PC runs the private server. Nobody else can join unless you invite them.", "游戏世界在你自己的电脑上运行。除非你邀请，否则别人进不来。"), Location = new Point(20, 112), Size = new Size(520, 44), ForeColor = Look.Soft });
 
             Controls.Add(new Label { Text = T("Join a friend", "加入朋友"), Font = new Font("Segoe UI", 12f, FontStyle.Bold), Location = new Point(20, 184), Size = new Size(520, 26), ForeColor = Look.Yellow });
-            Controls.Add(new Label { Text = T("Your friend's PC runs the game world. You only need their link.", "游戏世界在朋友的电脑上运行。你只需要他的链接。"), Location = new Point(20, 212), Size = new Size(520, 24), ForeColor = Look.Soft });
+            Controls.Add(new Label { Text = T("Your friend's PC runs the private server. You only need their invite link.", "游戏世界在朋友的电脑上运行。你只需要他的链接。"), Location = new Point(20, 212), Size = new Size(520, 24), ForeColor = Look.Soft });
             var url = new TextBox { Text = currentUrl, Location = new Point(20, 246), Size = new Size(520, 30), Font = new Font("Segoe UI", 12f), BackColor = Look.Field, ForeColor = Look.Fg, BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(url);
             var join = Look.Flat(20, 292, 240, 40, false);
@@ -161,7 +161,7 @@ namespace LocalArknightsLauncher
         private string publicUrl;
 
         private Button btnPlay, btnGlobal, btnChina, btnLang;
-        private Label lblMode, lblStatus;
+        private Label lblMode, lblStatus, lblParts;
         private FlowLayoutPanel links;
         private Panel details;
         private TextBox txtLog;
@@ -260,7 +260,12 @@ namespace LocalArknightsLauncher
             btnChina = Look.Flat(324, 232, 160, 36, false);
             btnChina.Click += (s, e) => Pick("CN");
 
-            lblStatus = new Label { Location = new Point(32, 284), Size = new Size(576, 88), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f) };
+            lblStatus = new Label { Location = new Point(32, 276), Size = new Size(576, 76), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 12f) };
+
+            lblParts = new Label { Location = new Point(20, 354), Size = new Size(600, 20), TextAlign = ContentAlignment.MiddleCenter, ForeColor = Look.Soft, Font = new Font("Segoe UI", 8.5f) };
+            var parts = new System.Windows.Forms.Timer { Interval = 3000 };
+            parts.Tick += (s, e) => Task.Run(() => Parts());
+            parts.Start();
 
             links = new FlowLayoutPanel { Location = new Point(20, 388), Size = new Size(600, 40), WrapContents = false };
             if (Host)
@@ -280,13 +285,13 @@ namespace LocalArknightsLauncher
             details.Controls.Add(txtLog);
             details.Controls.Add(restart);
 
-            Controls.AddRange(new Control[] { lblMode, btnLang, btnPlay, btnGlobal, btnChina, lblStatus, links, details });
+            Controls.AddRange(new Control[] { lblMode, btnLang, btnPlay, btnGlobal, btnChina, lblStatus, lblParts, links, details });
             words[0] = () =>
             {
-                lblMode.Text = Host ? T("Your own game world", "你自己的游戏世界") : T("Playing with a friend: ", "和朋友一起玩：") + joinUrl;
+                lblMode.Text = Host ? T("Private server on this PC", "本机私人服务器") : T("Friend's private server: ", "朋友的私人服务器：") + joinUrl;
                 btnLang.Text = T("中文", "EN");
-                btnGlobal.Text = T("Global game", "国际服");
-                btnChina.Text = T("China game", "国服");
+                btnGlobal.Text = T("Global (EN)", "国际服 (EN)");
+                btnChina.Text = T("China (CN)", "国服 (CN)");
                 restart.Text = T("Restart server", "重启服务器");
                 lblStatus.Text = statusText == null ? "" : statusText();
             };
@@ -317,6 +322,20 @@ namespace LocalArknightsLauncher
         private void Status(Func<string> text)
         {
             Ui(() => { statusText = text; lblStatus.Text = text(); });
+        }
+
+        /// <summary>The real parts and whether each one runs. Somebody new can ignore this row.</summary>
+        private void Parts()
+        {
+            Func<bool, string> on = up => up ? T("on", "运行中") : T("off", "未运行");
+            Process proxy = proxyProc;
+            bool proxyUp = false;
+            try { proxyUp = proxy != null && !proxy.HasExited; } catch (Exception) { }
+            string text = T("Local proxy: ", "本地代理：") + on(proxyUp);
+            if (Host)
+                text = T("MySQL database: ", "MySQL 数据库：") + on(IsPortOpen(3306)) + "   |   " + T("Game server: ", "游戏服务器：") + on(IsPortOpen(10029))
+                    + "   |   " + text + "   |   Cloudflare Tunnel: " + (publicUrl != null ? T("on", "运行中") : T("off", "未运行"));
+            Ui(() => lblParts.Text = text);
         }
 
         private void SetReady(bool now)
@@ -430,11 +449,11 @@ namespace LocalArknightsLauncher
 
         private void LetFriendsJoin()
         {
-            if (MessageBox.Show(this, T("Let friends join over the internet? Your game world gets a public address, and only people with your invite link can make an account. LocalArknights will restart.",
+            if (MessageBox.Show(this, T("Let friends join over the internet? Your server gets a public address (Cloudflare Tunnel), and only people with your invite link can make an account. LocalArknights will restart.",
                                         "让朋友通过网络加入吗？你的游戏世界会得到一个公开地址，只有拿到邀请链接的人能注册。LocalArknights 会重新启动。"),
                                 "LocalArknights", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             SetReady(false);
-            Status(() => T("Getting the part that lets friends in...", "正在下载让朋友加入所需的组件……"));
+            Status(() => T("Downloading Cloudflare Tunnel, the part that lets friends in...", "正在下载让朋友加入所需的组件……"));
             Task.Run(() =>
             {
                 try
@@ -661,7 +680,7 @@ namespace LocalArknightsLauncher
             StartTunnel();
 
             // 2. Server
-            Status(() => T("Starting your game world (about a minute)...", "正在启动你的游戏世界（大约一分钟）……"));
+            Status(() => T("Starting the database and game server (about a minute)...", "正在启动数据库和游戏服务器（大约一分钟）……"));
             StartServerOnly();
             if (!IsPortOpen(10029)) { Broken("The server did not start."); return; }
 
@@ -819,7 +838,7 @@ namespace LocalArknightsLauncher
         {
             if (!ready) return;                 // starting up, or already being restarted
             SetReady(false);                    // so the watcher leaves it alone
-            Status(() => T("Restarting your game world...", "正在重启你的游戏世界……"));
+            Status(() => T("Restarting the game server...", "正在重启游戏服务器……"));
             Log("Restarting LocalArknights server...");
             KillProc(ref serverProc);
             Thread.Sleep(1000);
@@ -962,7 +981,7 @@ namespace LocalArknightsLauncher
                             f.ShowInTaskbar = false;
                             f.Show();
                             if (state == "ready") f.Ready(); else f.Asleep();
-                            f.Retext();
+                            f.Retext(); f.Parts();
                             Application.DoEvents();
                             using (var bmp = new Bitmap(f.Width, f.Height))
                             {

@@ -56,8 +56,8 @@
         "cn": "服主：在GM面板的 Events 页面选择活动，然后重启游戏。"
       },
       {
-        "en": "Host: press Back to normal time to go back. Everyone keeps their progress.",
-        "cn": "服主：点击 Back to normal time 即可恢复，所有人的进度都会保留。"
+        "en": "Host: press Back to live time to go back. Everyone keeps their progress.",
+        "cn": "服主：点击 Back to live time 即可恢复，所有人的进度都会保留。"
       }
     ]
   }
