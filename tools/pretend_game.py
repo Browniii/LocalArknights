@@ -68,8 +68,7 @@ def check(char_id, form, elite, level, skill, skill_level, mastery, equip):
         e = EQUIPS.get(equip)
         if e is None or e["charId"] not in (char_id, form):
             raise GameDataException(f"{who} has no module {equip}")
-        if (elite, level) < (phase(e["unlockEvolvePhase"]), e["unlockLevel"]):
-            raise GameDataException(f"{who} does not satisfy the unlock of module {equip}")
+        # BattleDataConverter._ConvertInternal only logs an error (does not throw) if a module's unlock level isn't met
 
 
 class Game:

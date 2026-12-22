@@ -623,7 +623,7 @@ namespace LocalArknightsLauncher
                     bool proxyDown = proxyProc != null && proxyProc.HasExited;
                     bool serverDown = Host && ready && !IsPortOpen(10029);
                     if (ready && Updater.GameRunning() && !LinkUp) NotLinked();
-                    if (Host && phoneProxy && proxyProc == null && PhoneRule()) StartPhoneProxy();
+                    if (Host && phoneProxy && proxyProc == null && PhoneRule() && !IsPortOpen(8080)) StartPhoneProxy();
                     if (proxyDown || serverDown)
                     {
                         if (++repairs > 3) { Broken(proxyDown ? "The proxy keeps stopping." : "The server keeps stopping."); continue; }
@@ -687,7 +687,8 @@ namespace LocalArknightsLauncher
             if (!IsPortOpen(10029)) { Broken("The server did not start."); return; }
 
             // 3. Proxy for phones on the Wi-Fi (:8080) if enabled. This PC's game gets its own with PLAY (GameLink).
-            if (phoneProxy && PhoneRule()) StartPhoneProxy();
+            if (phoneProxy && IsPortOpen(8080)) Log("[3/4] Phone proxy is already running on :8080.");
+            else if (phoneProxy && PhoneRule()) StartPhoneProxy();
             else Log(phoneProxy ? "[3/4] The phone proxy starts after you press PLAY for the first time." : "[3/4] Phone proxy is off.");
 
             // 3b. Optional private VLESS-WS bridge (only if you set up runtime\sing-box yourself).
@@ -722,6 +723,11 @@ namespace LocalArknightsLauncher
         private void StartPhoneProxy()
         {
             KillProc(ref proxyProc);
+            if (IsPortOpen(8080))
+            {
+                Log("[3/4] Phone proxy is already running on :8080.");
+                return;
+            }
             // phone_guard first: tunnels of the phone bridge may only reach game addresses
             proxyProc = Keep(StartBg(mitmdumpExe, string.Format("--mode regular@0.0.0.0:8080 --set rawtcp=false -s \"{0}\" -s \"{1}\"", Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, phoneLogPath));
             Log("[3/4] Phone proxy active on :8080.");

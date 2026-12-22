@@ -92,10 +92,13 @@ class StageLevelCapTest {
             assertTrue(skill >= -1 && skill < defs.size(), what + ": skill " + skill);
             assertFalse(skill == -1 && !defs.isEmpty(), what + ": has skills but none picked");
             int[] s = StageLevelCap.skillNeeds(defs, skill);
-            int[] e = StageLevelCap.equipNeeds(picker.getString("currentEquip"));
-            for (int[] need : List.of(s, e)) {
-                assertTrue(at[0] > need[0] || at[0] == need[0] && at[1] >= need[1],
-                        what + ": E" + at[0] + " Lv" + at[1] + " but the pick needs E" + need[0] + " Lv" + need[1]);
+            assertTrue(at[0] > s[0] || at[0] == s[0] && at[1] >= s[1],
+                    what + ": E" + at[0] + " Lv" + at[1] + " but the picked skill needs E" + s[0] + " Lv" + s[1]);
+            // Modules do not throw in BattleDataConverter; only the operator's own node.currentEquip must fit
+            if (picker == node) {
+                int[] e = StageLevelCap.equipNeeds(picker.getString("currentEquip"));
+                assertTrue(at[0] > e[0] || at[0] == e[0] && at[1] >= e[1],
+                        what + ": E" + at[0] + " Lv" + at[1] + " but node.currentEquip needs E" + e[0] + " Lv" + e[1]);
             }
         }
     }
@@ -209,9 +212,15 @@ class StageLevelCapTest {
         assertNotNull(troop);
         assertEquals(troopBefore, user.getJSONObject("troop").toJSONString(), "the save must keep the real operators");
 
-        // the real game keeps the picks it sent and ignores a squad in the reply, so those are what must be legal
+        // the real game keeps the picks it sent and ignores a squad in the reply, so skills must stay legal
         JSONObject amiya = troop.getJSONObject("chars").getJSONObject("2");
         assertLegal("Amiya in 3-1", amiya, request.getJSONObject("squad").getJSONArray("slots").getJSONObject(0));
+        // Amiya S3 holds at E2 Lv1 (not E2 Lv50 for her module); module is disabled in the battle copy
+        assertEquals(2, amiya.getIntValue("evolvePhase"));
+        assertEquals(1, amiya.getIntValue("level"));
+        assertEquals("uniequip_001_amiya", amiya.getString("currentEquip"));
+        assertEquals(1, amiya.getJSONObject("equip").getJSONObject("uniequip_002_amiya").getIntValue("locked"));
+        assertEquals(0, amiya.getJSONObject("equip").getJSONObject("uniequip_002_amiya").getIntValue("level"));
         assertFalse(troop.containsKey("squads"));
         JSONObject chen = troop.getJSONObject("chars").getJSONObject("10");
         assertEquals(0, chen.getIntValue("evolvePhase"));
@@ -224,6 +233,18 @@ class StageLevelCapTest {
         JSONObject shown = reply.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop");
         assertEquals(JSON.parseObject(troopBefore).getJSONObject("chars"), JSON.parse(shown.getString("chars")));
         assertNull(StageLevelCap.takeSent(user));
+    }
+
+    @Test
+    void moduleDoesNotHoldBackOperatorOnSkillOne() {
+        JSONObject ch = maxed("char_336_folivo", null, 0, "uniequip_002_folivo");
+        JSONObject slot = JSON.parseObject("{\"charInstId\":336,\"skillIndex\":0,\"currentEquip\":\"uniequip_002_folivo\"}");
+        assertTrue(StageLevelCap.lower(ch, slot, new int[]{0, 40}));
+        assertEquals(0, ch.getIntValue("evolvePhase"));
+        assertEquals(40, ch.getIntValue("level"));
+        assertEquals("uniequip_001_folivo", ch.getString("currentEquip"));
+        assertEquals(1, ch.getJSONObject("equip").getJSONObject("uniequip_002_folivo").getIntValue("locked"));
+        assertEquals(0, ch.getJSONObject("equip").getJSONObject("uniequip_002_folivo").getIntValue("level"));
     }
 
     @Test

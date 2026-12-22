@@ -16,7 +16,9 @@ import java.util.regex.Pattern;
  *
  * The game refuses to start a battle ("does not satisfy the unlockCond of skill ...") when an operator's elite or
  * level is too low for the skill picked in the squad. It keeps the picks it sent and ignores a squad in the reply
- * (seen in the real game), so picks can't be swapped: an operator is only lowered as far as its skill and module allow.
+ * (seen in the real game), so skill picks can't be swapped: an operator is only lowered as far as its skill allows.
+ * Modules do not throw in BattleDataConverter, so modules above the lowered level are disabled in the battle copy
+ * instead of holding the operator's level up.
  */
 public final class StageLevelCap {
 
@@ -98,7 +100,9 @@ public final class StageLevelCap {
     }
 
     /**
-     * Lowers one operator in place, as far as the skill and module picked in its squad slot allow. Returns false, changing nothing, if it is not above the cap.
+     * Lowers one operator in place, as far as the skill picked in its squad slot allows. Modules above the lowered
+     * level are disabled in the battle copy rather than raising the floor. Returns false, changing nothing, if it is
+     * not above the cap.
      */
     public static boolean lower(JSONObject ch, JSONObject slot, int[] cap) {
         String charId = ch.getString("charId");
@@ -126,7 +130,6 @@ public final class StageLevelCap {
                 ? processArray.charDef(form).getJSONArray("skills") : def.getJSONArray("skills");
 
         target = max(target, skillNeeds(skillDefs, pick.getInteger("skillIndex")));
-        target = max(target, equipNeeds(pick.getString("currentEquip")));
         int[] now = {ch.getIntValue("evolvePhase"), ch.getIntValue("level")};
         if (compare(now, target) <= 0) {
             return false;
@@ -155,6 +158,16 @@ public final class StageLevelCap {
         }
         if (compare(equipNeeds(node.getString("currentEquip")), target) > 0) {
             node.put("currentEquip", basicEquip(node));
+        }
+        JSONObject equips = node.getJSONObject("equip");
+        if (equips != null) {
+            for (String eqId : equips.keySet()) {
+                JSONObject eq = equips.getJSONObject(eqId);
+                if (eq != null && compare(equipNeeds(eqId), target) > 0) {
+                    eq.put("locked", 1);
+                    eq.put("level", 0);
+                }
+            }
         }
         return true;
     }
