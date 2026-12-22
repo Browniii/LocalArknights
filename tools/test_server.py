@@ -49,7 +49,7 @@ class Env:
         self.http = 10091 + 10 * a.slot
         self.mysql = 3316 + 10 * a.slot
         self.slot = a.slot
-        self.jar = pathlib.Path(a.jar) if a.jar else HERE / "target" / "hypergryph-v 0.5.3.0 Beta.jar"
+        self.jar = pathlib.Path(a.jar) if a.jar else max((HERE / "target").glob("hypergryph-*.jar"), key=lambda p: p.stat().st_mtime)
         self.pids = self.dir / "pids.json"
 
     def prepare(self):
