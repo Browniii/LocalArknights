@@ -6,7 +6,7 @@ import com.hypergryph.arknights.core.file.IOTools;
 
 /**
  * 跳过新手教程：把所有引导剧情 (obt/guide/*、obt/tutorial/*、序章 obt/main/level_main_00-*) 标记为已读，
- * 并把序章关卡 main_00-01 ~ main_00-11 标记为三星通关、解锁 main_01-01。
+ * 并把序章关卡 main_00-01 ~ main_00-11 标记为三星通关、解锁 main_01-01、把主线进度推进到 1-1。
  * 改完需要玩家重新登录（syncData 重新下发存档）。
  */
 public final class TutorialSkip {
@@ -72,6 +72,14 @@ public final class TutorialSkip {
         }
         if (!stages.containsKey("main_01-01")) {
             stages.put("main_01-01", newStage("main_01-01"));
+        }
+
+        // 序章过后主线进度应指向 1-1（和正常通关时 quest 推进的结果一致），否则地图停在教学关。
+        // 只前进、不回退：已经打到更后面的账号保持不动。
+        String msp = status.getString("mainStageProgress");
+        if (msp == null || msp.isEmpty() || !msp.startsWith("main_") || msp.compareTo("main_01-01") < 0) {
+            status.put("mainStageProgress", "main_01-01");
+            changed++;
         }
         return changed;
     }
