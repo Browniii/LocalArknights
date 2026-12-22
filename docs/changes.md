@@ -19,7 +19,7 @@ The original is [loongling/LocalArknights](https://github.com/loongling/LocalArk
 | Recruitment gives only 1-star robots | Works | The host can turn it off in Settings |
 | Stage level cap | Works | Not for a friend's support unit |
 | Game data follows game updates | Works | Big updates can need a new version |
-| Old events that need files | Partly | Only if the game takes them through its own download |
+| Old events that need files | Not possible | Tested with the real game: it only takes a file list signed by the game's maker. Their stories stay readable |
 | Reclamation Algorithm | Partly | The newer one is in the China game only. The older one stops after the practice game |
 | Stronghold Protocol | China only | By loongling |
 | Integrated Strategies | Partly | By loongling. #6 is hidden in the Global game until it is there |

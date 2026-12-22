@@ -25,4 +25,4 @@ An event is a limited-time story or mode. Only the host can switch, and it switc
 
 The China game and the Global game do not have the same events. Each card shows both.
 
-"Needs files" is not something you can fix yourself. Please do not copy files into the game.
+"Needs files" cannot be fixed. The game checks that its file list is signed by the game's maker, so the server cannot send the old files back. Please do not copy files into the game.
