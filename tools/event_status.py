@@ -23,7 +23,7 @@ SHARED_PAGE = {"APRIL_FOOL": "actfun", "MULTIPLAY_V3": "multiv3", "VEC_BREAK_V2"
 # Events the catalog did not list
 EXTRA = {"act46sre": "unarchived", "act47sre": "unarchived", "act3autochess": "special_mode"}
 # Wiki names that don't line up with the game's start date (None: the wiki list has no row for it)
-WIKI_NAME = {"act17d0": "Operation Originium Dust", "act2switch": None}
+WIKI_NAME = {"act17d0": "Operation Originium Dust", "act42d0": "Design of Strife", "act2switch": None}
 # Il Siracusano's city map stops are talk only: no game ships a map file for them
 NO_MAP = re.compile(r"^activities/act21side/mission/.*_m$")
 BANNER_TYPES = {"SINGLE", "LIMITED", "LINKAGE", "ATTAIN", "CLASSIC_ATTAIN"}
@@ -280,7 +280,39 @@ def build(catalog, games):
     for e in catalog:
         if e["category"] != "cc" and not e["en"]["dated"] and e["cn"]["start"] > newest and e["en"]["status"] != "Full":
             e["en"]["note"] = "not on EN yet"
+    what_is_on(catalog, t)
     return catalog
+
+
+def what_is_on(catalog, t):
+    """What opening the event really switches on, per region (the GM panel's checklist)."""
+    def table(*path):
+        with open(os.path.join(DATA, *path), encoding="utf-8-sig") as f:
+            return json.load(f)
+    act = table("excel", "activity_table.json")
+    shops = {k for k, v in table("shop", "templateShop.json").items() if v.get("shopGroup")}
+    packs = table("shop", "EventPacks.json")["events"]
+    missions = {m.get("missionGroup") for m in act["missionData"]}
+    gift_types = {"LOGIN_ONLY", "CHECKIN_ONLY"}
+    for e in catalog:
+        info = t.basic.get(e["id"])
+        switch_only = bool(info) and info.get("type") == "SWITCH_ONLY"
+        gifts = switch_only or bool(info) and any(
+            o.get("type") in gift_types and info["startTime"] - DAY <= o["startTime"] < info["endTime"]
+            for o in t.basic.values())
+        for region in ("cn", "en"):
+            v = e[region]
+            page = v["status"] == "Full"
+            v["on"] = dict(
+                page=page,
+                stages=v["status"] in ("Full", "Archive") and not switch_only,
+                missions=page and e["id"] in missions,
+                shop=page and "shop_" + e["id"] in shops,
+                banner=bool(e.get("banners")),
+                packs=e["id"] in packs and v.get("note") != "not on EN yet",
+                skins=True,  # the outfit store always lists every outfit
+                gifts=bool(gifts) and v["status"] != "Needs files",
+                announcement=True)
 
 
 def main():

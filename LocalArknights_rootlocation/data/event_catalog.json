@@ -25,7 +25,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1630472340,
@@ -37,7 +48,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -65,7 +87,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1726772400,
@@ -77,7 +110,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -105,7 +149,18 @@
       "missing": [
         "event page",
         "18 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1726261200,
@@ -117,7 +172,18 @@
       "missing": [
         "event page",
         "18 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -145,7 +211,18 @@
       "missing": [
         "event page",
         "19 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1694811600,
@@ -157,7 +234,18 @@
       "missing": [
         "event page"
       ],
-      "note": "rerun"
+      "note": "rerun",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -185,7 +273,18 @@
       "missing": [
         "event page",
         "19 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1796065200,
@@ -194,7 +293,18 @@
       "stop_at": 1796896740,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -222,7 +332,18 @@
       "missing": [
         "event page",
         "19 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1795572000,
@@ -231,7 +352,18 @@
       "stop_at": 1796032740,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -259,7 +391,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1742331600,
@@ -271,7 +414,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -299,7 +453,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1771448400,
@@ -311,7 +476,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -337,7 +513,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1680894000,
@@ -349,7 +536,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -372,7 +570,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Needs files",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -381,7 +590,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Needs files",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -404,7 +624,18 @@
       "stop_at": 1713057407,
       "dated": true,
       "status": "Needs files",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1712452607,
@@ -413,7 +644,18 @@
       "stop_at": 1713057407,
       "dated": false,
       "status": "Needs files",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -436,7 +678,18 @@
       "stop_at": 1740187007,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1739582207,
@@ -445,7 +698,18 @@
       "stop_at": 1740187007,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -468,7 +732,18 @@
       "stop_at": 1756603007,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1755998207,
@@ -477,7 +752,18 @@
       "stop_at": 1756603007,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -500,7 +786,18 @@
       "stop_at": 1783905407,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1783300607,
@@ -509,7 +806,18 @@
       "stop_at": 1783905407,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -532,7 +840,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -541,7 +860,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -564,7 +894,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -573,7 +914,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -596,7 +948,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -605,7 +968,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -628,7 +1002,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -637,7 +1022,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -660,7 +1056,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -669,7 +1076,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -692,7 +1110,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -701,7 +1130,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -724,7 +1164,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -733,7 +1184,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -756,7 +1218,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -765,7 +1238,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -788,7 +1272,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -797,7 +1292,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -820,7 +1326,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -829,7 +1346,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -852,7 +1380,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -861,7 +1400,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -884,7 +1434,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -893,7 +1454,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -916,7 +1488,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -925,7 +1508,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -948,7 +1542,18 @@
       "stop_at": 1701998207,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1701393407,
@@ -957,7 +1562,18 @@
       "stop_at": 1701998207,
       "dated": false,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -982,7 +1598,18 @@
       "status": "Story only",
       "missing": [
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1775023200,
@@ -994,7 +1621,18 @@
       "missing": [
         "event page",
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1020,7 +1658,18 @@
       "status": "Story only",
       "missing": [
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1743501600,
@@ -1032,7 +1681,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1057,7 +1717,18 @@
       "status": "Story only",
       "missing": [
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1711965600,
@@ -1069,7 +1740,18 @@
       "missing": [
         "event page",
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1094,7 +1776,18 @@
       "status": "Story only",
       "missing": [
         "4 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1680343200,
@@ -1106,7 +1799,18 @@
       "missing": [
         "event page",
         "4 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1131,7 +1835,18 @@
       "status": "Story only",
       "missing": [
         "3 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1648807200,
@@ -1143,7 +1858,18 @@
       "missing": [
         "event page",
         "3 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1169,7 +1895,18 @@
       "missing": [
         "event page",
         "1 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1617271200,
@@ -1181,7 +1918,18 @@
       "missing": [
         "event page",
         "1 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1206,7 +1954,18 @@
       "status": "Story only",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1585735200,
@@ -1217,7 +1976,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1242,7 +2012,18 @@
       "stop_at": 1797361199,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": true,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1796810400,
@@ -1255,7 +2036,18 @@
         "event page",
         "17 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1280,7 +2072,18 @@
       "stop_at": 1795287599,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": true,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1794736800,
@@ -1293,7 +2096,18 @@
         "event page",
         "23 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1321,7 +2135,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1792144800,
@@ -1334,7 +2159,18 @@
         "event page",
         "17 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1360,7 +2196,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1789120800,
@@ -1373,7 +2220,18 @@
         "event page",
         "17 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1401,7 +2259,18 @@
       "missing": [
         "event page",
         "25 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1786788000,
@@ -1414,7 +2283,18 @@
         "event page",
         "25 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1442,7 +2322,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1790301600,
@@ -1454,7 +2345,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1482,7 +2384,18 @@
       "missing": [
         "event page",
         "25 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1785549600,
@@ -1494,7 +2407,18 @@
       "missing": [
         "event page",
         "25 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -1522,7 +2446,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1782871200,
@@ -1534,7 +2469,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1562,7 +2508,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1766700000,
@@ -1574,7 +2531,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1600,7 +2568,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1750759200,
@@ -1612,7 +2591,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1638,7 +2628,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1708596000,
@@ -1650,7 +2651,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1676,7 +2688,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1692352800,
@@ -1688,7 +2711,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1714,7 +2748,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1673344800,
@@ -1726,7 +2771,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1752,7 +2808,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1660816800,
@@ -1764,7 +2831,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1790,7 +2868,18 @@
       "status": "Needs files",
       "missing": [
         "32 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1791280800,
@@ -1802,7 +2891,18 @@
       "missing": [
         "32 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1828,7 +2928,18 @@
       "status": "Needs files",
       "missing": [
         "32 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1772532000,
@@ -1839,7 +2950,18 @@
       "status": "Needs files",
       "missing": [
         "32 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1865,7 +2987,18 @@
       "status": "Needs files",
       "missing": [
         "32 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1747908000,
@@ -1876,7 +3009,18 @@
       "status": "Needs files",
       "missing": [
         "32 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1901,18 +3045,40 @@
       "status": "Story only",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
-      "ts": 1710788400,
-      "start": 1710781200,
-      "end": 1711969140,
-      "stop_at": 1711965540,
+      "ts": 1712084400,
+      "start": 1712077200,
+      "end": 1713265140,
+      "stop_at": 1713261540,
       "dated": true,
       "status": "Story only",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -1938,7 +3104,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1625205600,
@@ -1950,7 +3127,18 @@
       "missing": [
         "event page",
         "9 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -1975,7 +3163,18 @@
       "status": "Story only",
       "missing": [
         "27 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1772823600,
@@ -1986,7 +3185,18 @@
       "status": "Story only",
       "missing": [
         "27 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2011,7 +3221,18 @@
       "status": "Needs files",
       "missing": [
         "26 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1742464800,
@@ -2022,7 +3243,18 @@
       "status": "Needs files",
       "missing": [
         "26 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2048,7 +3280,18 @@
       "missing": [
         "event page",
         "12 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1715767200,
@@ -2060,7 +3303,18 @@
       "missing": [
         "event page",
         "12 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2087,7 +3341,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1612519200,
@@ -2098,7 +3363,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2121,7 +3397,18 @@
       "stop_at": 1793991599,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1793268000,
@@ -2134,7 +3421,18 @@
         "event page",
         "12 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2161,7 +3459,18 @@
       "status": "Story only",
       "missing": [
         "12 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1736028000,
@@ -2173,7 +3482,18 @@
       "missing": [
         "event page",
         "12 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2199,7 +3519,18 @@
       "missing": [
         "event page",
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1777131000,
@@ -2211,7 +3542,18 @@
       "missing": [
         "event page",
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2237,7 +3579,18 @@
       "missing": [
         "event page",
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1756375200,
@@ -2249,7 +3602,18 @@
       "missing": [
         "event page",
         "2 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2275,7 +3639,18 @@
       "missing": [
         "event page",
         "4 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1745681400,
@@ -2287,7 +3662,18 @@
       "missing": [
         "event page",
         "4 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2313,7 +3699,18 @@
       "missing": [
         "event page",
         "15 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1789898400,
@@ -2326,7 +3723,18 @@
         "event page",
         "15 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2352,7 +3760,18 @@
       "missing": [
         "event page",
         "18 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1786183200,
@@ -2365,7 +3784,18 @@
         "event page",
         "18 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2391,7 +3821,18 @@
       "missing": [
         "event page",
         "14 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1796144400,
@@ -2400,7 +3841,18 @@
       "stop_at": 1796637540,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2426,7 +3878,18 @@
       "missing": [
         "event page",
         "15 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1758794400,
@@ -2438,7 +3901,18 @@
       "missing": [
         "event page",
         "15 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2466,7 +3940,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1797534000,
@@ -2475,7 +3960,18 @@
       "stop_at": 1798106340,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": false,
+        "shop": true,
+        "banner": true,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2503,7 +3999,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1786647600,
@@ -2515,7 +4022,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2543,7 +4061,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1765479600,
@@ -2555,7 +4084,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2583,7 +4123,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1754593200,
@@ -2595,7 +4146,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2623,7 +4185,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1738954800,
@@ -2635,7 +4208,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2663,7 +4247,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1720551600,
@@ -2675,7 +4270,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2704,7 +4310,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1709060400,
@@ -2716,7 +4333,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2742,7 +4370,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1692730800,
@@ -2754,7 +4393,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2780,7 +4430,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1680289200,
@@ -2792,7 +4453,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -2818,7 +4490,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1676660400,
@@ -2830,7 +4513,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2856,7 +4550,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1660849200,
@@ -2868,7 +4573,18 @@
       "missing": [
         "event page",
         "10 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2894,7 +4610,18 @@
       "missing": [
         "event page",
         "6 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1649962800,
@@ -2906,7 +4633,18 @@
       "missing": [
         "event page",
         "6 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2932,7 +4670,18 @@
       "missing": [
         "event page",
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1645124400,
@@ -2944,7 +4693,18 @@
       "missing": [
         "event page",
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -2970,7 +4730,18 @@
       "missing": [
         "event page",
         "5 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1639076400,
@@ -2982,7 +4753,18 @@
       "missing": [
         "event page",
         "5 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3008,7 +4790,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1609840800,
@@ -3020,7 +4813,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3046,7 +4850,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1600927200,
@@ -3058,7 +4873,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3084,7 +4910,18 @@
       "missing": [
         "event page",
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1592474400,
@@ -3096,7 +4933,18 @@
       "missing": [
         "event page",
         "7 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3122,7 +4970,18 @@
       "missing": [
         "event page",
         "6 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1582624800,
@@ -3134,7 +4993,18 @@
       "missing": [
         "event page",
         "6 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3160,7 +5030,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1578520800,
@@ -3172,7 +5053,18 @@
       "missing": [
         "event page",
         "8 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3198,7 +5090,18 @@
       "missing": [
         "event page",
         "5 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1571133600,
@@ -3210,7 +5113,18 @@
       "missing": [
         "event page",
         "5 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3235,7 +5149,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1591290000,
@@ -3246,7 +5171,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3271,7 +5207,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1608930000,
@@ -3282,7 +5229,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3307,7 +5265,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1604610000,
@@ -3318,7 +5287,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3343,7 +5323,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1614978000,
@@ -3354,7 +5345,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3379,7 +5381,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1618592400,
@@ -3390,7 +5403,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3415,7 +5439,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1625086800,
@@ -3426,7 +5461,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3453,7 +5499,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1628355600,
@@ -3464,7 +5521,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3489,7 +5557,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1633726800,
@@ -3500,7 +5579,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3527,7 +5617,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1635530400,
@@ -3538,7 +5639,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3565,7 +5677,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1642885200,
@@ -3576,7 +5699,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3603,7 +5737,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1651870800,
@@ -3614,7 +5759,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3639,7 +5795,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1657314000,
@@ -3650,7 +5817,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3677,7 +5855,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1659819600,
@@ -3688,7 +5877,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3713,7 +5913,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1664053200,
@@ -3724,7 +5935,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3751,7 +5973,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1668794400,
@@ -3762,7 +5995,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3787,7 +6031,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1672866000,
@@ -3798,7 +6053,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3823,7 +6089,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1679518800,
@@ -3834,7 +6111,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -3861,7 +6149,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1674939600,
@@ -3872,7 +6171,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3899,7 +6209,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1686171600,
@@ -3910,7 +6231,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3935,7 +6267,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1689973200,
@@ -3946,7 +6289,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -3973,7 +6327,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1691269200,
@@ -3984,7 +6349,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4011,7 +6387,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1700686800,
@@ -4022,7 +6409,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4049,7 +6447,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1703883600,
@@ -4060,7 +6469,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4085,7 +6505,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1688032800,
@@ -4096,7 +6527,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4123,7 +6565,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1706734800,
@@ -4134,7 +6587,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4161,7 +6625,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1693893600,
@@ -4172,7 +6647,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4199,7 +6685,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1711573200,
@@ -4210,7 +6707,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4237,7 +6745,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1715806800,
@@ -4248,7 +6767,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4275,7 +6805,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1719694800,
@@ -4286,7 +6827,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4313,7 +6865,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1723755600,
@@ -4324,7 +6887,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4351,7 +6925,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1729890000,
@@ -4362,7 +6947,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4389,7 +6985,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1733950800,
@@ -4400,7 +7007,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4425,7 +7043,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1734721200,
@@ -4436,7 +7065,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4463,7 +7103,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1738357200,
@@ -4474,7 +7125,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4501,7 +7163,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1744837200,
@@ -4512,7 +7185,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4539,7 +7223,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1746824400,
@@ -4550,7 +7245,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4577,7 +7283,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1749848400,
@@ -4588,7 +7305,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4615,7 +7343,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1735259400,
@@ -4626,7 +7365,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4653,7 +7403,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1754082000,
@@ -4664,7 +7425,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4691,7 +7463,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1757106000,
@@ -4702,7 +7485,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4729,7 +7523,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1744005600,
@@ -4740,7 +7545,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4767,7 +7583,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1761771600,
@@ -4778,7 +7605,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4805,7 +7643,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1763758800,
@@ -4817,7 +7666,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4844,7 +7704,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1769893200,
@@ -4856,7 +7727,18 @@
       "missing": [
         "event page",
         "25 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4883,7 +7765,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1759971600,
@@ -4894,7 +7787,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4919,7 +7823,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1772823600,
@@ -4930,7 +7845,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -4957,7 +7883,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1777514400,
@@ -4969,7 +7906,18 @@
       "missing": [
         "event page",
         "24 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -4997,7 +7945,18 @@
       "missing": [
         "event page"
       ],
-      "note": "rerun"
+      "note": "rerun",
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1780106400,
@@ -5009,7 +7968,18 @@
       "missing": [
         "event page",
         "17 stage files"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -5036,7 +8006,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1766709000,
@@ -5047,7 +8028,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -5072,7 +8064,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1783364400,
@@ -5083,7 +8086,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -5110,7 +8124,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1792004400,
@@ -5121,7 +8146,18 @@
       "status": "Archive",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": true,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -5146,7 +8182,18 @@
       "status": "Needs files",
       "missing": [
         "event page"
-      ]
+      ],
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1797534000,
@@ -5155,7 +8202,18 @@
       "stop_at": 1798365540,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": true,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     }
   },
   {
@@ -5178,7 +8236,18 @@
       "stop_at": null,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": true,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1794132000,
@@ -5191,7 +8260,18 @@
         "event page",
         "10 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -5214,7 +8294,18 @@
       "stop_at": 1796151599,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1795298400,
@@ -5227,7 +8318,18 @@
         "event page",
         "24 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": false,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   },
   {
@@ -5252,7 +8354,18 @@
       "stop_at": 1798225199,
       "dated": true,
       "status": "Full",
-      "missing": []
+      "missing": [],
+      "on": {
+        "page": true,
+        "stages": true,
+        "missions": true,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     },
     "en": {
       "ts": 1797415200,
@@ -5265,7 +8378,18 @@
         "event page",
         "17 stage files"
       ],
-      "note": "not on EN yet"
+      "note": "not on EN yet",
+      "on": {
+        "page": false,
+        "stages": false,
+        "missions": false,
+        "shop": false,
+        "banner": true,
+        "packs": false,
+        "skins": true,
+        "gifts": false,
+        "announcement": true
+      }
     }
   }
 ]
