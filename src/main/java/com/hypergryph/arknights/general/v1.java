@@ -2,7 +2,6 @@ package com.hypergryph.arknights.general;
 
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
-import com.hypergryph.arknights.core.function.httpClient;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
@@ -30,25 +29,15 @@ public class v1 {
         return result;
     }
 
+    /** No text message is ever sent: the code the player types is the PIN of the account. */
     @RequestMapping({"/send_phone_code"})
-    public JSONObject sendSmsCode(@RequestBody JSONObject jsonBody, HttpServletRequest request) {
-        String clientIp = ArknightsApplication.getIpAddr(request);
-        ArknightsApplication.LOGGER.info("[/" + clientIp + "] 请求发送手机验证码 /general/v1/send_phone_code");
-        String account = jsonBody.getString("account");
-        JSONObject result;
-        if (ArknightsApplication.serverConfig.getJSONObject("server").getBooleanValue("captcha")) {
-            result = new JSONObject(true);
-            result.put("result", 4);
-            return result;
-        } else if (httpClient.sentSmsCode(account).getIntValue("code") == 200) {
-            result = new JSONObject(true);
-            result.put("result", 0);
-            return result;
-        } else {
-            result = new JSONObject(true);
-            result.put("result", 4);
-            return result;
-        }
+    public JSONObject sendSmsCode(HttpServletRequest request) {
+        ArknightsApplication.LOGGER.info("[/" + ArknightsApplication.getIpAddr(request) + "] /general/v1/send_phone_code");
+        JSONObject result = new JSONObject(true);
+        result.put("status", 0);
+        result.put("msg", "OK");
+        result.put("type", "A");
+        result.put("result", 0);
+        return result;
     }
-
 }

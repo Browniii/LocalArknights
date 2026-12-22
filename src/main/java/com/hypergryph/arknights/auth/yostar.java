@@ -109,7 +109,6 @@ public class yostar {
     public JSONObject SendCode(@RequestBody JSONObject sendCode, HttpServletRequest request, HttpServletResponse response) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[" + clientIp + "] /yostar/send-code");
-        LOGGER.info("YoStar SendCode " + sendCode);
 
         JSONObject result = new JSONObject(true);
         if (!ArknightsApplication.enableServer) {
@@ -138,7 +137,7 @@ public class yostar {
         CODES.put(normalize(account), new CodeEntry(code, System.currentTimeMillis() + CODE_TTL_MS));
 
         if (!mailerEnabled()) {
-            LOGGER.warn("[yostar/send-code] mailer 未启用，验证码仅记录在日志: {} -> {}", account, code);
+            LOGGER.info("[yostar/send-code] no mail server: the code the player types is the account's PIN");
             result.put("Code", 200);
             result.put("Msg", "OK");
             result.put("Data", new JSONObject());
@@ -228,7 +227,7 @@ public class yostar {
         String clientIp = ArknightsApplication.getIpAddr(request);
         String account = auth.getString("Account");
         String code = auth.getString("Code");
-        LOGGER.info("[" + clientIp + "] /yostar/get-auth " + YostarPin.normalize(account)); // never log the code: it is the PIN
+        LOGGER.info("[" + clientIp + "] /yostar/get-auth"); // never log the code: it is the PIN
 
         JSONObject result = new JSONObject(true);
         if (!ArknightsApplication.enableServer) {
@@ -238,17 +237,17 @@ public class yostar {
         if (viaMail && !verifyCode(account, code)) {
             return sdkError(result, "code is not match");
         }
-        // 没有邮件服务时：首次登录输入的验证码就是这个账号的 PIN，之后必须一致（见 YostarPin）
-        YostarPin.Result r = YostarPin.signIn(account, code, !viaMail, true);
+        // 没有邮件服务时：首次登录输入的验证码就是这个账号的 PIN，之后必须一致（见 AccountLogin）
+        AccountLogin.Result r = AccountLogin.signIn(account, viaMail ? null : code == null ? "" : code, AccountLogin.onHostPc(request), true);
         if (r.error != null) {
             return sdkError(result, r.error);
         }
         JSONObject data = new JSONObject();
         result.put("Code", 200);
         result.put("Msg", "OK");
-        data.put("UID", YostarPin.normalize(account));
-        data.put("Token", r.secret);
-        data.put("Account", YostarPin.normalize(account));
+        data.put("UID", r.name.name);
+        data.put("Token", r.name.token);
+        data.put("Account", r.name.name);
         result.put("Data", data);
         return result;
     }

@@ -46,13 +46,7 @@ public final class StoryAtlasHelper {
     }
 
     public static boolean isGlobalRequest(HttpServletRequest req) {
-        if (req == null) {
-            return false;
-        }
-        String h = req.getHeader("X-Lark-Host");
-        if (h == null || h.isEmpty()) h = req.getHeader("X-Forwarded-Host");
-        if (h == null || h.isEmpty()) h = req.getHeader("Host");
-        return h != null && h.toLowerCase(Locale.ROOT).contains("global");
+        return com.hypergryph.arknights.core.region.RegionContext.isGlobal(req);
     }
 
     public static synchronized JSONObject getCatalog() {

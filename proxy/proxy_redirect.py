@@ -13,6 +13,7 @@ import ipaddress
 import json
 import os
 import pathlib
+import secrets
 from urllib.parse import urlsplit
 
 from mitmproxy import ctx, http
@@ -230,11 +231,20 @@ def without_query(url: str) -> str:
     return url.split("?", 1)[0]
 
 
+HERE_FILE = pathlib.Path(os.environ.get("LARK_HERE_FILE") or ROOT / "runtime" / "here_mark.txt")
+
+
 class LocalArknightsRedirector:
     def __init__(self):
         self.scheme, self.host, self.port = load_target()
+        self.here = None
 
     def running(self):
+        # A word only this proxy and the server on this PC know. It marks requests of a game that runs on this
+        # PC itself, so the server can tell the host from friends, whose requests also arrive from this PC.
+        if self.host in ("127.0.0.1", "localhost", "::1"):
+            self.here = secrets.token_hex(24)
+            HERE_FILE.write_text(self.here, encoding="utf-8")
         # mitmdump's own flow lines print full addresses, login tokens included; ours below don't
         ctx.options.update(flow_detail=0)
         ctx.log.info(f"[LocalArknights] game traffic -> {self.scheme}://{self.host}:{self.port}")
@@ -261,6 +271,10 @@ class LocalArknightsRedirector:
             # The server tells Global from CN by the original host (it looks for "global").
             # X-Lark-Host survives Cloudflare; X-Forwarded-Host is kept for older servers.
             flow.request.headers["X-Lark-Host"] = orig_host
+            flow.request.headers.pop("X-Lark-Here", None)       # nobody can bring their own
+            mode = getattr(flow.client_conn, "proxy_mode", None)
+            if self.here and mode is not None and mode.type_name == "local":
+                flow.request.headers["X-Lark-Here"] = self.here
             flow.request.headers["X-Forwarded-Host"] = orig_host
             default_port = (self.scheme == "https" and self.port == 443) or (self.scheme == "http" and self.port == 80)
             flow.request.headers["Host"] = self.host if default_port else f"{self.host}:{self.port}"

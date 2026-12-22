@@ -19,7 +19,7 @@ public class orderIdDao {
             return null;
         }
         String sql = "SELECT order_id FROM orders WHERE secret = ? ORDER BY id DESC LIMIT 1";
-        List<String> list = ArknightsApplication.jdbcTemplate.queryForList(sql, String.class, secret);
+        List<String> list = ArknightsApplication.jdbcTemplate.queryForList(sql, String.class, owner(secret));
         return list.isEmpty() ? null : list.get(0);
     }
 
@@ -44,7 +44,7 @@ public class orderIdDao {
             return null;
         }
         String sql = "SELECT * FROM orders WHERE secret = ? ORDER BY id DESC LIMIT 1";
-        List<Map<String, Object>> list = ArknightsApplication.jdbcTemplate.queryForList(sql, secret);
+        List<Map<String, Object>> list = ArknightsApplication.jdbcTemplate.queryForList(sql, owner(secret));
         if (list.isEmpty()) {
             return null;
         }
@@ -63,7 +63,7 @@ public class orderIdDao {
             return result;
         }
         String sql = "SELECT * FROM orders WHERE secret = ? ORDER BY id ASC";
-        List<Map<String, Object>> list = ArknightsApplication.jdbcTemplate.queryForList(sql, secret);
+        List<Map<String, Object>> list = ArknightsApplication.jdbcTemplate.queryForList(sql, owner(secret));
         for (Map<String, Object> row : list) {
             if (row != null) {
                 result.add(new JSONObject(row));
@@ -89,13 +89,19 @@ public class orderIdDao {
             return 0;
         }
         String sql = "SELECT store_id FROM orders WHERE secret = ? ORDER BY id DESC LIMIT 1";
-        List<Integer> list = ArknightsApplication.jdbcTemplate.queryForList(sql, Integer.class, secret);
+        List<Integer> list = ArknightsApplication.jdbcTemplate.queryForList(sql, Integer.class, owner(secret));
         return list.isEmpty() || list.get(0) == null ? 0 : list.get(0);
+    }
+
+    /** Orders are kept by account: the secret changes with every sign-in, and both games share their orders. */
+    public static String owner(String secret) {
+        int uid = userDao.queryUidBySecret(secret);
+        return uid > 0 ? "uid:" + uid : secret;
     }
 
     public static int UpdateTable(String secret, String orderId, String goodId, int storeId, int price, String pName, int times, long create_time) {
         String sql = "INSERT INTO orders (secret, order_id, good_id, store_id, price, product_name, times, create_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        return ArknightsApplication.jdbcTemplate.update(sql, secret, orderId, goodId, storeId, price, pName, times, create_time);
+        return ArknightsApplication.jdbcTemplate.update(sql, owner(secret), orderId, goodId, storeId, price, pName, times, create_time);
     }
 
     public static int updateTimes(String order_id) {
@@ -131,7 +137,7 @@ public class orderIdDao {
         }
         int threshold = Math.max(1, requiredTimes);
         String sql = "DELETE FROM orders WHERE secret = ? AND (times IS NULL OR times < ?)";
-        return ArknightsApplication.jdbcTemplate.update(sql, secret, threshold);
+        return ArknightsApplication.jdbcTemplate.update(sql, owner(secret), threshold);
     }
 
     public static int insertTable() {

@@ -99,6 +99,12 @@ public class GlobalExceptionHandler {
             "/api/2/envelope"
     ));
 
+    @ExceptionHandler(com.hypergryph.arknights.core.region.SessionFilter.SignedOut.class)
+    public void signedOut(com.hypergryph.arknights.core.region.SessionFilter.SignedOut e, HttpServletResponse response) throws java.io.IOException {
+        LOGGER.info("[login] late save refused: {}", e.getMessage());
+        com.hypergryph.arknights.core.region.SessionFilter.refuse(response);
+    }
+
     @ExceptionHandler(NoHandlerFoundException.class)
     public Object handleNotFound(HttpServletRequest request, HttpServletResponse response, NoHandlerFoundException ex) {
         String uri = request.getRequestURI();

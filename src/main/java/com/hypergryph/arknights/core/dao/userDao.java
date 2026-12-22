@@ -17,12 +17,6 @@ public class userDao {
     public userDao() {
     }
 
-    public static String queryPhoneBySecret(String secret) {
-        String sql = "SELECT phone FROM account WHERE secret = ?";
-        List<String> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, String.class, secret);
-        return rows.isEmpty() ? null : rows.get(0);
-    }
-
     public static int queryUidBySecret(String secret) {
         String sql = "SELECT uid FROM account WHERE secret = ?";
         List<Integer> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, Integer.class, secret);
@@ -46,13 +40,6 @@ public class userDao {
         String sql = "SELECT * FROM account WHERE secret = ?";
         BeanPropertyRowMapper<Account> rowMapper = new BeanPropertyRowMapper(Account.class);
         Object[] params = new Object[] { secret };
-        return ArknightsApplication.jdbcTemplate.query(sql, params, rowMapper);
-    }
-
-    public static List<Account> queryAccountByPhone(String phone) {
-        String sql = "SELECT * FROM account WHERE phone = ?";
-        BeanPropertyRowMapper<Account> rowMapper = new BeanPropertyRowMapper(Account.class);
-        Object[] params = new Object[] { phone };
         return ArknightsApplication.jdbcTemplate.query(sql, params, rowMapper);
     }
 
@@ -84,22 +71,9 @@ public class userDao {
         return ArknightsApplication.jdbcTemplate.query(sql, params, rowMapper);
     }
 
-    public static List<Account> LoginAccount(String phone, String password) {
-        String sql = "SELECT * FROM account  WHERE `phone` = ? and `password` = ?";
-        BeanPropertyRowMapper<Account> rowMapper = new BeanPropertyRowMapper(Account.class);
-        Object[] params = new Object[]{phone, password};
-        return ArknightsApplication.jdbcTemplate.query(sql, params, rowMapper);
-    }
-
     public static int RegisterAccount(String phone, String password, String secret) {
         String sql = "INSERT INTO account (`phone`, `password`, `secret`, `user`, `mails`, `assistCharList`, `friend`, `ban`) VALUES (?, ?, ?, '{}', '[]', '{}', '{\"list\":[],\"request\":[]}', 0)";
         Object[] params = new Object[]{phone, password, secret};
-        return ArknightsApplication.jdbcTemplate.update(sql, params);
-    }
-
-    public static int resetPassword(String secret, String password) {
-        String sql = "UPDATE account SET `password` = ? WHERE `secret` = ?";
-        Object[] params = new Object[]{password, secret};
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 
@@ -115,7 +89,32 @@ public class userDao {
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 
+    /** The account behind what the game's own services carry: the running login or the token of one of its names. */
+    public static List<Account> queryAccountByLogin(String token) {
+        List<Account> l = queryAccountBySecret(token);
+        if (l.isEmpty()) {
+            com.hypergryph.arknights.auth.AccountLogin.Name n = com.hypergryph.arknights.auth.AccountLogin.byToken(token);
+            return n == null || n.weak ? l : queryAccountByUid(n.uid);
+        }
+        return l;
+    }
+
+    /** Every save of an account passes here. A signed-out game is refused, and an EN game can't lose what it can't see. */
     public static int setUserData(Long uid, JSONObject userData) {
+        com.hypergryph.arknights.core.region.RegionContext.Session acting = com.hypergryph.arknights.core.region.RegionContext.session();
+        if (acting != null && acting.uid == uid) {
+            if (!com.hypergryph.arknights.auth.AccountLogin.stillCurrent(acting)) {
+                throw new com.hypergryph.arknights.core.region.SessionFilter.SignedOut(uid);
+            }
+            if (com.hypergryph.arknights.core.region.RegionContext.isGlobal()) {
+                JSONObject before = JSONObject.parseObject(queryUserJsonByUid(uid));
+                if (before != null && !before.isEmpty()) {
+                    userData = com.hypergryph.arknights.core.region.RegionView.protect(before, userData,
+                            ArknightsApplication.DefaultSyncData, ArknightsApplication.getTimestamp());
+                }
+            }
+        }
+        com.hypergryph.arknights.core.region.RegionAdvice.saved(uid, userData);
         String sql = "UPDATE account SET user = ? WHERE uid = ?";
         String json = JSON.toJSONString(userData, new SerializerFeature[]{SerializerFeature.WriteMapNullValue, SerializerFeature.DisableCircularReferenceDetect});
         com.hypergryph.arknights.core.function.LivePush.beforeSave(uid, json);
@@ -152,10 +151,9 @@ public class userDao {
         return ArknightsApplication.jdbcTemplate.queryForList(sql, params);
     }
 
-    public static String queryNickNameBySecret(String secret) {
-        String sql = "SELECT `user` ->> '$.status.nickName' FROM account WHERE secret = ?";
-        Object[] params = new Object[] { secret };
-        return ArknightsApplication.jdbcTemplate.queryForObject(sql, String.class, secret);
+    public static String queryNickNameByUid(long uid) {
+        String sql = "SELECT `user` ->> '$.status.nickName' FROM account WHERE uid = ?";
+        return ArknightsApplication.jdbcTemplate.queryForObject(sql, String.class, uid);
     }
 
     public static List tableExists(String table_name) {

@@ -139,7 +139,7 @@ public class pay {
         String productId = product.getString("product_id");
         String pName = product.getString("name");
         int price = product.getIntValue("price");
-        String phone = userDao.queryPhoneBySecret(secret);
+        String phone = String.valueOf(userDao.queryUidBySecret(secret));
         long uid = userDao.queryUidBySecret(secret);
         long create_time = ArknightsApplication.getTimestamp();
         String orderId;
@@ -280,7 +280,7 @@ public class pay {
                 ArknightsApplication.LOGGER.warn("[pay] confirmOrder 订单 {} 不存在（可能已发货）", orderId);
                 return result;
             }
-            if (!Objects.equals(order.getString("secret"), secret)) {
+            if (!Objects.equals(order.getString("secret"), orderIdDao.owner(secret))) {
                 ArknightsApplication.LOGGER.warn("[pay] confirmOrder 越权：secret 尾号 {} 试图确认他人订单 {}",
                         tail(secret), orderId);
                 result.put("error", "订单归属校验失败");

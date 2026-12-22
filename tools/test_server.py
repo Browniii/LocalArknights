@@ -94,7 +94,8 @@ class Env:
         if not wait_port(self.mysql, 60, db):
             sys.exit("test MySQL did not start, see " + str(self.dir / "mysql.log"))
         shutil.copy2(self.jar, self.server / "server.jar")  # so a rebuild never swaps a running file
-        java = subprocess.Popen([str(self.runtime / "jdk21/bin/java.exe"), "-Dfile.encoding=UTF-8", "-jar", "server.jar"],
+        java = subprocess.Popen([str(self.runtime / "jdk21/bin/java.exe"), "-Dfile.encoding=UTF-8",
+                                 f"-Dserver.hereFile={self.dir / 'here_mark.txt'}", "-jar", "server.jar"],
                                 cwd=self.server, stdin=subprocess.PIPE, stdout=open(self.dir / "server.log", "wb"),
                                 stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
         self.pids.write_text(json.dumps({"mysqld": db.pid, "java": java.pid}))
@@ -128,8 +129,15 @@ class Env:
 
     def reset(self):
         self.down()
-        if (self.dir / "mysql_data").is_dir():
-            shutil.rmtree(self.dir / "mysql_data")
+        for wait in range(30):          # MySQL closes its files a moment after its port
+            try:
+                if (self.dir / "mysql_data").is_dir():
+                    shutil.rmtree(self.dir / "mysql_data")
+                break
+            except PermissionError:
+                if wait == 29:
+                    raise
+                time.sleep(0.5)
         print("the next 'up' starts from a fresh database copy")
 
 

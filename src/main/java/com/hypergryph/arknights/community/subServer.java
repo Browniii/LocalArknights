@@ -69,7 +69,7 @@ public class subServer {
             return result;
         }
 
-        List<Account> accounts = userDao.queryAccountBySecret(token);
+        List<Account> accounts = userDao.queryAccountByLogin(token);
         if (accounts.size() != 1) {
             ArknightsApplication.LOGGER.warn("无效的 token: " + token);
             result.put("code", 1001);
@@ -291,7 +291,7 @@ public class subServer {
             return null;
         }
         try {
-            List<Account> accounts = userDao.queryAccountBySecret(token);
+            List<Account> accounts = userDao.queryAccountByLogin(token);
             if (accounts == null || accounts.size() != 1) {
                 return null;
             }

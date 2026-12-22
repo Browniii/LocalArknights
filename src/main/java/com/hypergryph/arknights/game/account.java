@@ -41,29 +41,20 @@ public class account {
         LOGGER.info("[/" + clientIp + "] /account/login");
         LOGGER.info("Received JSON: " + JsonBody.toJSONString());
 
-        // 按 Host 头区分国服 / 国际服：例如 gs.arknights.global:8443 就是国际服。
+        String token = JsonBody.getString("token");
+        com.hypergryph.arknights.auth.AccountLogin.Name name = com.hypergryph.arknights.auth.AccountLogin.enter(token, request);
         // 国际服的 clientVersion / resVersion 跟国服配置对不上，不能套用同一套版本校验。
-        // 代理会把 Host 改写成 127.0.0.1:10029，原始域名放在 X-Forwarded-Host，所以先看它。
-        String host = request.getHeader("X-Lark-Host"); // set by our proxy, survives Cloudflare
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("X-Forwarded-Host");
-        }
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("Host");
-        }
-        if (host == null || host.isEmpty()) {
-            host = request.getServerName();
-        }
-        boolean isGlobal = host != null && host.toLowerCase().contains("global");
-
-        String secret = JsonBody.getString("token");
+        boolean isGlobal = name != null && com.hypergryph.arknights.core.region.RegionContext.EN.equals(name.region);
+        // Newest login wins: from here on only this game's secret is good.
+        String secret = name == null || !ArknightsApplication.enableServer || userDao.queryAccountByUid(name.uid).get(0).getBan() == 1L
+                ? token : com.hypergryph.arknights.auth.AccountLogin.start(name);
         // getInteger 返回包装类型 Integer，请求体缺 platform 字段时拆箱直接 NPE（500 无响应体）。
         // 用 getIntValue 兜底 0；版本号比较同样补 null 判断（见下方 sameVersion）。
         int platform = JsonBody.getIntValue("platform");
         String assetsVersion = JsonBody.getString("assetsVersion");
         String clientVersion = JsonBody.getString("clientVersion");
-        LOGGER.info("[login] host={} isGlobal={} platform={} clientVersion={} resVersion={}",
-                host, isGlobal, platform, clientVersion, assetsVersion);
+        LOGGER.info("[login] uid={} isGlobal={} platform={} clientVersion={} resVersion={}",
+                name == null ? "?" : name.uid, isGlobal, platform, clientVersion, assetsVersion);
 
         List<Account> Accounts = userDao.queryAccountBySecret(secret);
         JSONObject result = new JSONObject(true);
@@ -114,17 +105,18 @@ public class account {
             data.put("result", 0);
             data.put("uid", uid);
             data.put("secret", secret);
-            data.put("token", secret);
+            data.put("token", token);
             data.put("serviceLicenseVersion", 0);
             result.put("result", 0);
             result.put("uid", uid);
-            result.put("token", secret);
+            result.put("token", token);
             result.put("secret", secret);
             result.put("serviceLicenseVersion", 0);
             result.put("data", data);
         }
         else {
-            createError(secret, response);
+            JSONObject error = createError(secret, response);
+            return error == null ? result : error;
         }
         return result;
     }
@@ -394,6 +386,7 @@ public class account {
                 // **获取用户数据**
                 Account user = accounts.get(0);
                 com.hypergryph.arknights.core.function.LivePush.loadedEverything(user.getUid());
+                boolean isGlobal = com.hypergryph.arknights.core.region.RegionContext.isGlobal(request);
                 // **解析用户数据**
                 JSONObject UserSyncData;
                 try {
@@ -638,6 +631,9 @@ public class account {
                 ArknightsApplication.unlockAllEnemies(UserSyncData);
                 com.hypergryph.arknights.CollectionAdminController.unlockAllAlbumAndStronghold(UserSyncData, uid);
                 com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
+                if (!isGlobal) {
+                    com.hypergryph.arknights.core.region.RegionView.continueWaitingRun(UserSyncData);
+                }
                 JSONObject stObj = UserSyncData.getJSONObject("status");
                 if (stObj != null && stObj.getIntValue("friendNumLimit") < 500) {
                     stObj.put("friendNumLimit", 500);
@@ -731,8 +727,7 @@ public class account {
                 }
 
                 try {
-                    boolean mailIsGlobal = com.hypergryph.arknights.core.function.ArchiveMailHelper.isGlobalRequest(request);
-                    int archiveMails = com.hypergryph.arknights.core.function.ArchiveMailHelper.syncForUser(uid, UserSyncData, mailIsGlobal);
+                    int archiveMails = com.hypergryph.arknights.core.function.ArchiveMailHelper.syncForUser(uid, UserSyncData, isGlobal);
                     if (archiveMails > 0) {
                         LOGGER.info("[ArchiveMail] syncData uid={} delivered {} recovered operator/special mails", uid, archiveMails);
                     }
@@ -797,6 +792,7 @@ public class account {
                 outboundUser.remove("_medalMeta");
                 outboundUser.remove("_crisisV2Snapshots");
                 outboundUser.remove("_storyAtlasClaimed");
+                outboundUser.remove(com.hypergryph.arknights.core.region.RegionView.WAITING_RUN);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.LEGACY_KEY);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.SENT_KEY);
 

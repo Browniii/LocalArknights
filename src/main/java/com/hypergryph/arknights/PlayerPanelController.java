@@ -2,7 +2,8 @@ package com.hypergryph.arknights;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.hypergryph.arknights.auth.YostarPin;
+import com.hypergryph.arknights.auth.AccountLogin;
+import com.hypergryph.arknights.auth.AccountMerge;
 import com.hypergryph.arknights.core.function.EnCatalog;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -82,7 +83,7 @@ public class PlayerPanelController {
 
     @PostMapping(value = "/player/api/login", produces = "application/json;charset=UTF-8")
     public JSONObject login(@RequestBody JSONObject body, HttpServletRequest request, HttpServletResponse response) {
-        YostarPin.Result r = YostarPin.signIn(body.getString("email"), body.getString("pin"), true, false);
+        AccountLogin.Result r = AccountLogin.prove(body.getString("email"), body.getString("pin"));
         if (r.error != null) {
             return msg(401, r.error);
         }
@@ -90,11 +91,11 @@ public class PlayerPanelController {
         RANDOM.nextBytes(b);
         StringBuilder token = new StringBuilder();
         for (byte x : b) token.append(String.format("%02x", x));
-        SESSIONS.put(token.toString(), new Session(r.account.getUid(), r.account.getPhone()));
+        SESSIONS.put(token.toString(), new Session(r.name.uid, r.name.name));
         boolean https = request.getHeader("Cf-Connecting-Ip") != null || request.isSecure();
         response.addHeader("Set-Cookie", COOKIE + "=" + token + "; Path=/player; HttpOnly; SameSite=Strict; Max-Age="
                 + (SESSION_MS / 1000) + (https ? "; Secure" : ""));
-        ArknightsApplication.LOGGER.info("[player] {} signed in to the player panel", r.account.getPhone());
+        ArknightsApplication.LOGGER.info("[player] uid={} signed in to the player panel", r.name.uid);
         return msg(200, "ok");
     }
 
@@ -113,6 +114,7 @@ public class PlayerPanelController {
         JSONObject out = msg(200, "ok");
         out.put("uid", s.uid);
         out.put("email", s.email);
+        out.put("names", AccountAdminController.names(s.uid));
         JSONObject status = user == null ? null : user.getJSONObject("status");
         out.put("hasSave", status != null);
         if (status != null) {
@@ -127,7 +129,8 @@ public class PlayerPanelController {
     // ───────────── what can be given ─────────────
 
     private static boolean isGlobal(Session s) {
-        return s.email != null && s.email.contains("@");
+        // an account that is also used in the CN game may have what only CN has
+        return AccountLogin.namesOf(s.uid).stream().noneMatch(n -> com.hypergryph.arknights.core.region.RegionContext.CN.equals(n.region));
     }
 
     @GetMapping(value = "/player/api/catalog", produces = "application/json;charset=UTF-8")
@@ -222,17 +225,36 @@ public class PlayerPanelController {
                     int count = Math.max(1, Math.min(body.getIntValue("count"), 999999));
                     return admin.item(gmKey(), uid, def.getString("itemType"), id, count);
                 }
+                // the other game: a free name is linked, a used one is combined after its PIN and a look at the result
+                case "link": {
+                    String no = AccountLogin.link(uid, body.getString("name"));
+                    if (no == null) return msg(200, "Linked. Sign in to the other game with this name and the same PIN.");
+                    return "taken".equals(no) ? msg(409, "This name already has its own save. You can combine the two.") : msg(400, no);
+                }
+                case "combinePreview":
+                case "combine": {
+                    AccountLogin.Result other = AccountLogin.prove(body.getString("name"), body.getString("pin"));
+                    if (other.error != null) return msg(400, other.error);
+                    if (other.name.uid == uid) return msg(400, "This name is already yours");
+                    if ("combinePreview".equals(kind)) {
+                        JSONObject out = msg(200, "ok");
+                        out.put("preview", AccountMerge.preview(uid, other.name.uid));
+                        return out;
+                    }
+                    AccountMerge.merge(uid, other.name.uid);
+                    return msg(200, "Both games open the same save now. Sign in again in each game.");
+                }
                 case "pin": {
                     String pin = body.getString("pin");
-                    if (!YostarPin.validPin(pin)) return msg(400, "PIN: 4 to 8 digits");
-                    YostarPin.setPin(uid, s.email, pin);
-                    return msg(200, "PIN changed: use it next time you log in, in the game too");
+                    if (!AccountLogin.validPin(pin)) return msg(400, "The PIN has 6 digits");
+                    AccountLogin.setPin(uid, pin);
+                    return msg(200, "PIN changed: use it next time you sign in, in both games");
                 }
                 default:
                     return msg(400, "unknown action");
             }
         } catch (Exception e) {
-            ArknightsApplication.LOGGER.warn("[player] {} action {} failed: {}", s.email, kind, e.toString());
+            ArknightsApplication.LOGGER.warn("[player] uid={} action {} failed: {}", s.uid, kind, e.toString());
             return msg(500, "failed: " + e.getMessage());
         }
     }

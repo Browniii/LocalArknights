@@ -2,8 +2,6 @@ package com.hypergryph.arknights.auth;
 
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
-import com.hypergryph.arknights.core.pojo.Account;
-import com.hypergryph.arknights.core.dao.userDao;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,7 +24,6 @@ public class u8 {
     public Map<String, Object> getToken(@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /user/v1/getToken");
-        ArknightsApplication.LOGGER.info("Received JSON: " + JsonBody.toJSONString());
 
         JSONObject ext = JsonBody.getJSONObject("extension");
         if (ext == null) {
@@ -36,7 +32,7 @@ public class u8 {
 
         String token = ext.containsKey("code") ? ext.getString("code") : ext.getString("token");
         if (token == null || token.isEmpty()) {
-            ArknightsApplication.LOGGER.warn("请求体 extension 里既没有 code 也没有 token: {}", JsonBody);
+            ArknightsApplication.LOGGER.warn("请求体 extension 里既没有 code 也没有 token");
             return Map.of("result", 2, "error", "Missing Token");
         }
 
@@ -51,15 +47,12 @@ public class u8 {
         }
 
         // 通过 token 查询数据库获取用户信息
-        List<Account> accounts = userDao.queryAccountBySecret(token);
-        if (accounts.size() != 1) {
-            ArknightsApplication.LOGGER.warn("无效的 token: " + token);
+        AccountLogin.Name name = AccountLogin.enter(token, request);
+        if (name == null) {
+            ArknightsApplication.LOGGER.warn("无效的 token");
             return Map.of("result", 2, "error", "无法查询到此账户");
         }
-
-        // 获取用户 UID
-        Account user = accounts.get(0);
-        Long uid = user.getUid();
+        Long uid = name.uid;
 
         // 构造返回数据
         Map<String, Object> data = new LinkedHashMap<>();
@@ -86,15 +79,15 @@ public class u8 {
             return result;
         }
         else {
-            List<Account> Accounts = userDao.queryAccountBySecret(secret);
-            if (Accounts.size() != 1) {
+            AccountLogin.Name name = AccountLogin.enter(secret, request);
+            if (name == null) {
                 JSONObject result = new JSONObject(true);
                 result.put("result", 2);
                 result.put("error", "无法查询到此账户");
                 return result;
             }
             else {
-                Long uid = ((Account)Accounts.get(0)).getUid();
+                Long uid = name.uid;
                 JSONObject result = new JSONObject(true);
                 result.put("result", 0);
                 result.put("uid", uid);

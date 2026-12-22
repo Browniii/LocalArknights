@@ -514,8 +514,7 @@ public class gacha {
 
     private static JSONArray filterPoolChars(String[] ids, boolean isGlobal) {
         JSONArray arr = new JSONArray();
-        boolean filterEn = (isGlobal || com.hypergryph.arknights.core.function.EnCatalog.enMode())
-                && com.hypergryph.arknights.core.function.EnCatalog.available();
+        boolean filterEn = isGlobal && com.hypergryph.arknights.core.function.EnCatalog.available();
         for (String id : ids) {
             if (filterEn && !com.hypergryph.arknights.core.function.EnCatalog.enHasChar(id)) {
                 continue;
@@ -536,7 +535,7 @@ public class gacha {
 
     /** Equal-rate custom pool containing only the 22 Storyless 5-star and 4-star operators + normal 3-star pool. */
     private static JSONObject buildCustomStorylessPool(String poolId) {
-        return buildCustomStorylessPool(poolId, com.hypergryph.arknights.core.function.EnCatalog.enMode());
+        return buildCustomStorylessPool(poolId, com.hypergryph.arknights.core.region.RegionContext.isGlobal());
     }
 
     private static JSONObject buildCustomStorylessPool(String poolId, boolean isGlobal) {
@@ -1348,7 +1347,7 @@ public class gacha {
      * {@code gacha_table.dynMeta} 拼装 UP/可出干员，不再直接回退 {@code DEFAULT.json} 占位池。
      */
     static JSONObject loadPoolData(String poolId) {
-        return loadPoolData(poolId, com.hypergryph.arknights.core.function.EnCatalog.enMode());
+        return loadPoolData(poolId, com.hypergryph.arknights.core.region.RegionContext.isGlobal());
     }
 
     static JSONObject loadPoolData(String poolId, boolean isGlobal) {

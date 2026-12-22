@@ -180,6 +180,7 @@ public class ArknightsApplication {
             orderIdDao.insertTable();
             LOGGER.info("订单数据库不存在，已生成");
         }
+        com.hypergryph.arknights.auth.AccountLogin.prepare();
 
         if(userDao.tableExists("autochessRoom").isEmpty()) {
             autochessRoomDao.insertTable();

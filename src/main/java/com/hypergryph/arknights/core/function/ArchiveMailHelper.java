@@ -242,7 +242,7 @@ public final class ArchiveMailHelper {
                 continue;
             }
             if ("CHAR_SKIN".equalsIgnoreCase(type)) {
-                if (!EnCatalog.allowSkin(id) && !enHasSkinDirect(id)) {
+                if (!enHasSkinDirect(id)) {
                     return false;
                 }
             } else if ("CHAR".equalsIgnoreCase(type)) {
@@ -388,20 +388,7 @@ public final class ArchiveMailHelper {
     }
 
     public static boolean isGlobalRequest(javax.servlet.http.HttpServletRequest request) {
-        if (EnCatalog.enMode()) {
-            return true;
-        }
-        if (request == null) {
-            return false;
-        }
-        String host = request.getHeader("X-Lark-Host");
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("X-Forwarded-Host");
-        }
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("Host");
-        }
-        return host != null && host.toLowerCase(java.util.Locale.ROOT).contains("global");
+        return com.hypergryph.arknights.core.region.RegionContext.isGlobal(request);
     }
 
     /** Startup backfill across all existing accounts in MySQL. */
@@ -415,7 +402,7 @@ public final class ArchiveMailHelper {
             if (uids == null || uids.isEmpty()) {
                 return;
             }
-            boolean isGlobal = EnCatalog.enMode();
+            boolean isGlobal = false;       // the save is shared: EN leaves out what it lacks when it reads its mail
             int totalMails = 0;
             int updatedAccounts = 0;
             for (Long uid : uids) {

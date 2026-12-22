@@ -817,7 +817,7 @@ public class users {
             JSONObject order = orderIdDao.queryAllByOrderId(orderId);
             if (order != null) {
                 // 归属校验：orderId 必须属于当前 secret；不匹配时回退到 secret 兜底，避免串单
-                if (secret == null || secret.isEmpty() || secret.equals(order.getString("secret"))) {
+                if (secret == null || secret.isEmpty() || orderIdDao.owner(secret).equals(order.getString("secret"))) {
                     return order;
                 }
                 LOGGER.warn("[users][pay] orderId {} 与当前 secret 不匹配，回退按 secret 查单", orderId);

@@ -116,20 +116,7 @@ public final class VirtualOperatorFriends {
     }
 
     public static boolean isGlobalRequest(HttpServletRequest request) {
-        if (request == null) {
-            return EnCatalog.enMode();
-        }
-        String host = request.getHeader("X-Lark-Host");
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("X-Forwarded-Host");
-        }
-        if (host == null || host.isEmpty()) {
-            host = request.getHeader("Host");
-        }
-        if (host != null && host.toLowerCase(Locale.ROOT).contains("global")) {
-            return true;
-        }
-        return EnCatalog.enMode();
+        return com.hypergryph.arknights.core.region.RegionContext.isGlobal(request);
     }
 
     private static void ensureLoaded() {

@@ -264,6 +264,16 @@ public class mail {
             long now = System.currentTimeMillis() / 1000L;
             // 锁内重读邮件列表（并发领取同一封邮件时防重复发奖）
             JSONArray mails = mailInstanceDao.listByUid(uid);
+            if (com.hypergryph.arknights.core.region.RegionContext.isGlobal(request)) {
+                // the EN game neither shows nor claims mails with gifts it does not have; they wait for the CN game
+                JSONArray seen = new JSONArray();
+                for (int i = 0; mails != null && i < mails.size(); i++) {
+                    if (com.hypergryph.arknights.core.function.ArchiveMailHelper.isMailSafeForGlobal(mails.getJSONObject(i))) {
+                        seen.add(mails.get(i));
+                    }
+                }
+                mails = seen;
+            }
             // If client sent empty id list (or {}), claim all unreceived mails with attachments
             if (ids.isEmpty() && mails != null) {
                 for (int i = 0; i < mails.size(); i++) {

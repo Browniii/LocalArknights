@@ -1,9 +1,8 @@
 package com.hypergryph.arknights.command;
 
-import com.hypergryph.arknights.core.dao.userDao;
+import com.hypergryph.arknights.auth.AccountLogin;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.util.DigestUtils;
 
 public class CommandCreateAC extends CommandBase {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -16,7 +15,7 @@ public class CommandCreateAC extends CommandBase {
     }
 
     public String getCommandUsage(ICommandSender sender) {
-        return "[phone number] [password]";
+        return "[11-digit number] [6-digit PIN]";
     }
 
     public String getCommandDescription() {
@@ -76,23 +75,17 @@ public class CommandCreateAC extends CommandBase {
             LOGGER.error("执行 CreateAC 命令失败,账户创建失败", e);
         }
     }
-    private boolean createAC(long account,String passwd){
-        String Key = "IxMMveJRWsxStJgX";
-        try{
-            String secret = DigestUtils.md5DigestAsHex((account + Key).getBytes());
-            if (!userDao.queryAccountByPhone(String.valueOf(account)).isEmpty()) {
-                LOGGER.error("手机号已注册: {}", account);
-                throw new RuntimeException("手机号已存在");
-            }
-            else if (userDao.RegisterAccount(String.valueOf(account), DigestUtils.md5DigestAsHex((passwd + Key).getBytes()), secret) != 1) {
-                LOGGER.error("注册失败未知错误");
-                throw new RuntimeException("未知错误，账户无法创建");
-            }
-            return true;
-        }
-        catch (Exception e) {
-            LOGGER.error("账户创建失败", e);
+    private boolean createAC(long account, String pin) {
+        String name = String.valueOf(account);
+        if (AccountLogin.find(name) != null) {
+            LOGGER.error("账号已存在 / this number is taken");
             return false;
         }
+        if (AccountLogin.regionOf(name) == null || !AccountLogin.validPin(pin)) {
+            LOGGER.error("需要11位数字账号和6位数字PIN / an 11-digit number and a 6-digit PIN are needed");
+            return false;
+        }
+        AccountLogin.create(name, AccountLogin.regionOf(name), pin);
+        return true;
     }
 }

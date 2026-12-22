@@ -31,10 +31,6 @@ public class yostar_user {
 
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[" + clientIp + "] /user/quick-login (YoStar)");
-        LOGGER.info("Authorization: " + authorization);
-        if (body != null) {
-            LOGGER.info("Received JSON: " + body);
-        }
 
         JSONObject result = new JSONObject(true);
 
@@ -59,12 +55,12 @@ public class yostar_user {
             LOGGER.warn("[quick-login] Authorization 头解析失败: {}", e.toString());
         }
 
-        LOGGER.info("[quick-login] 提取到 Token={} UID={}", token, uid);
 
         String nickName = "";
-        String phone = userDao.queryPhoneBySecret(token);
+        AccountLogin.Name name = AccountLogin.enter(token, request);
+        String phone = name == null ? null : name.name;
         long ts = ArknightsApplication.getTimestamp();
-        try { String n = userDao.queryNickNameBySecret(token); if (n != null) nickName = n; } catch (Exception ignored) { }
+        try { String n = userDao.queryNickNameByUid(name.uid); if (n != null) nickName = n; } catch (Exception ignored) { }
         JSONObject Key_json = new JSONObject();
         JSONArray keys = new JSONArray();
         JSONObject Data = new JSONObject();
@@ -116,7 +112,6 @@ public class yostar_user {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[" + clientIp + "] /user/login (YoStar)");
         JSONObject result = new JSONObject(true);
-        LOGGER.info("Received JSON: " + login);
         String account = login.getString("OpenID");
         String token = login.getString("Token");
         JSONObject data = new JSONObject();
@@ -130,9 +125,9 @@ public class yostar_user {
         }
         // 账号在 /yostar/get-auth 里按 e-mail + PIN 创建；这里只认真正属于这个 e-mail 的 token。
         // （以前这里会用客户端给的任意 token 直接注册，等于谁都能顶替别人。）
-        String owner = userDao.queryPhoneBySecret(token);
-        if (owner == null || !owner.equalsIgnoreCase(account.trim())) {
-            LOGGER.warn("[user/login] token does not belong to {}", account);
+        AccountLogin.Name name = AccountLogin.enter(token, request);
+        if (name == null || !name.name.equals(AccountLogin.clean(account))) {
+            LOGGER.warn("[user/login] token does not belong to this e-mail");
             result.put("Code", 100403);
             result.put("Msg", "please log in again");
             result.put("Data", new JSONObject());
@@ -141,14 +136,14 @@ public class yostar_user {
         {
             String nickName = "";
             try {
-                String n = userDao.queryNickNameBySecret(token);
+                String n = userDao.queryNickNameByUid(name.uid);
                 if (n != null) nickName = n;
             } catch (Exception ignored) {
                 // 新账号还没有 status.nickName
             }
             result.put("Code", 200);
             result.put("Msg", "OK");
-            long uid = userDao.queryUidBySecret(token);
+            long uid = name.uid;
             data.put("AgeVerifyMethod", 0);
             data.put("IsNew", 0);
             userInfo.put("ID", uid);
@@ -185,7 +180,6 @@ public class yostar_user {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[" + clientIp + "] /user/detail (YoStar)");
         JSONObject result = new JSONObject(true);
-        LOGGER.info("Received JSON: " + userDetail);
 
         String token = null;
         String uid = null;
@@ -208,16 +202,16 @@ public class yostar_user {
             LOGGER.warn("[user detail] Authorization 头解析失败: {}", e.toString());
         }
 
-        LOGGER.info("[user detail] 提取到 Token={} UID={}", token, uid);
-        if (userDao.queryAccountBySecret(token).isEmpty()) {
+        if (AccountLogin.enter(token, request) == null) {
             response.setStatus(401);
             result.put("Code", 400);
             return result;
         }
         long ts = ArknightsApplication.getTimestamp();
-        String phone = userDao.queryPhoneBySecret(token);
+        AccountLogin.Name name = AccountLogin.enter(token, request);
+        String phone = name == null ? null : name.name;
         String nickName = "";
-        try { String n = userDao.queryNickNameBySecret(token); if (n != null) nickName = n; } catch (Exception ignored) { }
+        try { String n = userDao.queryNickNameByUid(name.uid); if (n != null) nickName = n; } catch (Exception ignored) { }
         JSONObject Key_json = new JSONObject();
         JSONArray keys = new JSONArray();
         JSONObject Data = new JSONObject();

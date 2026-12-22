@@ -1460,7 +1460,7 @@ public class shop {
                     JSONObject g = raw.getJSONObject(i);
                     JSONObject it = g == null ? null : g.getJSONObject("item");
                     if (it != null && "CHAR".equals(it.getString("type"))
-                            && !com.hypergryph.arknights.core.function.EnCatalog.allowChar(it.getString("id"))) {
+                            && !com.hypergryph.arknights.core.function.EnCatalog.enHasChar(it.getString("id"))) {
                         continue;
                     }
                     filtered.add(g);
