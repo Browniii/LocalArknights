@@ -1,0 +1,40 @@
+[
+  {
+    "version": "0.7.0.0",
+    "date": "2026-12-21",
+    "new": [
+      {
+        "en": "Each event shows if it is fully playable on CN and on EN.",
+        "cn": "每个活动会标明在国服和国际服上能否完整游玩。"
+      },
+      {
+        "en": "Opening an event now sets its date, banner and free packs.",
+        "cn": "开启活动时会自动设置日期、寻访和免费组合包。"
+      },
+      {
+        "en": "The game shows an announcement for the event that is running.",
+        "cn": "游戏内会显示当前活动的公告。"
+      }
+    ],
+    "fixed": [
+      {
+        "en": "Changing the server date no longer breaks sanity, base timers or daily resets.",
+        "cn": "修改服务器日期后，理智、基建计时和每日刷新不再出错。"
+      },
+      {
+        "en": "Banners from other times are closed, and the beginner banner stays open.",
+        "cn": "其他时期的寻访已关闭，新人寻访保持开放。"
+      }
+    ],
+    "howto": [
+      {
+        "en": "Pick an event in the GM panel under Events & Modes, then restart the game.",
+        "cn": "在GM面板的活动页面选择活动，然后重启游戏。"
+      },
+      {
+        "en": "Press Return to Live Real Time to go back, and your progress is kept.",
+        "cn": "点击返回实时时间即可回到当前版本，进度会保留。"
+      }
+    ]
+  }
+]
