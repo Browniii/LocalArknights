@@ -746,6 +746,7 @@ const SETTINGS = {
     ["stageLevelCap", "Stage level limits", "Operators fight stages at most at the stage's level, like the real game", {type:"checkbox"}],
     ["levelCapSwapPicks", "Strict level limits", "If a chosen skill needs a higher level than the stage allows, use one that fits. Off: that operator keeps the level its skill needs", {type:"checkbox"}],
     ["storyAtlasUnlock", "Stories give operators", "Clearing a story unlocks the operators from it", {type:"checkbox"}],
+    ["recruitRobotsOnly", "Recruitment gives only robots", "A random 1-star robot each time. Off: normal recruitment", {type:"checkbox"}],
     ["skipTutorial", "Skip tutorial for new accounts", "", {type:"checkbox"}],
     ["allowRegister", "New accounts allowed", "Off = nobody new can sign up", {type:"checkbox"}],
     ["marquee", "Message on the login screen", "", {type:"text", maxLength:120}]],
@@ -756,7 +757,7 @@ const SETTINGS = {
     ["disableEquipUlk", "Modules need no missions", "", {type:"checkbox"}]]};
 const settingRow = ([key, name, note, props]) => {
   const st = (S.status && S.status.settings) || {}, input = el("input", {...props, id:"s_" + key, ariaLabel:name});
-  if (props.type === "checkbox") input.checked = key === "stageLevelCap" || key === "storyAtlasUnlock" ? st[key] !== false : !!st[key];
+  if (props.type === "checkbox") input.checked = ["stageLevelCap", "storyAtlasUnlock", "recruitRobotsOnly"].includes(key) ? st[key] !== false : !!st[key];
   else input.value = st[key] ?? "";
   return el("label", {className:"set"}, el("span", {}, name, el("small", {textContent:note})), input);
 };

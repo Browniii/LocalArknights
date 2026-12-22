@@ -348,17 +348,48 @@ public class gacha {
         }
     }
 
-    private static JSONArray randomRecruitTags(int count) {
+    /** Recruitment gives only 1-star robots (gacha.recruitRobotsOnly, on unless turned off): operators come from their stories. */
+    static boolean robotsOnly() {
+        JSONObject cfg = ArknightsApplication.serverConfig == null ? null : ArknightsApplication.serverConfig.getJSONObject("gacha");
+        Boolean on = cfg == null ? null : cfg.getBoolean("recruitRobotsOnly");
+        return on == null || on;
+    }
+
+    /** Every 1-star robot this player's game has. */
+    static JSONArray robots(boolean isGlobal) {
+        List<String> ids = new ArrayList<>();
+        for (String id : ArknightsApplication.characterJson.keySet()) {
+            JSONObject c = id.startsWith("char_") ? ArknightsApplication.characterJson.getJSONObject(id) : null;
+            JSONArray tags = c == null ? null : c.getJSONArray("tagList");
+            if (tags != null && "TIER_1".equals(c.getString("rarity")) && tags.contains("支援机械")) {
+                ids.add(id);
+            }
+        }
+        return filterPoolChars(ids.toArray(new String[0]), isGlobal);
+    }
+
+    static JSONArray randomRecruitTags(int count) {
         JSONArray pool = gachaTags();
+        boolean robots = robotsOnly();
         List<Integer> ids = new ArrayList<>();
         for (int i = 0; i < pool.size(); i++) {
             JSONObject t = pool.getJSONObject(i);
-            if (t != null && t.containsKey("tagId")) {
-                ids.add(t.getIntValue("tagId"));
+            if (t == null || !t.containsKey("tagId")) {
+                continue;
             }
+            int id = t.getIntValue("tagId");
+            // robots only: no tag that promises a 5 or 6 star
+            if (robots && (id == TAG_ROBOT || id == TAG_TOP_OPERATOR || id == TAG_SENIOR)) {
+                continue;
+            }
+            ids.add(id);
         }
         Collections.shuffle(ids);
         JSONArray out = new JSONArray();
+        if (robots) {
+            out.add(TAG_ROBOT);
+            count--;
+        }
         for (int i = 0; i < Math.min(count, ids.size()); i++) {
             out.add(ids.get(i));
         }
@@ -413,6 +444,11 @@ public class gacha {
         int hireLv = hireRoomLevel(userData);
         for (int slotId = 0; slotId <= 3; slotId++) {
             JSONObject slot = slots.getJSONObject(String.valueOf(slotId));
+            if (slot != null && slot.getIntValue("state") == 1 && robotsOnly()
+                    && (slot.getJSONArray("tags") == null || !slot.getJSONArray("tags").contains(TAG_ROBOT))) {
+                slot.put("tags", randomRecruitTags(5));     // tags from before the robots-only setting
+                changed = true;
+            }
             if (slot == null || slot.getIntValue("state") != 0) {
                 continue;
             }
@@ -946,6 +982,7 @@ public class gacha {
     private static final int RECRUIT_FULL_DURATION_SEC = 9 * 3600;
 
     private static final int TAG_TOP_OPERATOR = 11;   // 高级资深干员 -> rarityRank 5（6★）
+    private static final int TAG_ROBOT = 28;          // 支援机械（1★）
     private static final int TAG_SENIOR = 14;         // 资深干员     -> rarityRank 4（5★）
 
     private static JSONObject GACHA_TABLE;
@@ -1765,17 +1802,7 @@ public class gacha {
 
     /** 刷新一个招募位的 5 个 tag（客户端 SlotModel.tags 是 int 数组） */
     private JSONArray rollRecruitTags() {
-        JSONArray all = gachaTags();
-        List<Integer> ids = new ArrayList<>();
-        for (int i = 0; i < all.size(); i++) {
-            ids.add(all.getJSONObject(i).getIntValue("tagId"));
-        }
-        Collections.shuffle(ids);
-        JSONArray out = new JSONArray();
-        for (int i = 0; i < Math.min(5, ids.size()); i++) {
-            out.add(ids.get(i));
-        }
-        return out;
+        return randomRecruitTags(5);
     }
 
     /** 职业 tag（1~8）→ character_table.profession */
@@ -1925,6 +1952,16 @@ public class gacha {
                 ArknightsApplication.LOGGER.info("[gacha] tag 过滤后为空，已放宽 tag、保留稀有度（剩 {} 档）",
                         availCharInfo.size());
             }
+        }
+
+        JSONArray robots = robotsOnly() ? robots(com.hypergryph.arknights.core.region.RegionContext.isGlobal()) : null;
+        if (robots != null && !robots.isEmpty()) {
+            JSONObject only = new JSONObject(true);
+            only.put("rarityRank", 0);
+            only.put("charIdList", robots);
+            only.put("totalPercent", 1);
+            availCharInfo = new JSONArray();
+            availCharInfo.add(only);
         }
 
         // 构建概率数组

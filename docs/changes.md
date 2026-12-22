@@ -16,6 +16,7 @@ The original is [loongling/LocalArknights](https://github.com/loongling/LocalArk
 | Switch events | Partly | 23 of 142 are full, 44 are in the archive. See [events](events.md) |
 | Event banners, free packs, announcements | Works | Packs before October 2024 may not show |
 | Operators from stories | Works | Kestrel still needs points |
+| Recruitment gives only 1-star robots | Works | The host can turn it off in Settings |
 | Stage level limits | Works | Not for a friend's support unit |
 | Game data follows game updates | Works | Big updates can need a new version |
 | Old events that need files | Partly | Only if the game takes them through its own download |

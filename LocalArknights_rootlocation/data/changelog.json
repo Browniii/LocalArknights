@@ -24,6 +24,10 @@
         "cn": "关卡有等级上限，和正式服一样。干员的真实等级不会改变。"
       },
       {
+        "en": "Recruitment gives a random 1-star robot. Other operators come from stories and banners.",
+        "cn": "公开招募会随机获得一名一星机器人，其他干员来自剧情和寻访。"
+      },
+      {
         "en": "Friends join with one invite link and a 6-number PIN.",
         "cn": "朋友用一个邀请链接和6位PIN即可加入。"
       },

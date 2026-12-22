@@ -236,6 +236,7 @@ def api_status():
             "stageLevelCap": bool(cfg.get("battle", {}).get("stageLevelCap", True)),
             "levelCapSwapPicks": bool(cfg.get("battle", {}).get("levelCapSwapPicks", False)),
             "dropRate": cfg.get("battle", {}).get("dropRate", 1),
+            "recruitRobotsOnly": bool(cfg.get("gacha", {}).get("recruitRobotsOnly", True)),
             "force6StarPercent": cfg.get("gacha", {}).get("force6StarPercent"),
             "enableAllChar": bool(cfg.get("rogue", {}).get("enableAllChar", False)),
             "freeVehicle": bool(cfg.get("rogue", {}).get("freeVehicle", True)),
@@ -310,6 +311,8 @@ def api_settings():
             cfg.setdefault("battle", {})[key] = bool(body[key])
     if "dropRate" in body:
         cfg.setdefault("battle", {})["dropRate"] = max(1, int(body["dropRate"]))
+    if "recruitRobotsOnly" in body:
+        cfg.setdefault("gacha", {})["recruitRobotsOnly"] = bool(body["recruitRobotsOnly"])
     if "force6StarPercent" in body:
         v = body["force6StarPercent"]
         cfg.setdefault("gacha", {})["force6StarPercent"] = None if v in (None, "", "null") else float(v)
