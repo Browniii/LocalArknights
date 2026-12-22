@@ -121,6 +121,7 @@
         <h1 data-t="s2h"></h1>
         <ol><li data-t="s2a"></li><li data-t="s2b"></li><li data-t="s2c"></li></ol>
         <p class="small" data-t="s2n"></p>
+        <p class="small extra hidden"></p>
         <div class="actions"><button type="button" data-t="back" data-go="1"></button><button type="button" class="primary" data-t="s2go" data-go="3"></button></div>
       </div>
     </section>
@@ -190,6 +191,7 @@
             <button type="button" id="copy" data-t="copy"></button></div>
           <p class="small" data-t="warn"></p>
         </div>
+        <p class="small extra hidden"></p>
         <div id="phoneHelp" class="body hidden">
           <p data-t="phoneText"></p>
         </div>
@@ -214,6 +216,7 @@ const TEXT = {
     global: "Global (English)", china: "China (Chinese)", s1go: "I have the game",
     s2h: "Open the game one time", s2a: "Open the game. Let it download its files.", s2b: "Wait until you see the login screen.", s2c: "Do not log in. Close the game.",
     s2n: "The first download is big and can take a long time.", s2go: "I closed the game",
+    extra: "Later the game may download a little extra (about {x}) for old events, through its own download.",
     s3h: "Make your account", name: "Your name", nameHint: "3 to 20 letters or numbers: a to z, 0 to 9",
     pin: "Your PIN: 6 numbers", pin2: "Type the PIN again", pinHint: "Pick new numbers, only for this server. Remember them.",
     make: "Make my account", making: "One moment…",
@@ -248,6 +251,7 @@ const TEXT = {
     global: "国际服（英文）", china: "国服（中文）", s1go: "我已经安装好游戏",
     s2h: "先打开一次游戏", s2a: "打开游戏，让它下载资源文件。", s2b: "等到出现登录界面。", s2c: "不要登录，直接关闭游戏。",
     s2n: "第一次下载的文件很大，可能需要很长时间。", s2go: "我已经关闭游戏",
+    extra: "以后游戏可能会为旧活动再下载一点文件（约{x}），用游戏自带的下载完成。",
     s3h: "注册账号", name: "你的名字", nameHint: "3到20个英文字母或数字（a到z，0到9）",
     pin: "你的PIN：6位数字", pin2: "再输入一次PIN", pinHint: "请用只在本服务器使用的新数字，并记住它。",
     make: "注册账号", making: "请稍等…",
@@ -281,7 +285,7 @@ const code = location.pathname.split("/")[2] || "";
 const joinLink = location.origin + "/join/" + code;
 const CARD = "lark-card";
 let lang = localStorage.getItem("lark-lang") || (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
-let step = 0, stopKind = "", errorKind = "", busy = false;
+let step = 0, stopKind = "", errorKind = "", busy = false, extra = "";
 let card = null;
 try { card = JSON.parse(localStorage.getItem(CARD)); } catch (e) { card = null; }
 
@@ -291,6 +295,10 @@ function paint() {
   document.title = t.title;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
   $("lang").textContent = t.other;
+  document.querySelectorAll(".extra").forEach(el => {
+    el.textContent = t.extra.replace("{x}", () => extra);
+    el.classList.toggle("hidden", !extra);      // hidden until the host fills in the amount
+  });
   if (busy) $("make").textContent = t.making;
   if (stopKind) { $("stopTitle").textContent = t.stop[stopKind][0]; $("stopText").textContent = t.stop[stopKind][1]; }
   $("formError").textContent = errorKind ? t.errors[errorKind] : "";
@@ -323,10 +331,14 @@ async function ask(path, body) {
 async function start() {
   paint();
   // somebody who already has a card here keeps it, also when the link is off by now
-  if (card && card.email) { go(4); return; }
+  if (card && card.email) {
+    go(4);
+    ask("/join/api/check", { inviteToken: code }).then(r => { extra = r.extra || ""; paint(); }).catch(() => {});
+    return;
+  }
   try {
     const r = await ask("/join/api/check", { inviteToken: code });
-    if (r.code === 200) go(1); else stop(TEXT.en.stop[r.error] ? r.error : "wrong_link");
+    if (r.code === 200) { extra = r.extra || ""; paint(); go(1); } else stop(TEXT.en.stop[r.error] ? r.error : "wrong_link");
   } catch (e) { stop("down"); }
 }
 

@@ -48,7 +48,7 @@
   .agree { display:flex; gap:12px; align-items:center; color:var(--text); margin:0; font-size:14px; }
   ul { margin:0; padding-left:20px; color:var(--soft); }
   #login { width:100%; max-width:400px; margin:48px auto 0; }
-  #toast { position:fixed; left:50%; bottom:16px; transform:translate(-50%,16px); width:min(440px,calc(100vw - 32px)); background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--yellow); padding:12px 16px; opacity:0; transition:opacity .25s var(--ease), transform .25s var(--ease); pointer-events:none; }
+  #toast { position:fixed; left:50%; top:16px; transform:translate(-50%,-16px); width:min(440px,calc(100vw - 32px)); background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--yellow); padding:12px 16px; opacity:0; transition:opacity .25s var(--ease), transform .25s var(--ease); pointer-events:none; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
   #toast.bad { border-left-color:var(--bad); }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
@@ -324,6 +324,7 @@ async function act(body, okKey) {
   const r = await api("/player/api/action", body);
   if (r.code === 401) { start(); return r; }
   const ok = r.code === 200;
+  $("toast").className = "";                   // an older message must not stay over a newer result
   if (okKey || !ok) toast(ok ? t(okKey) : TEXT[lang][r.error] || r.msg || t("failed"), !ok);
   if (ok && okKey) start();
   return r;

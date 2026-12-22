@@ -73,7 +73,14 @@ public class InviteController {
     @PostMapping(value = "/join/api/check", produces = "application/json;charset=UTF-8")
     public JSONObject check(@RequestBody JSONObject body, HttpServletRequest request) {
         JSONObject refused = gate(body, request);
-        return refused != null ? refused : answer(200, "ok");
+        if (refused != null) {
+            return refused;
+        }
+        JSONObject out = answer(200, "ok");
+        // how much the game may download on top, for old events; the owner fills it in, empty hides the line
+        JSONObject server = ArknightsApplication.serverConfig.getJSONObject("server");
+        out.put("extra", server.getString("extraDownload"));
+        return out;
     }
 
     @PostMapping(value = "/join/api/create", produces = "application/json;charset=UTF-8")

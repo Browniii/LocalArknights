@@ -8,6 +8,7 @@
         "enableServer": true,
         "closeMessage": "服务器目前暂未开放",
         "GMKey": "",
+        "extraDownload": "",
         "autochess": {
             "room": 6001,
             "multiServer": 6101,

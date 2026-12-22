@@ -41,6 +41,16 @@ public class InviteFilter extends OncePerRequestFilter {
             }
             return;
         }
+        // register.html leads here: the host's own browser goes on to the invite page, everyone else to "ask for a link".
+        // The Host name is checked so that no website can point its own name at this PC and read the code.
+        if (uri.equals("/join/host")) {
+            String host = String.valueOf(request.getHeader("Host"));
+            boolean mine = AdminGuardFilter.isHostLocal(request) && host.matches("(127\\.0\\.0\\.1|localhost)(:\\d+)?");
+            response.setHeader("Referrer-Policy", "no-referrer");
+            response.setHeader("Cache-Control", "no-store");
+            response.sendRedirect(mine ? "/join/" + Invites.current().code : "/join");
+            return;
+        }
         if ("GET".equals(request.getMethod()) && (uri.equals("/join") || uri.startsWith("/join/") && !uri.startsWith("/join/api/"))) {
             Path page = Path.of(System.getProperty("user.dir"), "join.html");
             response.setContentType("text/html;charset=UTF-8");
