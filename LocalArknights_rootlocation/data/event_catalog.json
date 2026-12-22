@@ -5,11 +5,40 @@
     "nameEn": "Operation Originium Dust (Rainbow Six Siege #1)",
     "nameCn": "源石尘行动",
     "type": "TYPE_ACT9D0",
-    "ts": "1615290047",
+    "ts": "1615269600",
     "dateRange": "2021-02-03 ~ 2021-03-22",
     "wikiTitle": "Operation Originium Dust",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LIMITED_16_0_4",
+      "LINKAGE_17_0_1"
+    ],
+    "stop_at": 1616439599,
+    "cn": {
+      "ts": 1615269600,
+      "start": 1612324800,
+      "end": 1616443199,
+      "stop_at": 1616439599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1630472340,
+      "start": 1629306000,
+      "end": 1630493940,
+      "stop_at": 1630490340,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act1r6sre",
@@ -17,11 +46,39 @@
     "nameEn": "Operation Originium Dust — Rerun (Rainbow Six Siege #1)",
     "nameCn": "源石尘行动·复刻",
     "type": "TYPE_ACT9D0",
-    "ts": "1711598975",
+    "ts": "1711015200",
     "dateRange": "2024-03-21 ~ 2024-03-30",
     "wikiTitle": "Operation Originium Dust",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_48_0_3"
+    ],
+    "stop_at": 1711825199,
+    "cn": {
+      "ts": 1711015200,
+      "start": 1711008000,
+      "end": 1711828799,
+      "stop_at": 1711825199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1726772400,
+      "start": 1726765200,
+      "end": 1727607540,
+      "stop_at": 1727603940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act32side",
@@ -29,11 +86,39 @@
     "nameEn": "Operation Lucent Arrowhead (Rainbow Six Siege #2)",
     "nameCn": "水晶箭行动",
     "type": "TYPE_ACT9D0",
-    "ts": "1710634175",
+    "ts": "1710410400",
     "dateRange": "2024-03-07 ~ 2024-03-20",
     "wikiTitle": "Operation Lucent Arrowhead",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_48_0_1"
+    ],
+    "stop_at": 1710961199,
+    "cn": {
+      "ts": 1710410400,
+      "start": 1709784000,
+      "end": 1710964799,
+      "stop_at": 1710961199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "18 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1726261200,
+      "start": 1725555600,
+      "end": 1726743540,
+      "stop_at": 1726739940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "18 stage files"
+      ]
+    }
   },
   {
     "id": "act24side",
@@ -41,11 +126,39 @@
     "nameEn": "A Flurry to the Flame (Monster Hunter #1)",
     "nameCn": "落叶逐火",
     "type": "TYPE_ACT24SIDE",
-    "ts": "1679011775",
+    "ts": "1678788000",
     "dateRange": "2023-03-07 ~ 2023-03-20",
     "wikiTitle": "A Flurry to the Flame",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_36_0_1"
+    ],
+    "stop_at": 1679338799,
+    "cn": {
+      "ts": 1678788000,
+      "start": 1678161600,
+      "end": 1679342399,
+      "stop_at": 1679338799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "19 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1694811600,
+      "start": 1694106000,
+      "end": 1695293940,
+      "stop_at": 1695290340,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page"
+      ],
+      "note": "rerun"
+    }
   },
   {
     "id": "act24sre",
@@ -53,11 +166,36 @@
     "nameEn": "A Flurry to the Flame — Rerun (Monster Hunter #1)",
     "nameCn": "落叶逐火·复刻",
     "type": "TYPE_ACT24SIDE",
-    "ts": "1782101375",
+    "ts": "1781517600",
     "dateRange": "2026-06-15 ~ 2026-06-24",
     "wikiTitle": "A Flurry to the Flame",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_74_0_3"
+    ],
+    "stop_at": 1782327599,
+    "cn": {
+      "ts": 1781517600,
+      "start": 1781510400,
+      "end": 1782331199,
+      "stop_at": 1782327599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "19 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1796065200,
+      "start": 1796058000,
+      "end": 1796900340,
+      "stop_at": 1796896740,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "act50side",
@@ -65,11 +203,36 @@
     "nameEn": "Thunder in the Azure Dream (Monster Hunter #2)",
     "nameCn": "泡影苍霆",
     "type": "TYPE_ACT24SIDE",
-    "ts": "1781131535",
+    "ts": "1780912800",
     "dateRange": "2026-05-31 ~ 2026-06-14",
     "wikiTitle": "Thunder in the Azure Dream",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_74_0_1"
+    ],
+    "stop_at": 1781463599,
+    "cn": {
+      "ts": 1780912800,
+      "start": 1780268400,
+      "end": 1781467199,
+      "stop_at": 1781463599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "19 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1795572000,
+      "start": 1794848400,
+      "end": 1796036340,
+      "stop_at": 1796032740,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "act36side",
@@ -77,11 +240,39 @@
     "nameEn": "Delicious on Terra (Dungeon Meshi)",
     "nameCn": "泰拉饭",
     "type": "TYPE_ACT36SIDE",
-    "ts": "1726099775",
+    "ts": "1725876000",
     "dateRange": "2024-09-02 ~ 2024-09-15",
     "wikiTitle": "Delicious On Terra",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_54_0_1"
+    ],
+    "stop_at": 1726426799,
+    "cn": {
+      "ts": 1725876000,
+      "start": 1725249600,
+      "end": 1726430399,
+      "stop_at": 1726426799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1742331600,
+      "start": 1741626000,
+      "end": 1742813940,
+      "stop_at": 1742810340,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act45side",
@@ -89,11 +280,39 @@
     "nameEn": "Somniloquium Serenum (BanG Dream! Ave Mujica)",
     "nameCn": "无忧梦呓",
     "type": "TYPE_ACT45SIDE",
-    "ts": "1757808575",
+    "ts": "1757584800",
     "dateRange": "2025-09-04 ~ 2025-09-17",
     "wikiTitle": "Somniloquium Serenum",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [
+      "LINKAGE_65_0_1"
+    ],
+    "stop_at": 1758135599,
+    "cn": {
+      "ts": 1757584800,
+      "start": 1756958400,
+      "end": 1758139199,
+      "stop_at": 1758135599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1771448400,
+      "start": 1770742800,
+      "end": 1771930740,
+      "stop_at": 1771927140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act13mini",
@@ -101,11 +320,37 @@
     "nameEn": "It's Been A While (The Legend of Hei)",
     "nameCn": "好久不见",
     "type": "MINISTORY",
-    "ts": "1663633151",
+    "ts": "1663236000",
     "dateRange": "2022-09-15 ~ 2022-09-21",
     "wikiTitle": "It's Been A While",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing."
+    "whyNotArchived": "Limited-time collaboration — never added to Terminal due to third-party licensing.",
+    "banners": [],
+    "stop_at": 1663786799,
+    "cn": {
+      "ts": 1663236000,
+      "start": 1663228800,
+      "end": 1663790399,
+      "stop_at": 1663786799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1680894000,
+      "start": 1680886800,
+      "end": 1681469940,
+      "stop_at": 1681466340,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "crisis_v2_season_1_1",
@@ -117,7 +362,27 @@
     "dateRange": "2023-11-21 ~ 2023-12-04",
     "wikiTitle": "Contingency Contract Pyrolysis",
     "crisisV2Season": "crisis_v2_season_1_1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Needs files",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Needs files",
+      "missing": []
+    }
   },
   {
     "id": "crisis_v2_season_2_1",
@@ -129,7 +394,27 @@
     "dateRange": "2024-03-28 ~ 2024-04-10",
     "wikiTitle": "Contingency Contract Underdawn",
     "crisisV2Season": "crisis_v2_season_2_1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1713057407,
+    "cn": {
+      "ts": 1712452607,
+      "start": 1712452607,
+      "end": 1713057407,
+      "stop_at": 1713057407,
+      "dated": true,
+      "status": "Needs files",
+      "missing": []
+    },
+    "en": {
+      "ts": 1712452607,
+      "start": 1712452607,
+      "end": 1713057407,
+      "stop_at": 1713057407,
+      "dated": false,
+      "status": "Needs files",
+      "missing": []
+    }
   },
   {
     "id": "crisis_v2_season_3_1",
@@ -141,7 +426,27 @@
     "dateRange": "2025-02-05 ~ 2025-02-18",
     "wikiTitle": "Operation Deepness",
     "crisisV2Season": "crisis_v2_season_3_1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1740187007,
+    "cn": {
+      "ts": 1739582207,
+      "start": 1739582207,
+      "end": 1740187007,
+      "stop_at": 1740187007,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1739582207,
+      "start": 1739582207,
+      "end": 1740187007,
+      "stop_at": 1740187007,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "crisis_v2_season_4_1",
@@ -153,7 +458,27 @@
     "dateRange": "2025-08-14 ~ 2025-08-27",
     "wikiTitle": "Contingency Contract Battleplan Arclight",
     "crisisV2Season": "crisis_v2_season_4_1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1756603007,
+    "cn": {
+      "ts": 1755998207,
+      "start": 1755998207,
+      "end": 1756603007,
+      "stop_at": 1756603007,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1755998207,
+      "start": 1755998207,
+      "end": 1756603007,
+      "stop_at": 1756603007,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "crisis_v2_season_5_1",
@@ -165,7 +490,27 @@
     "dateRange": "2026-06-26 ~ 2026-07-09",
     "wikiTitle": "Contingency Contract Obliteration",
     "crisisV2Season": "crisis_v2_season_5_1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1783905407,
+    "cn": {
+      "ts": 1783300607,
+      "start": 1783300607,
+      "end": 1783905407,
+      "stop_at": 1783905407,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1783300607,
+      "start": 1783300607,
+      "end": 1783905407,
+      "stop_at": 1783905407,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-ccbeta",
@@ -177,7 +522,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract (event)",
     "crisisV2Season": "legacy-ccbeta",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc0",
@@ -189,7 +554,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Barrenland",
     "crisisV2Season": "legacy-cc0",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc1",
@@ -201,7 +586,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Pyrite",
     "crisisV2Season": "legacy-cc1",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc2",
@@ -213,7 +618,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Blade",
     "crisisV2Season": "legacy-cc2",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc3",
@@ -225,7 +650,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Cinder",
     "crisisV2Season": "legacy-cc3",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc4",
@@ -237,7 +682,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Lead Seal",
     "crisisV2Season": "legacy-cc4",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc5",
@@ -249,7 +714,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Spectrum",
     "crisisV2Season": "legacy-cc5",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc6",
@@ -261,7 +746,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Wild Scales",
     "crisisV2Season": "legacy-cc6",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc7",
@@ -273,7 +778,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Pine Soot",
     "crisisV2Season": "legacy-cc7",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc8",
@@ -285,7 +810,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Dawnseeker",
     "crisisV2Season": "legacy-cc8",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc9",
@@ -297,7 +842,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Deepness",
     "crisisV2Season": "legacy-cc9",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc10",
@@ -309,7 +874,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Ashring",
     "crisisV2Season": "legacy-cc10",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc11",
@@ -321,7 +906,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Fake Waves",
     "crisisV2Season": "legacy-cc11",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "legacy-cc12",
@@ -333,7 +938,27 @@
     "dateRange": "Legacy Map Pack",
     "wikiTitle": "Contingency Contract Base Point",
     "crisisV2Season": "legacy-cc12",
-    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal."
+    "whyNotArchived": "Limited-time Contingency Contract season — not permanently archived in Terminal.",
+    "banners": [],
+    "stop_at": 1701998207,
+    "cn": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1701393407,
+      "start": 1701393407,
+      "end": 1701998207,
+      "stop_at": 1701998207,
+      "dated": false,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "act7fun",
@@ -341,11 +966,36 @@
     "nameEn": "April Fools 2026: Rhodes Island Epic (CN)",
     "nameCn": "Rhodes Island Epic 黑色博士坠落",
     "type": "APRIL_FOOL",
-    "ts": "1775430719",
+    "ts": "1775023200",
     "dateRange": "2026-04-01 ~ 2026-04-07",
     "wikiTitle": "April Fools",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal.",
+    "banners": [],
+    "stop_at": 1775588399,
+    "cn": {
+      "ts": 1775023200,
+      "start": 1775016000,
+      "end": 1775591999,
+      "stop_at": 1775588399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "7 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1775023200,
+      "start": 1775016000,
+      "end": 1775591999,
+      "stop_at": 1775588399,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "7 stage files"
+      ]
+    }
   },
   {
     "id": "act6fun",
@@ -353,12 +1003,37 @@
     "nameEn": "April Fools 2025: ARK no NIGHTS",
     "nameCn": "愚人节活动",
     "type": "APRIL_FOOL",
-    "ts": "1743898751",
+    "ts": "1743501600",
     "dateRange": "2025-04-01 ~ 2025-04-07",
     "wikiTitle": "Ark no Nights",
     "crisisV2Season": null,
     "whyNotArchived": "Annual April 1st special event — never archived in Terminal.",
-    "prtsFile": "愚人节2025_终端.png"
+    "prtsFile": "愚人节2025_终端.png",
+    "banners": [],
+    "stop_at": 1744052399,
+    "cn": {
+      "ts": 1743501600,
+      "start": 1743494400,
+      "end": 1744055999,
+      "stop_at": 1744052399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1743501600,
+      "start": 1743494400,
+      "end": 1744055999,
+      "stop_at": 1744052399,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act5fun",
@@ -366,11 +1041,36 @@
     "nameEn": "April Fools 2024: Terra Investment Masterclass",
     "nameCn": "愚人节活动",
     "type": "APRIL_FOOL",
-    "ts": "1712362751",
+    "ts": "1711965600",
     "dateRange": "2024-04-01 ~ 2024-04-07",
     "wikiTitle": "Terra Investment Masterclass",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal.",
+    "banners": [],
+    "stop_at": 1712516399,
+    "cn": {
+      "ts": 1711965600,
+      "start": 1711958400,
+      "end": 1712519999,
+      "stop_at": 1712516399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "2 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1711965600,
+      "start": 1711958400,
+      "end": 1712519999,
+      "stop_at": 1712516399,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "2 stage files"
+      ]
+    }
   },
   {
     "id": "act4fun",
@@ -378,11 +1078,36 @@
     "nameEn": "April Fools 2023: The Ultimate Beautiful Girl (U-Official)",
     "nameCn": "愚人节活动",
     "type": "APRIL_FOOL",
-    "ts": "1680740351",
+    "ts": "1680343200",
     "dateRange": "2023-04-01 ~ 2023-04-07",
     "wikiTitle": "The Ultimate Beautiful Girl",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal.",
+    "banners": [],
+    "stop_at": 1680893999,
+    "cn": {
+      "ts": 1680343200,
+      "start": 1680336000,
+      "end": 1680897599,
+      "stop_at": 1680893999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "4 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1680343200,
+      "start": 1680336000,
+      "end": 1680897599,
+      "stop_at": 1680893999,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "4 stage files"
+      ]
+    }
   },
   {
     "id": "act3fun",
@@ -390,11 +1115,36 @@
     "nameEn": "April Fools 2022: Soldiers Assemble — Barrage Fortress!",
     "nameCn": "愚人节活动",
     "type": "APRIL_FOOL",
-    "ts": "1649204351",
+    "ts": "1648807200",
     "dateRange": "2022-04-01 ~ 2022-04-07",
     "wikiTitle": "Barrage Fortress",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal.",
+    "banners": [],
+    "stop_at": 1649357999,
+    "cn": {
+      "ts": 1648807200,
+      "start": 1648800000,
+      "end": 1649361599,
+      "stop_at": 1649357999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "3 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1648807200,
+      "start": 1648800000,
+      "end": 1649361599,
+      "stop_at": 1649357999,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "3 stage files"
+      ]
+    }
   },
   {
     "id": "act17d7",
@@ -402,11 +1152,37 @@
     "nameEn": "April Fools 2021: Terra Night of Rap! (LTTB)",
     "nameCn": "愚人节活动 (LTTB)",
     "type": "TYPE_ACT17D7",
-    "ts": "1617544800",
+    "ts": "1617271200",
     "dateRange": "2021-04-01 ~ 2021-04-07",
     "wikiTitle": "LTTB",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal (stage LTTB / act17d7_01)."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal (stage LTTB / act17d7_01).",
+    "banners": [],
+    "stop_at": 1617821999,
+    "cn": {
+      "ts": 1617271200,
+      "start": 1617264000,
+      "end": 1617825599,
+      "stop_at": 1617821999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "1 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1617271200,
+      "start": 1617264000,
+      "end": 1617825599,
+      "stop_at": 1617821999,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "1 stage files"
+      ]
+    }
   },
   {
     "id": "act8d2",
@@ -414,11 +1190,35 @@
     "nameEn": "April Fools 2020: Why So Mysterious?",
     "nameCn": "愚人节活动 (断罪者)",
     "type": "AVG_ONLY",
-    "ts": "1586160000",
+    "ts": "1585735200",
     "dateRange": "2020-04-01 ~ 2020-04-30",
     "wikiTitle": "April Fools",
     "crisisV2Season": null,
-    "whyNotArchived": "Annual April 1st special event — never archived in Terminal (Conviction story/gift event)."
+    "whyNotArchived": "Annual April 1st special event — never archived in Terminal (Conviction story/gift event).",
+    "banners": [],
+    "stop_at": 1588273199,
+    "cn": {
+      "ts": 1585735200,
+      "start": 1585728000,
+      "end": 1588276799,
+      "stop_at": 1588273199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1585735200,
+      "start": 1585728000,
+      "end": 1588276799,
+      "stop_at": 1588273199,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
   },
   {
     "id": "act56side",
@@ -426,11 +1226,37 @@
     "nameEn": "Stars Don't Sleep",
     "nameCn": "星星不愿入睡",
     "type": "TYPE_ACT9D0",
-    "ts": "1797029135",
+    "ts": "1796810400",
     "dateRange": "2026-12-01 ~ 2026-12-15",
     "wikiTitle": "Stars Don't Sleep",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "SINGLE_80_0_1"
+    ],
+    "stop_at": 1797361199,
+    "cn": {
+      "ts": 1796810400,
+      "start": 1796166000,
+      "end": 1797364799,
+      "stop_at": 1797361199,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1796810400,
+      "start": 1796166000,
+      "end": 1797364799,
+      "stop_at": 1797361199,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act55side",
@@ -438,11 +1264,37 @@
     "nameEn": "Vremya, v Put'!",
     "nameCn": "时间啊，向前！",
     "type": "TYPE_ACT55SIDE",
-    "ts": "1794786191",
+    "ts": "1794736800",
     "dateRange": "2026-10-31 ~ 2026-11-21",
     "wikiTitle": "Vremya, v Put'!",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "LIMITED_79_0_1"
+    ],
+    "stop_at": 1795287599,
+    "cn": {
+      "ts": 1794736800,
+      "start": 1793487600,
+      "end": 1795291199,
+      "stop_at": 1795287599,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1794736800,
+      "start": 1793487600,
+      "end": 1795291199,
+      "stop_at": 1795287599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "23 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act52side",
@@ -450,11 +1302,40 @@
     "nameEn": "Yet Another Wave",
     "nameCn": "昨日海",
     "type": "TYPE_ACT9D0",
-    "ts": "1792363535",
+    "ts": "1792144800",
     "dateRange": "2026-10-08 ~ 2026-10-22",
     "wikiTitle": "Yet Another Wave",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "SINGLE_78_0_1"
+    ],
+    "stop_at": 1792695599,
+    "cn": {
+      "ts": 1792144800,
+      "start": 1791500400,
+      "end": 1792699199,
+      "stop_at": 1792695599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1792144800,
+      "start": 1791500400,
+      "end": 1792699199,
+      "stop_at": 1792695599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act54side",
@@ -462,11 +1343,38 @@
     "nameEn": "Sur le lac lune vivante",
     "nameCn": "月行水上",
     "type": "TYPE_ACT54SIDE",
-    "ts": "1789339535",
+    "ts": "1789120800",
     "dateRange": "2026-09-03 ~ 2026-09-17",
     "wikiTitle": "Sur le lac lune vivante",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [],
+    "stop_at": 1789671599,
+    "cn": {
+      "ts": 1789120800,
+      "start": 1788476400,
+      "end": 1789675199,
+      "stop_at": 1789671599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1789120800,
+      "start": 1788476400,
+      "end": 1789675199,
+      "stop_at": 1789671599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act53side",
@@ -474,11 +1382,40 @@
     "nameEn": "Till the Lands Become an Orange",
     "nameCn": "直到大地变成一颗酸橙",
     "type": "TYPE_ACT53SIDE",
-    "ts": "1786837391",
+    "ts": "1786788000",
     "dateRange": "2026-07-31 ~ 2026-08-21",
     "wikiTitle": "Till the Lands Become an Orange",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "LIMITED_76_0_1"
+    ],
+    "stop_at": 1787338799,
+    "cn": {
+      "ts": 1786788000,
+      "start": 1785538800,
+      "end": 1787342399,
+      "stop_at": 1787338799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "25 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1786788000,
+      "start": 1785538800,
+      "end": 1787342399,
+      "stop_at": 1787338799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "25 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act51side",
@@ -486,11 +1423,39 @@
     "nameEn": "People, A People",
     "nameCn": "人们，我们",
     "type": "TYPE_ACT9D0",
-    "ts": "1776379535",
+    "ts": "1776160800",
     "dateRange": "2026-04-06 ~ 2026-04-20",
     "wikiTitle": "People, A People",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "SINGLE_72_0_1"
+    ],
+    "stop_at": 1776711599,
+    "cn": {
+      "ts": 1776160800,
+      "start": 1775516400,
+      "end": 1776715199,
+      "stop_at": 1776711599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1790301600,
+      "start": 1789578000,
+      "end": 1790765940,
+      "stop_at": 1790762340,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act49side",
@@ -498,11 +1463,39 @@
     "nameEn": "First of A Thousand Autumns",
     "nameCn": "辞岁行",
     "type": "TYPE_ACT9D0",
-    "ts": "1771976591",
+    "ts": "1771927200",
     "dateRange": "2026-02-09 ~ 2026-03-02",
     "wikiTitle": "First of A Thousand Autumns",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "LIMITED_70_0_1"
+    ],
+    "stop_at": 1772477999,
+    "cn": {
+      "ts": 1771927200,
+      "start": 1770678000,
+      "end": 1772481599,
+      "stop_at": 1772477999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "25 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1785549600,
+      "start": 1784221200,
+      "end": 1786013940,
+      "stop_at": 1786010340,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "25 stage files"
+      ]
+    }
   },
   {
     "id": "act48side",
@@ -510,11 +1503,39 @@
     "nameEn": "Medjehtiqedti Bound",
     "nameCn": "雅赛努斯复仇记",
     "type": "TYPE_ACT9D0",
-    "ts": "1768776335",
+    "ts": "1768557600",
     "dateRange": "2026-01-08 ~ 2026-01-22",
     "wikiTitle": "Medjehtiqedti Bound",
     "crisisV2Season": null,
-    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration."
+    "whyNotArchived": "Recent 2026 event — not yet added to permanent Terminal or Record Restoration.",
+    "banners": [
+      "SINGLE_69_0_1"
+    ],
+    "stop_at": 1769108399,
+    "cn": {
+      "ts": 1768557600,
+      "start": 1767913200,
+      "end": 1769111999,
+      "stop_at": 1769108399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1782871200,
+      "start": 1782147600,
+      "end": 1783335540,
+      "stop_at": 1783331940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
   },
   {
     "id": "act6bossrush",
@@ -522,11 +1543,39 @@
     "nameEn": "Trials for Navigator #6",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1767563711",
+    "ts": "1766700000",
     "dateRange": "2025-12-25 ~ 2026-01-08",
     "wikiTitle": "Trials for Navigator 6",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [
+      "CLASSIC_ATTAIN_68_0_2"
+    ],
+    "stop_at": 1767898799,
+    "cn": {
+      "ts": 1766700000,
+      "start": 1766692800,
+      "end": 1767902399,
+      "stop_at": 1767898799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1766700000,
+      "start": 1766692800,
+      "end": 1767902399,
+      "stop_at": 1767898799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act5bossrush",
@@ -534,11 +1583,37 @@
     "nameEn": "Trials for Navigator #5",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1751591807",
+    "ts": "1750759200",
     "dateRange": "2025-06-24 ~ 2025-07-07",
     "wikiTitle": "Trials for Navigator 5",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1751914799,
+    "cn": {
+      "ts": 1750759200,
+      "start": 1750752000,
+      "end": 1751918399,
+      "stop_at": 1751914799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1750759200,
+      "start": 1750752000,
+      "end": 1751918399,
+      "stop_at": 1751914799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act4bossrush",
@@ -546,11 +1621,37 @@
     "nameEn": "Trials for Navigator #4",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1709428607",
+    "ts": "1708596000",
     "dateRange": "2024-02-22 ~ 2024-03-06",
     "wikiTitle": "Trials for Navigator 4",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1709751599,
+    "cn": {
+      "ts": 1708596000,
+      "start": 1708588800,
+      "end": 1709755199,
+      "stop_at": 1709751599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1708596000,
+      "start": 1708588800,
+      "end": 1709755199,
+      "stop_at": 1709751599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act3bossrush",
@@ -558,11 +1659,37 @@
     "nameEn": "Trials for Navigator #3",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1693185407",
+    "ts": "1692352800",
     "dateRange": "2023-08-18 ~ 2023-08-31",
     "wikiTitle": "Trials for Navigator 3",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1693508399,
+    "cn": {
+      "ts": 1692352800,
+      "start": 1692345600,
+      "end": 1693511999,
+      "stop_at": 1693508399,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1692352800,
+      "start": 1692345600,
+      "end": 1693511999,
+      "stop_at": 1693508399,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act2bossrush",
@@ -570,11 +1697,37 @@
     "nameEn": "Trials for Navigator #2",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1673741951",
+    "ts": "1673344800",
     "dateRange": "2023-01-10 ~ 2023-01-16",
     "wikiTitle": "Trials for Navigator 2",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1673895599,
+    "cn": {
+      "ts": 1673344800,
+      "start": 1673337600,
+      "end": 1673899199,
+      "stop_at": 1673895599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1673344800,
+      "start": 1673337600,
+      "end": 1673899199,
+      "stop_at": 1673895599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act1bossrush",
@@ -582,11 +1735,37 @@
     "nameEn": "Trials for Navigator #1",
     "nameCn": "引航者试炼",
     "type": "BOSS_RUSH",
-    "ts": "1661213951",
+    "ts": "1660816800",
     "dateRange": "2022-08-18 ~ 2022-08-24",
     "wikiTitle": "Trials for Navigator 1",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1661367599,
+    "cn": {
+      "ts": 1660816800,
+      "start": 1660809600,
+      "end": 1661371199,
+      "stop_at": 1661367599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1660816800,
+      "start": 1660809600,
+      "end": 1661371199,
+      "stop_at": 1661367599,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act3break",
@@ -594,12 +1773,37 @@
     "nameEn": "Vector Breakthrough #3: Mimicry",
     "nameCn": "矢量突破#3 拟生态",
     "type": "VEC_BREAK_V2",
-    "ts": "1791944063",
+    "ts": "1791280800",
     "dateRange": "2026-09-29 ~ 2026-10-19",
     "wikiTitle": "Vector Breakthrough",
     "crisisV2Season": null,
     "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
-    "prtsFile": "活动预告_矢量突破03_01.JPG"
+    "prtsFile": "活动预告_矢量突破03_01.JPG",
+    "banners": [],
+    "stop_at": 1792436399,
+    "cn": {
+      "ts": 1791280800,
+      "start": 1790668800,
+      "end": 1792439999,
+      "stop_at": 1792436399,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1791280800,
+      "start": 1790668800,
+      "end": 1792439999,
+      "stop_at": 1792436399,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act2break",
@@ -607,12 +1811,36 @@
     "nameEn": "Vector Breakthrough #2: Witchcraft Night",
     "nameCn": "矢量突破#2 巫术之夜",
     "type": "VEC_BREAK_V2",
-    "ts": "1773195263",
+    "ts": "1772532000",
     "dateRange": "2026-02-24 ~ 2026-03-16",
     "wikiTitle": "Vector Breakthrough",
     "crisisV2Season": null,
     "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
-    "prtsFile": "活动预告_矢量突破02_01.jpg"
+    "prtsFile": "活动预告_矢量突破02_01.jpg",
+    "banners": [],
+    "stop_at": 1773687599,
+    "cn": {
+      "ts": 1772532000,
+      "start": 1771920000,
+      "end": 1773691199,
+      "stop_at": 1773687599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1772532000,
+      "start": 1771920000,
+      "end": 1773691199,
+      "stop_at": 1773687599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ]
+    }
   },
   {
     "id": "act1break",
@@ -620,12 +1848,36 @@
     "nameEn": "Vector Breakthrough #1: Inorganic Matters",
     "nameCn": "矢量突破：无机物",
     "type": "VEC_BREAK_V2",
-    "ts": "1748571263",
+    "ts": "1747908000",
     "dateRange": "2025-05-15 ~ 2025-06-04",
     "wikiTitle": "Vector Breakthrough Inorganic Matters",
     "crisisV2Season": null,
     "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
-    "prtsFile": "活动预告_矢量突破_01.jpg"
+    "prtsFile": "活动预告_矢量突破_01.jpg",
+    "banners": [],
+    "stop_at": 1749063599,
+    "cn": {
+      "ts": 1747908000,
+      "start": 1747296000,
+      "end": 1749067199,
+      "stop_at": 1749063599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1747908000,
+      "start": 1747296000,
+      "end": 1749067199,
+      "stop_at": 1749063599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "32 stage files"
+      ]
+    }
   },
   {
     "id": "act42d0",
@@ -633,11 +1885,35 @@
     "nameEn": "Design of Strife",
     "nameCn": "纷争演绎",
     "type": "TYPE_ACT42D0",
-    "ts": "1696641407",
+    "ts": "1695808800",
     "dateRange": "2023-09-27 ~ 2023-10-10",
     "wikiTitle": "Design of Strife",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1696964399,
+    "cn": {
+      "ts": 1695808800,
+      "start": 1695801600,
+      "end": 1696967999,
+      "stop_at": 1696964399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1710788400,
+      "start": 1710781200,
+      "end": 1711969140,
+      "stop_at": 1711965540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page"
+      ]
+    }
   },
   {
     "id": "act1lock",
@@ -645,11 +1921,37 @@
     "nameEn": "Interlocking Competition: Hymnoi Wisdom",
     "nameCn": "荷谟伊智境",
     "type": "INTERLOCK",
-    "ts": "1625613119",
+    "ts": "1625205600",
     "dateRange": "2021-07-02 ~ 2021-07-08",
     "wikiTitle": "Interlocking Competition Hymnoi Wisdom",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1625770799,
+    "cn": {
+      "ts": 1625205600,
+      "start": 1625198400,
+      "end": 1625774399,
+      "stop_at": 1625770799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1625205600,
+      "start": 1625198400,
+      "end": 1625774399,
+      "stop_at": 1625770799,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "9 stage files"
+      ]
+    }
   },
   {
     "id": "act2multi",
@@ -657,11 +1959,35 @@
     "nameEn": "Icebreaker Games #2 (Co-op)",
     "nameCn": "促融共竞#2",
     "type": "MULTIPLAY_V3",
-    "ts": "1762308863",
+    "ts": "1761040800",
     "dateRange": "2025-10-21 ~ 2025-11-10",
     "wikiTitle": "Icebreaker Games",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time co-op mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time co-op mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1762801199,
+    "cn": {
+      "ts": 1761040800,
+      "start": 1761033600,
+      "end": 1762804799,
+      "stop_at": 1762801199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "27 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1772823600,
+      "start": 1772816400,
+      "end": 1774609140,
+      "stop_at": 1774605540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "27 stage files"
+      ]
+    }
   },
   {
     "id": "act1multi",
@@ -669,11 +1995,35 @@
     "nameEn": "Icebreaker Games #1 (Co-op)",
     "nameCn": "促融共竞#1",
     "type": "MULTIPLAY_V3",
-    "ts": "1743732863",
+    "ts": "1742464800",
     "dateRange": "2025-03-20 ~ 2025-04-09",
     "wikiTitle": "Icebreaker Games",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time co-op mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time co-op mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1744225199,
+    "cn": {
+      "ts": 1742464800,
+      "start": 1742457600,
+      "end": 1744228799,
+      "stop_at": 1744225199,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "26 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1742464800,
+      "start": 1742457600,
+      "end": 1744228799,
+      "stop_at": 1744225199,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "26 stage files"
+      ]
+    }
   },
   {
     "id": "act2vmulti",
@@ -681,11 +2031,37 @@
     "nameEn": "Icebreaker Games Beta (Co-op)",
     "nameCn": "罗德岛促融共竞",
     "type": "MULTIPLAY_VERIFY2",
-    "ts": "1716599807",
+    "ts": "1715767200",
     "dateRange": "2024-05-15 ~ 2024-05-28",
     "wikiTitle": "Icebreaker Games",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time co-op preview mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time co-op preview mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1716922799,
+    "cn": {
+      "ts": 1715767200,
+      "start": 1715760000,
+      "end": 1716926399,
+      "stop_at": 1716922799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "12 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1715767200,
+      "start": 1715760000,
+      "end": 1716926399,
+      "stop_at": 1716922799,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "12 stage files"
+      ]
+    }
   },
   {
     "id": "act17d1",
@@ -693,11 +2069,37 @@
     "nameEn": "Multivariate Cooperation: Defence Protocols",
     "nameCn": "罗德岛防御协议",
     "type": "MULTIPLAY",
-    "ts": "1615290047",
+    "ts": "1612519200",
     "dateRange": "2021-02-03 ~ 2021-03-22",
     "wikiTitle": "Multivariate Cooperation Defence Protocols",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time 2021 co-op mode — never archived in Terminal."
+    "whyNotArchived": "Limited-time 2021 co-op mode — never archived in Terminal.",
+    "banners": [
+      "LIMITED_16_0_4"
+    ],
+    "stop_at": 1616439599,
+    "cn": {
+      "ts": 1612519200,
+      "start": 1612324800,
+      "end": 1616443199,
+      "stop_at": 1616439599,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1612519200,
+      "start": 1612324800,
+      "end": 1616443199,
+      "stop_at": 1616439599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
   },
   {
     "id": "act1museum",
@@ -705,11 +2107,35 @@
     "nameEn": "Poly Vision Museum: Evolution",
     "nameCn": "视相博物馆：演化",
     "type": "ARCADE",
-    "ts": "1793674151",
+    "ts": "1793268000",
     "dateRange": "2026-10-24 ~ 2026-11-06",
     "wikiTitle": "Poly Vision Museum Evolution",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time special arcade/museum mode — only playable during its active window."
+    "whyNotArchived": "Limited-time special arcade/museum mode — only playable during its active window.",
+    "banners": [],
+    "stop_at": 1793991599,
+    "cn": {
+      "ts": 1793268000,
+      "start": 1792848600,
+      "end": 1793995199,
+      "stop_at": 1793991599,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1793268000,
+      "start": 1792848600,
+      "end": 1793995199,
+      "stop_at": 1793991599,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "12 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act1arcade",
@@ -717,11 +2143,38 @@
     "nameEn": "Poly Vision Museum",
     "nameCn": "视相博物馆",
     "type": "ARCADE",
-    "ts": "1736299007",
+    "ts": "1736028000",
     "dateRange": "2024-12-29 ~ 2025-01-11",
     "wikiTitle": "Poly Vision Museum",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time special arcade/museum mode — only playable during its active window."
+    "whyNotArchived": "Limited-time special arcade/museum mode — only playable during its active window.",
+    "banners": [
+      "ATTAIN_57_0_4"
+    ],
+    "stop_at": 1736621999,
+    "cn": {
+      "ts": 1736028000,
+      "start": 1735459200,
+      "end": 1736625599,
+      "stop_at": 1736621999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "12 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1736028000,
+      "start": 1735459200,
+      "end": 1736625599,
+      "stop_at": 1736621999,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "12 stage files"
+      ]
+    }
   },
   {
     "id": "act3enemyduel",
@@ -729,11 +2182,37 @@
     "nameEn": "Duel Channel: Greenvine City",
     "nameCn": "争锋频道：绿藤城",
     "type": "ENEMY_DUEL",
-    "ts": "1777949351",
+    "ts": "1777131000",
     "dateRange": "2026-04-25 ~ 2026-05-08",
     "wikiTitle": "Duel Channel: Green Grassville",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1778266799,
+    "cn": {
+      "ts": 1777131000,
+      "start": 1777123800,
+      "end": 1778270399,
+      "stop_at": 1778266799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "2 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1777131000,
+      "start": 1777123800,
+      "end": 1778270399,
+      "stop_at": 1778266799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "2 stage files"
+      ]
+    }
   },
   {
     "id": "act2enemyduel",
@@ -741,11 +2220,37 @@
     "nameEn": "Duel Channel: Honeydew",
     "nameCn": "争锋频道：蜜果城",
     "type": "ENEMY_DUEL",
-    "ts": "1757207807",
+    "ts": "1756375200",
     "dateRange": "2025-08-28 ~ 2025-09-10",
     "wikiTitle": "Duel Channel: Honeydew",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1757530799,
+    "cn": {
+      "ts": 1756375200,
+      "start": 1756368000,
+      "end": 1757534399,
+      "stop_at": 1757530799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "2 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1756375200,
+      "start": 1756368000,
+      "end": 1757534399,
+      "stop_at": 1757530799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "2 stage files"
+      ]
+    }
   },
   {
     "id": "act1enemyduel",
@@ -753,11 +2258,37 @@
     "nameEn": "Duel Channel: Green Grassville",
     "nameCn": "争锋频道：青草城",
     "type": "ENEMY_DUEL",
-    "ts": "1746624167",
+    "ts": "1745681400",
     "dateRange": "2025-04-26 ~ 2025-05-11",
     "wikiTitle": "Duel Channel: Green Grassville",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window."
+    "whyNotArchived": "Limited-time combat/duel mode — only playable during its active event window.",
+    "banners": [],
+    "stop_at": 1746989999,
+    "cn": {
+      "ts": 1745681400,
+      "start": 1745674200,
+      "end": 1746993599,
+      "stop_at": 1746989999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "4 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1745681400,
+      "start": 1745674200,
+      "end": 1746993599,
+      "stop_at": 1746989999,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "4 stage files"
+      ]
+    }
   },
   {
     "id": "act1dp",
@@ -765,11 +2296,38 @@
     "nameEn": "Dolly's Playground",
     "nameCn": "逐影集趣",
     "type": "ACT_DP",
-    "ts": "1790482175",
+    "ts": "1789898400",
     "dateRange": "2026-09-20 ~ 2026-09-29",
     "wikiTitle": "Dolly's Playground",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time 2026 special mode — not archived in Terminal."
+    "whyNotArchived": "Limited-time 2026 special mode — not archived in Terminal.",
+    "banners": [],
+    "stop_at": 1790708399,
+    "cn": {
+      "ts": 1789898400,
+      "start": 1789891200,
+      "end": 1790711999,
+      "stop_at": 1790708399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "15 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1789898400,
+      "start": 1789891200,
+      "end": 1790711999,
+      "stop_at": 1790708399,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "15 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act1arkhub",
@@ -777,11 +2335,38 @@
     "nameEn": "Interactive Exhibition",
     "nameCn": "奇象巡展",
     "type": "ARK_HUB",
-    "ts": "1787824511",
+    "ts": "1786183200",
     "dateRange": "2026-08-08 ~ 2026-09-03",
     "wikiTitle": "Interactive Exhibition",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time 2026 special exhibition mode — not archived in Terminal."
+    "whyNotArchived": "Limited-time 2026 special exhibition mode — not archived in Terminal.",
+    "banners": [],
+    "stop_at": 1788461999,
+    "cn": {
+      "ts": 1786183200,
+      "start": 1786176000,
+      "end": 1788465599,
+      "stop_at": 1788461999,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "18 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1786183200,
+      "start": 1786176000,
+      "end": 1788465599,
+      "stop_at": 1788461999,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "18 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   },
   {
     "id": "act1football",
@@ -789,11 +2374,34 @@
     "nameEn": "Positional Football Championship",
     "nameCn": "阵地足球锦标",
     "type": "ACT_FOOTBALL",
-    "ts": "1781745407",
+    "ts": "1781517600",
     "dateRange": "2026-06-08 ~ 2026-06-21",
     "wikiTitle": "Positional Football Championship",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time 2026 special mode — not archived in Terminal."
+    "whyNotArchived": "Limited-time 2026 special mode — not archived in Terminal.",
+    "banners": [],
+    "stop_at": 1782068399,
+    "cn": {
+      "ts": 1781517600,
+      "start": 1780905600,
+      "end": 1782071999,
+      "stop_at": 1782068399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "14 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1796144400,
+      "start": 1795453200,
+      "end": 1796641140,
+      "stop_at": 1796637540,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "act1vhalfidle",
@@ -801,11 +2409,37 @@
     "nameEn": "Rebuilding Mandate",
     "nameCn": "次生预案",
     "type": "HALFIDLE_VERIFY1",
-    "ts": "1760062463",
+    "ts": "1758794400",
     "dateRange": "2025-09-25 ~ 2025-10-15",
     "wikiTitle": "Rebuilding Mandate",
     "crisisV2Season": null,
-    "whyNotArchived": "Limited-time special tactical mode — not archived in Terminal."
+    "whyNotArchived": "Limited-time special tactical mode — not archived in Terminal.",
+    "banners": [],
+    "stop_at": 1760554799,
+    "cn": {
+      "ts": 1758794400,
+      "start": 1758787200,
+      "end": 1760558399,
+      "stop_at": 1760554799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "15 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1758794400,
+      "start": 1758787200,
+      "end": 1760558399,
+      "stop_at": 1760554799,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "15 stage files"
+      ]
+    }
   },
   {
     "id": "act21mini",
@@ -813,11 +2447,36 @@
     "nameEn": "Bolívar Diagnosed",
     "nameCn": "丛林症结",
     "type": "MINISTORY",
-    "ts": "1784065679",
+    "ts": "1783645200",
     "dateRange": "2026-07-09 ~ 2026-07-16",
     "wikiTitle": "Bolívar Diagnosed",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_75_0_1"
+    ],
+    "stop_at": 1784228399,
+    "cn": {
+      "ts": 1783645200,
+      "start": 1783638000,
+      "end": 1784231999,
+      "stop_at": 1784228399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1797534000,
+      "start": 1797526800,
+      "end": 1798109940,
+      "stop_at": 1798106340,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    }
   },
   {
     "id": "act20mini",
@@ -825,11 +2484,39 @@
     "nameEn": "Crossroads",
     "nameCn": "十字路口",
     "type": "MINISTORY",
-    "ts": "1773524879",
+    "ts": "1773104400",
     "dateRange": "2026-03-09 ~ 2026-03-16",
     "wikiTitle": "Crossroads",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_71_0_1"
+    ],
+    "stop_at": 1773687599,
+    "cn": {
+      "ts": 1773104400,
+      "start": 1773097200,
+      "end": 1773691199,
+      "stop_at": 1773687599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1786647600,
+      "start": 1786640400,
+      "end": 1787223540,
+      "stop_at": 1787219940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act19mini",
@@ -837,11 +2524,39 @@
     "nameEn": "Fantasy in the Mirage",
     "nameCn": "镜中集",
     "type": "MINISTORY",
-    "ts": "1752361919",
+    "ts": "1751954400",
     "dateRange": "2025-07-08 ~ 2025-07-14",
     "wikiTitle": "Fantasy in the Mirage",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_63_0_1"
+    ],
+    "stop_at": 1752519599,
+    "cn": {
+      "ts": 1751954400,
+      "start": 1751947200,
+      "end": 1752523199,
+      "stop_at": 1752519599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1765479600,
+      "start": 1765472400,
+      "end": 1766055540,
+      "stop_at": 1766051940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act18mini",
@@ -849,11 +2564,39 @@
     "nameEn": "See You Soon",
     "nameCn": "我们明日见",
     "type": "MINISTORY",
-    "ts": "1739924351",
+    "ts": "1739527200",
     "dateRange": "2025-02-14 ~ 2025-02-20",
     "wikiTitle": "See You Soon",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_58_0_5"
+    ],
+    "stop_at": 1740077999,
+    "cn": {
+      "ts": 1739527200,
+      "start": 1739520000,
+      "end": 1740081599,
+      "stop_at": 1740077999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1754593200,
+      "start": 1754586000,
+      "end": 1755169140,
+      "stop_at": 1755165540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act17mini",
@@ -861,11 +2604,39 @@
     "nameEn": "A Kazdelian Rescue",
     "nameCn": "熔炉“还魂”记",
     "type": "MINISTORY",
-    "ts": "1720912319",
+    "ts": "1720504800",
     "dateRange": "2024-07-09 ~ 2024-07-15",
     "wikiTitle": "A Kazdelian Rescue",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_52_0_1"
+    ],
+    "stop_at": 1721069999,
+    "cn": {
+      "ts": 1720504800,
+      "start": 1720497600,
+      "end": 1721073599,
+      "stop_at": 1721069999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1738954800,
+      "start": 1738947600,
+      "end": 1739530740,
+      "stop_at": 1739527140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act16mini",
@@ -873,11 +2644,39 @@
     "nameEn": "To the Grinning Valley",
     "nameCn": "去咧嘴谷",
     "type": "MINISTORY",
-    "ts": "1705191551",
+    "ts": "1704794400",
     "dateRange": "2024-01-09 ~ 2024-01-15",
     "wikiTitle": "To the Grinning Valley",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [
+      "SINGLE_45_0_7"
+    ],
+    "stop_at": 1705345199,
+    "cn": {
+      "ts": 1704794400,
+      "start": 1704787200,
+      "end": 1705348799,
+      "stop_at": 1705345199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1720551600,
+      "start": 1720544400,
+      "end": 1721127540,
+      "stop_at": 1721123940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act15mini",
@@ -885,12 +2684,40 @@
     "nameEn": "The Black Forest Wills A Dream",
     "nameCn": "眠于树影之中",
     "type": "MINISTORY",
-    "ts": "1689030719",
+    "ts": "1688623200",
     "dateRange": "2023-07-06 ~ 2023-07-12",
     "wikiTitle": "The Black Forest Wills A Dream",
     "crisisV2Season": null,
     "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
-    "prtsFile": "活动预告 眠于树影之中 01.jpg"
+    "prtsFile": "活动预告 眠于树影之中 01.jpg",
+    "banners": [
+      "SINGLE_40_0_1"
+    ],
+    "stop_at": 1689188399,
+    "cn": {
+      "ts": 1688623200,
+      "start": 1688616000,
+      "end": 1689191999,
+      "stop_at": 1689188399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1709060400,
+      "start": 1709053200,
+      "end": 1709636340,
+      "stop_at": 1709632740,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act14mini",
@@ -898,11 +2725,37 @@
     "nameEn": "A Death in Chunfen",
     "nameCn": "春分",
     "type": "MINISTORY",
-    "ts": "1676765951",
+    "ts": "1676368800",
     "dateRange": "2023-02-14 ~ 2023-02-20",
     "wikiTitle": "A Death in Chunfen",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1676919599,
+    "cn": {
+      "ts": 1676368800,
+      "start": 1676361600,
+      "end": 1676923199,
+      "stop_at": 1676919599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1692730800,
+      "start": 1692723600,
+      "end": 1693306740,
+      "stop_at": 1693303140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act12mini",
@@ -910,11 +2763,37 @@
     "nameEn": "An Obscure Wanderer",
     "nameCn": "日暮寻路",
     "type": "MINISTORY",
-    "ts": "1663024319",
+    "ts": "1662616800",
     "dateRange": "2022-09-08 ~ 2022-09-14",
     "wikiTitle": "An Obscure Wanderer",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1663181999,
+    "cn": {
+      "ts": 1662616800,
+      "start": 1662609600,
+      "end": 1663185599,
+      "stop_at": 1663181999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1680289200,
+      "start": 1680282000,
+      "end": 1680865140,
+      "stop_at": 1680861540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act11mini",
@@ -922,11 +2801,37 @@
     "nameEn": "To Be Continued",
     "nameCn": "未尽篇章",
     "type": "MINISTORY",
-    "ts": "1658621951",
+    "ts": "1658224800",
     "dateRange": "2022-07-19 ~ 2022-07-25",
     "wikiTitle": "To Be Continued",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1658775599,
+    "cn": {
+      "ts": 1658224800,
+      "start": 1658217600,
+      "end": 1658779199,
+      "stop_at": 1658775599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1676660400,
+      "start": 1676653200,
+      "end": 1677236340,
+      "stop_at": 1677232740,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    }
   },
   {
     "id": "act10mini",
@@ -934,11 +2839,37 @@
     "nameEn": "A Light Spark in Darkness",
     "nameCn": "阴云火花",
     "type": "MINISTORY",
-    "ts": "1645316351",
+    "ts": "1644919200",
     "dateRange": "2022-02-15 ~ 2022-02-21",
     "wikiTitle": "A Light Spark in Darkness",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1645469999,
+    "cn": {
+      "ts": 1644919200,
+      "start": 1644912000,
+      "end": 1645473599,
+      "stop_at": 1645469999,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1660849200,
+      "start": 1660842000,
+      "end": 1661425140,
+      "stop_at": 1661421540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ]
+    }
   },
   {
     "id": "act9mini",
@@ -946,11 +2877,37 @@
     "nameEn": "Pinus Sylvestris",
     "nameCn": "红松林",
     "type": "MINISTORY",
-    "ts": "1634689151",
+    "ts": "1634292000",
     "dateRange": "2021-10-15 ~ 2021-10-21",
     "wikiTitle": "Pinus Sylvestris",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1634842799,
+    "cn": {
+      "ts": 1634292000,
+      "start": 1634284800,
+      "end": 1634846399,
+      "stop_at": 1634842799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "6 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1649962800,
+      "start": 1649955600,
+      "end": 1650538740,
+      "stop_at": 1650535140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "6 stage files"
+      ]
+    }
   },
   {
     "id": "act8mini",
@@ -958,11 +2915,37 @@
     "nameEn": "Vigilo",
     "nameCn": "如我所见",
     "type": "MINISTORY",
-    "ts": "1626567551",
+    "ts": "1626170400",
     "dateRange": "2021-07-13 ~ 2021-07-19",
     "wikiTitle": "Vigilo",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1626721199,
+    "cn": {
+      "ts": 1626170400,
+      "start": 1626163200,
+      "end": 1626724799,
+      "stop_at": 1626721199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "7 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1645124400,
+      "start": 1645117200,
+      "end": 1645959540,
+      "stop_at": 1645955940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "7 stage files"
+      ]
+    }
   },
   {
     "id": "act7mini",
@@ -970,11 +2953,37 @@
     "nameEn": "Preluding Lights",
     "nameCn": "灯火序曲",
     "type": "MINISTORY",
-    "ts": "1622934719",
+    "ts": "1622527200",
     "dateRange": "2021-06-01 ~ 2021-06-07",
     "wikiTitle": "Preluding Lights",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1623092399,
+    "cn": {
+      "ts": 1622527200,
+      "start": 1622520000,
+      "end": 1623095999,
+      "stop_at": 1623092399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "5 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1639076400,
+      "start": 1639069200,
+      "end": 1639911540,
+      "stop_at": 1639907940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "5 stage files"
+      ]
+    }
   },
   {
     "id": "act15d5",
@@ -982,11 +2991,37 @@
     "nameEn": "Beyond Here",
     "nameCn": "此地之外",
     "type": "MINISTORY",
-    "ts": "1610237951",
+    "ts": "1609840800",
     "dateRange": "2021-01-05 ~ 2021-01-11",
     "wikiTitle": "Beyond Here",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1610391599,
+    "cn": {
+      "ts": 1609840800,
+      "start": 1609833600,
+      "end": 1610395199,
+      "stop_at": 1610391599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1609840800,
+      "start": 1609833600,
+      "end": 1610395199,
+      "stop_at": 1610391599,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    }
   },
   {
     "id": "act13d0",
@@ -994,11 +3029,37 @@
     "nameEn": "Rewinding Breeze",
     "nameCn": "踏寻往昔之风",
     "type": "MINISTORY",
-    "ts": "1601334719",
+    "ts": "1600927200",
     "dateRange": "2020-09-24 ~ 2020-09-30",
     "wikiTitle": "Rewinding Breeze",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1601492399,
+    "cn": {
+      "ts": 1600927200,
+      "start": 1600920000,
+      "end": 1601495999,
+      "stop_at": 1601492399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1600927200,
+      "start": 1600920000,
+      "end": 1601495999,
+      "stop_at": 1601492399,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    }
   },
   {
     "id": "act10d5",
@@ -1006,11 +3067,37 @@
     "nameEn": "Children of Ursus",
     "nameCn": "乌萨斯的孩子们",
     "type": "MINISTORY",
-    "ts": "1592871551",
+    "ts": "1592474400",
     "dateRange": "2020-06-18 ~ 2020-06-24",
     "wikiTitle": "Children of Ursus",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1593025199,
+    "cn": {
+      "ts": 1592474400,
+      "start": 1592467200,
+      "end": 1593028799,
+      "stop_at": 1593025199,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "7 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1592474400,
+      "start": 1592467200,
+      "end": 1593028799,
+      "stop_at": 1593025199,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "7 stage files"
+      ]
+    }
   },
   {
     "id": "act7d5",
@@ -1018,11 +3105,37 @@
     "nameEn": "Stories of Afternoon",
     "nameCn": "午间逸话",
     "type": "TYPE_ACT4D0",
-    "ts": "1583021951",
+    "ts": "1582624800",
     "dateRange": "2020-02-25 ~ 2020-03-02",
     "wikiTitle": "Stories of Afternoon",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1583175599,
+    "cn": {
+      "ts": 1582624800,
+      "start": 1582617600,
+      "end": 1583179199,
+      "stop_at": 1583175599,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "6 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1582624800,
+      "start": 1582617600,
+      "end": 1583179199,
+      "stop_at": 1583175599,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "6 stage files"
+      ]
+    }
   },
   {
     "id": "act6d5",
@@ -1030,11 +3143,37 @@
     "nameEn": "Ancient Forge",
     "nameCn": "洪炉示岁",
     "type": "TYPE_ACT4D0",
-    "ts": "1578949055",
+    "ts": "1578520800",
     "dateRange": "2020-01-08 ~ 2020-01-15",
     "wikiTitle": "Ancient Forge",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1579114799,
+    "cn": {
+      "ts": 1578520800,
+      "start": 1578513600,
+      "end": 1579118399,
+      "stop_at": 1579114799,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1578520800,
+      "start": 1578513600,
+      "end": 1579118399,
+      "stop_at": 1579114799,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "8 stage files"
+      ]
+    }
   },
   {
     "id": "act4d0",
@@ -1042,10 +3181,2091 @@
     "nameEn": "Operational Intelligence",
     "nameCn": "战地秘闻",
     "type": "TYPE_ACT4D0",
-    "ts": "1571530751",
+    "ts": "1571133600",
     "dateRange": "2019-10-15 ~ 2019-10-21",
     "wikiTitle": "Operational Intelligence",
     "crisisV2Season": null,
-    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal."
+    "whyNotArchived": "Story text is in Archives, but its playable battle stages are not in Terminal.",
+    "banners": [],
+    "stop_at": 1571684399,
+    "cn": {
+      "ts": 1571133600,
+      "start": 1571126400,
+      "end": 1571687999,
+      "stop_at": 1571684399,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "5 stage files"
+      ]
+    },
+    "en": {
+      "ts": 1571133600,
+      "start": 1571126400,
+      "end": 1571687999,
+      "stop_at": 1571684399,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "5 stage files"
+      ]
+    }
+  },
+  {
+    "id": "act5d0",
+    "category": "side_story",
+    "nameEn": "Code of Brawl",
+    "nameCn": "喧闹法则",
+    "type": "TYPE_ACT5D0",
+    "ts": "1574762400",
+    "dateRange": "2019-11-19 ~ 2019-12-03",
+    "wikiTitle": "Code of Brawl",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1575313199,
+    "cn": {
+      "ts": 1574762400,
+      "start": 1574150400,
+      "end": 1575316799,
+      "stop_at": 1575313199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1591290000,
+      "start": 1590598800,
+      "end": 1591613940,
+      "stop_at": 1591610340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act9d0",
+    "category": "side_story",
+    "nameEn": "Darknights Memoir",
+    "nameCn": "生于黑夜",
+    "type": "TYPE_ACT9D0",
+    "ts": "1588672800",
+    "dateRange": "2020-04-21 ~ 2020-05-15",
+    "wikiTitle": "Darknights Memoir",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1589482799,
+    "cn": {
+      "ts": 1588672800,
+      "start": 1587441600,
+      "end": 1589486399,
+      "stop_at": 1589482799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1608930000,
+      "start": 1607619600,
+      "end": 1609412340,
+      "stop_at": 1609408740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act11d0",
+    "category": "side_story",
+    "nameEn": "Twilight of Wolumonde",
+    "nameCn": "沃伦姆德的薄暮",
+    "type": "TYPE_ACT9D0",
+    "ts": "1594893600",
+    "dateRange": "2020-07-09 ~ 2020-07-23",
+    "wikiTitle": "Twilight of Wolumonde",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1595444399,
+    "cn": {
+      "ts": 1594893600,
+      "start": 1594267200,
+      "end": 1595447999,
+      "stop_at": 1595444399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1604610000,
+      "start": 1603904400,
+      "end": 1605092340,
+      "stop_at": 1605088740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act12d0",
+    "category": "side_story",
+    "nameEn": "The Great Chief Returns",
+    "nameCn": "密林悍将归来",
+    "type": "TYPE_ACT9D0",
+    "ts": "1598954400",
+    "dateRange": "2020-08-25 ~ 2020-09-08",
+    "wikiTitle": "The Great Chief Returns",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1599505199,
+    "cn": {
+      "ts": 1598954400,
+      "start": 1598328000,
+      "end": 1599508799,
+      "stop_at": 1599505199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1614978000,
+      "start": 1614272400,
+      "end": 1615460340,
+      "stop_at": 1615456740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act13d5",
+    "category": "side_story",
+    "nameEn": "Maria Nearl",
+    "nameCn": "玛莉娅·临光",
+    "type": "TYPE_ACT9D0",
+    "ts": "1603360800",
+    "dateRange": "2020-10-15 ~ 2020-10-29",
+    "wikiTitle": "Maria Nearl",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1603911599,
+    "cn": {
+      "ts": 1603360800,
+      "start": 1602748800,
+      "end": 1603915199,
+      "stop_at": 1603911599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1618592400,
+      "start": 1617901200,
+      "end": 1619089140,
+      "stop_at": 1619085540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act15d0",
+    "category": "side_story",
+    "nameEn": "Mansfield Break",
+    "nameCn": "孤岛风云",
+    "type": "TYPE_ACT9D0",
+    "ts": "1608804000",
+    "dateRange": "2020-12-17 ~ 2020-12-31",
+    "wikiTitle": "Mansfield Break",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1609354799,
+    "cn": {
+      "ts": 1608804000,
+      "start": 1608177600,
+      "end": 1609358399,
+      "stop_at": 1609354799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1625086800,
+      "start": 1624381200,
+      "end": 1626173940,
+      "stop_at": 1626170340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act16d5",
+    "category": "side_story",
+    "nameEn": "Who is Real",
+    "nameCn": "画中人",
+    "type": "TYPE_ACT9D0",
+    "ts": "1613124000",
+    "dateRange": "2021-02-05 ~ 2021-02-19",
+    "wikiTitle": "Who is Real",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_16_0_4"
+    ],
+    "stop_at": 1613674799,
+    "cn": {
+      "ts": 1613124000,
+      "start": 1612512000,
+      "end": 1613678399,
+      "stop_at": 1613674799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1628355600,
+      "start": 1627664400,
+      "end": 1628852340,
+      "stop_at": 1628848740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act18d0",
+    "category": "side_story",
+    "nameEn": "A Walk in the Dust",
+    "nameCn": "遗尘漫步",
+    "type": "TYPE_ACT9D0",
+    "ts": "1619085600",
+    "dateRange": "2021-04-15 ~ 2021-04-29",
+    "wikiTitle": "A Walk in the Dust",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1619636399,
+    "cn": {
+      "ts": 1619085600,
+      "start": 1618459200,
+      "end": 1619639999,
+      "stop_at": 1619636399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1633726800,
+      "start": 1633021200,
+      "end": 1634209140,
+      "stop_at": 1634205540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act18d3",
+    "category": "side_story",
+    "nameEn": "Under Tides",
+    "nameCn": "覆潮之下",
+    "type": "TYPE_ACT9D0",
+    "ts": "1620468000",
+    "dateRange": "2021-05-01 ~ 2021-05-15",
+    "wikiTitle": "Under Tides",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_18_0_3"
+    ],
+    "stop_at": 1621018799,
+    "cn": {
+      "ts": 1620468000,
+      "start": 1619852400,
+      "end": 1621022399,
+      "stop_at": 1621018799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1635530400,
+      "start": 1634835600,
+      "end": 1636023540,
+      "stop_at": 1636019940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act12side",
+    "category": "side_story",
+    "nameEn": "Dossoles Holiday",
+    "nameCn": "多索雷斯假日",
+    "type": "TYPE_ACT12SIDE",
+    "ts": "1628589600",
+    "dateRange": "2021-08-03 ~ 2021-08-24",
+    "wikiTitle": "Dossoles Holiday",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_21_0_1"
+    ],
+    "stop_at": 1629745199,
+    "cn": {
+      "ts": 1628589600,
+      "start": 1627963200,
+      "end": 1629748799,
+      "stop_at": 1629745199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1642885200,
+      "start": 1642179600,
+      "end": 1643972340,
+      "stop_at": 1643968740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act13side",
+    "category": "side_story",
+    "nameEn": "Near Light",
+    "nameCn": "长夜临光",
+    "type": "TYPE_ACT13SIDE",
+    "ts": "1636365600",
+    "dateRange": "2021-11-01 ~ 2021-11-22",
+    "wikiTitle": "Near Light",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_23_0_1"
+    ],
+    "stop_at": 1637521199,
+    "cn": {
+      "ts": 1636365600,
+      "start": 1635739200,
+      "end": 1637524799,
+      "stop_at": 1637521199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1651870800,
+      "start": 1651165200,
+      "end": 1652957940,
+      "stop_at": 1652954340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act14side",
+    "category": "side_story",
+    "nameEn": "Break the Ice",
+    "nameCn": "风雪过境",
+    "type": "TYPE_ACT9D0",
+    "ts": "1640685600",
+    "dateRange": "2021-12-21 ~ 2022-01-04",
+    "wikiTitle": "Break the Ice",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1641236399,
+    "cn": {
+      "ts": 1640685600,
+      "start": 1640059200,
+      "end": 1641239999,
+      "stop_at": 1641236399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1657314000,
+      "start": 1656608400,
+      "end": 1657796340,
+      "stop_at": 1657792740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act15side",
+    "category": "side_story",
+    "nameEn": "Invitation to Wine",
+    "nameCn": "将进酒",
+    "type": "TYPE_ACT9D0",
+    "ts": "1643709600",
+    "dateRange": "2022-01-25 ~ 2022-02-08",
+    "wikiTitle": "Invitation to Wine",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_25_0_1"
+    ],
+    "stop_at": 1644260399,
+    "cn": {
+      "ts": 1643709600,
+      "start": 1643083200,
+      "end": 1644263999,
+      "stop_at": 1644260399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1659819600,
+      "start": 1659114000,
+      "end": 1660301940,
+      "stop_at": 1660298340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act16side",
+    "category": "side_story",
+    "nameEn": "Guide Ahead",
+    "nameCn": "吾导先路",
+    "type": "TYPE_ACT9D0",
+    "ts": "1647943200",
+    "dateRange": "2022-03-15 ~ 2022-03-29",
+    "wikiTitle": "Guide Ahead",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1648493999,
+    "cn": {
+      "ts": 1647943200,
+      "start": 1647316800,
+      "end": 1648497599,
+      "stop_at": 1648493999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1664053200,
+      "start": 1663347600,
+      "end": 1664535540,
+      "stop_at": 1664531940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act17side",
+    "category": "side_story",
+    "nameEn": "Stultifera Navis",
+    "nameCn": "愚人号",
+    "type": "TYPE_ACT17SIDE",
+    "ts": "1652608800",
+    "dateRange": "2022-05-01 ~ 2022-05-22",
+    "wikiTitle": "Stultifera Navis",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_27_0_3"
+    ],
+    "stop_at": 1653159599,
+    "cn": {
+      "ts": 1652608800,
+      "start": 1651388400,
+      "end": 1653163199,
+      "stop_at": 1653159599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1668794400,
+      "start": 1667494800,
+      "end": 1669287540,
+      "stop_at": 1669283940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act18side",
+    "category": "side_story",
+    "nameEn": "Lingering Echoes",
+    "nameCn": "尘影余音",
+    "type": "TYPE_ACT9D0",
+    "ts": "1655373600",
+    "dateRange": "2022-06-09 ~ 2022-06-23",
+    "wikiTitle": "Lingering Echoes",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1655924399,
+    "cn": {
+      "ts": 1655373600,
+      "start": 1654747200,
+      "end": 1655927999,
+      "stop_at": 1655924399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1672866000,
+      "start": 1672160400,
+      "end": 1673348340,
+      "stop_at": 1673344740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act19side",
+    "category": "side_story",
+    "nameEn": "Dorothy's Vision",
+    "nameCn": "绿野幻梦",
+    "type": "TYPE_ACT9D0",
+    "ts": "1657620000",
+    "dateRange": "2022-07-05 ~ 2022-07-19",
+    "wikiTitle": "Dorothy's Vision",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1658170799,
+    "cn": {
+      "ts": 1657620000,
+      "start": 1656993600,
+      "end": 1658174399,
+      "stop_at": 1658170799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1679518800,
+      "start": 1678813200,
+      "end": 1680001140,
+      "stop_at": 1679997540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act20side",
+    "category": "side_story",
+    "nameEn": "Ideal City",
+    "nameCn": "理想城：长夏狂欢季",
+    "type": "TYPE_ACT20SIDE",
+    "ts": "1661421600",
+    "dateRange": "2022-08-11 ~ 2022-09-01",
+    "wikiTitle": "Ideal City",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_30_0_1"
+    ],
+    "stop_at": 1661972399,
+    "cn": {
+      "ts": 1661421600,
+      "start": 1660190400,
+      "end": 1661975999,
+      "stop_at": 1661972399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1674939600,
+      "start": 1673629200,
+      "end": 1675421940,
+      "stop_at": 1675418340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act21side",
+    "category": "side_story",
+    "nameEn": "Il Siracusano",
+    "nameCn": "叙拉古人",
+    "type": "TYPE_ACT21SIDE",
+    "ts": "1668506400",
+    "dateRange": "2022-11-01 ~ 2022-11-22",
+    "wikiTitle": "Il Siracusano",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_33_0_1"
+    ],
+    "stop_at": 1669057199,
+    "cn": {
+      "ts": 1668506400,
+      "start": 1667275200,
+      "end": 1669060799,
+      "stop_at": 1669057199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1686171600,
+      "start": 1684861200,
+      "end": 1686653940,
+      "stop_at": 1686650340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act22side",
+    "category": "side_story",
+    "nameEn": "What the Firelight Casts",
+    "nameCn": "照我以火",
+    "type": "TYPE_ACT9D0",
+    "ts": "1671703200",
+    "dateRange": "2022-12-15 ~ 2022-12-29",
+    "wikiTitle": "What the Firelight Casts",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1672253999,
+    "cn": {
+      "ts": 1671703200,
+      "start": 1671076800,
+      "end": 1672257599,
+      "stop_at": 1672253999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1689973200,
+      "start": 1689267600,
+      "end": 1690455540,
+      "stop_at": 1690451940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act23side",
+    "category": "side_story",
+    "nameEn": "Where Vernal Winds Will Never Blow",
+    "nameCn": "登临意",
+    "type": "TYPE_ACT9D0",
+    "ts": "1674554400",
+    "dateRange": "2023-01-17 ~ 2023-01-31",
+    "wikiTitle": "Where Vernal Winds Will Never Blow",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_35_0_1"
+    ],
+    "stop_at": 1675105199,
+    "cn": {
+      "ts": 1674554400,
+      "start": 1673928000,
+      "end": 1675108799,
+      "stop_at": 1675105199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1691269200,
+      "start": 1690563600,
+      "end": 1691751540,
+      "stop_at": 1691747940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act25side",
+    "category": "side_story",
+    "nameEn": "Lone Trail",
+    "nameCn": "孤星",
+    "type": "TYPE_ACT25SIDE",
+    "ts": "1684144800",
+    "dateRange": "2023-05-01 ~ 2023-05-22",
+    "wikiTitle": "Lone Trail",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_38_0_1"
+    ],
+    "stop_at": 1684695599,
+    "cn": {
+      "ts": 1684144800,
+      "start": 1682913600,
+      "end": 1684699199,
+      "stop_at": 1684695599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1700686800,
+      "start": 1699376400,
+      "end": 1701169140,
+      "stop_at": 1701165540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act26side",
+    "category": "side_story",
+    "nameEn": "Hortus de Escapismo",
+    "nameCn": "空想花庭",
+    "type": "TYPE_ACT9D0",
+    "ts": "1686823200",
+    "dateRange": "2023-06-08 ~ 2023-06-22",
+    "wikiTitle": "Hortus de Escapismo",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_39_0_1"
+    ],
+    "stop_at": 1687373999,
+    "cn": {
+      "ts": 1686823200,
+      "start": 1686196800,
+      "end": 1687377599,
+      "stop_at": 1687373999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1703883600,
+      "start": 1703178000,
+      "end": 1704365940,
+      "stop_at": 1704362340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act1switch",
+    "category": "collab",
+    "nameEn": "宿于繁星合作活动",
+    "nameCn": "宿于繁星合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1688032800",
+    "dateRange": "2023-06-29 ~ 2023-07-13",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1689188399,
+    "cn": {
+      "ts": 1688032800,
+      "start": 1688025600,
+      "end": 1689191999,
+      "stop_at": 1689188399,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1688032800,
+      "start": 1688025600,
+      "end": 1689191999,
+      "stop_at": 1689188399,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act27side",
+    "category": "side_story",
+    "nameEn": "So Long, Adele",
+    "nameCn": "火山旅梦",
+    "type": "TYPE_ACT27SIDE",
+    "ts": "1692093600",
+    "dateRange": "2023-08-01 ~ 2023-08-22",
+    "wikiTitle": "So Long, Adele",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_41_0_1"
+    ],
+    "stop_at": 1692644399,
+    "cn": {
+      "ts": 1692093600,
+      "start": 1690862400,
+      "end": 1692647999,
+      "stop_at": 1692644399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1706734800,
+      "start": 1705424400,
+      "end": 1707217140,
+      "stop_at": 1707213540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act2switch",
+    "category": "collab",
+    "nameEn": "登览锦绣合作活动",
+    "nameCn": "登览锦绣合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1693893600",
+    "dateRange": "2023-09-05 ~ 2023-09-12",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_42_0_1"
+    ],
+    "stop_at": 1694458799,
+    "cn": {
+      "ts": 1693893600,
+      "start": 1693886400,
+      "end": 1694462399,
+      "stop_at": 1694458799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1693893600,
+      "start": 1693886400,
+      "end": 1694462399,
+      "stop_at": 1694458799,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act28side",
+    "category": "side_story",
+    "nameEn": "Come Catastrophes or Wakes of Vultures",
+    "nameCn": "不义之财",
+    "type": "TYPE_ACT9D0",
+    "ts": "1694512800",
+    "dateRange": "2023-09-05 ~ 2023-09-19",
+    "wikiTitle": "Come Catastrophes or Wakes of Vultures",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_42_0_1"
+    ],
+    "stop_at": 1695063599,
+    "cn": {
+      "ts": 1694512800,
+      "start": 1693886400,
+      "end": 1695067199,
+      "stop_at": 1695063599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1711573200,
+      "start": 1710867600,
+      "end": 1712055540,
+      "stop_at": 1712051940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act29side",
+    "category": "side_story",
+    "nameEn": "Zwillingstürme im Herbst",
+    "nameCn": "崔林特尔梅之金",
+    "type": "TYPE_ACT29SIDE",
+    "ts": "1700042400",
+    "dateRange": "2023-11-01 ~ 2023-11-22",
+    "wikiTitle": "Zwillingstürme im Herbst",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_44_0_1"
+    ],
+    "stop_at": 1700593199,
+    "cn": {
+      "ts": 1700042400,
+      "start": 1698811200,
+      "end": 1700596799,
+      "stop_at": 1700593199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1715806800,
+      "start": 1714496400,
+      "end": 1716289140,
+      "stop_at": 1716285540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act30side",
+    "category": "side_story",
+    "nameEn": "The Rides to Lake Silberneherze",
+    "nameCn": "银心湖列车",
+    "type": "TYPE_ACT9D0",
+    "ts": "1702375200",
+    "dateRange": "2023-12-05 ~ 2023-12-19",
+    "wikiTitle": "The Rides to Lake Silberneherze",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_45_0_1"
+    ],
+    "stop_at": 1702925999,
+    "cn": {
+      "ts": 1702375200,
+      "start": 1701748800,
+      "end": 1702929599,
+      "stop_at": 1702925999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1719694800,
+      "start": 1718989200,
+      "end": 1720177140,
+      "stop_at": 1720173540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act31side",
+    "category": "side_story",
+    "nameEn": "Here A People Sows",
+    "nameCn": "怀黍离",
+    "type": "TYPE_ACT9D0",
+    "ts": "1707991200",
+    "dateRange": "2024-02-01 ~ 2024-02-22",
+    "wikiTitle": "Here A People Sows",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_47_0_1"
+    ],
+    "stop_at": 1708541999,
+    "cn": {
+      "ts": 1707991200,
+      "start": 1706760000,
+      "end": 1708545599,
+      "stop_at": 1708541999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1723755600,
+      "start": 1722445200,
+      "end": 1724237940,
+      "stop_at": 1724234340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act33side",
+    "category": "side_story",
+    "nameEn": "Babel",
+    "nameCn": "巴别塔",
+    "type": "TYPE_ACT9D0",
+    "ts": "1714039200",
+    "dateRange": "2024-04-11 ~ 2024-05-03",
+    "wikiTitle": "Babel",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_49_0_1"
+    ],
+    "stop_at": 1714676399,
+    "cn": {
+      "ts": 1714039200,
+      "start": 1712808000,
+      "end": 1714679999,
+      "stop_at": 1714676399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1729890000,
+      "start": 1728579600,
+      "end": 1730372340,
+      "stop_at": 1730368740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act34side",
+    "category": "side_story",
+    "nameEn": "Path of Life",
+    "nameCn": "生路",
+    "type": "TYPE_ACT9D0",
+    "ts": "1718186400",
+    "dateRange": "2024-06-05 ~ 2024-06-19",
+    "wikiTitle": "Path of Life",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_51_0_1"
+    ],
+    "stop_at": 1718737199,
+    "cn": {
+      "ts": 1718186400,
+      "start": 1717560000,
+      "end": 1718740799,
+      "stop_at": 1718737199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1733950800,
+      "start": 1733245200,
+      "end": 1734433140,
+      "stop_at": 1734429540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act3switch",
+    "category": "collab",
+    "nameEn": "Sweetness Overload",
+    "nameCn": "虹彩茶会合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1718877600",
+    "dateRange": "2024-06-20 ~ 2024-07-04",
+    "wikiTitle": "Sweetness Overload",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1720033199,
+    "cn": {
+      "ts": 1718877600,
+      "start": 1718870400,
+      "end": 1720036799,
+      "stop_at": 1720033199,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1734721200,
+      "start": 1734714000,
+      "end": 1735901940,
+      "stop_at": 1735898340,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act35side",
+    "category": "side_story",
+    "nameEn": "Adventure That Cannot Wait for the Sun",
+    "nameCn": "太阳甩在身后",
+    "type": "TYPE_ACT35SIDE",
+    "ts": "1723716000",
+    "dateRange": "2024-08-01 ~ 2024-08-22",
+    "wikiTitle": "Adventure That Cannot Wait for the Sun",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_53_0_1"
+    ],
+    "stop_at": 1724266799,
+    "cn": {
+      "ts": 1723716000,
+      "start": 1722484800,
+      "end": 1724270399,
+      "stop_at": 1724266799,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1738357200,
+      "start": 1737046800,
+      "end": 1738839540,
+      "stop_at": 1738835940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act37side",
+    "category": "side_story",
+    "nameEn": "Ending a Grand Overture",
+    "nameCn": "追迹日落以西",
+    "type": "TYPE_ACT9D0",
+    "ts": "1729072800",
+    "dateRange": "2024-10-09 ~ 2024-10-23",
+    "wikiTitle": "Ending a Grand Overture",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_55_0_1"
+    ],
+    "stop_at": 1729623599,
+    "cn": {
+      "ts": 1729072800,
+      "start": 1728446400,
+      "end": 1729627199,
+      "stop_at": 1729623599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1744837200,
+      "start": 1744131600,
+      "end": 1745319540,
+      "stop_at": 1745315940,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act38side",
+    "category": "side_story",
+    "nameEn": "I Portatori dei Velluti",
+    "nameCn": "揭幕者们",
+    "type": "TYPE_ACT38SIDE",
+    "ts": "1731664800",
+    "dateRange": "2024-11-01 ~ 2024-11-22",
+    "wikiTitle": "I Portatori dei Velluti",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_56_0_1"
+    ],
+    "stop_at": 1732215599,
+    "cn": {
+      "ts": 1731664800,
+      "start": 1730433600,
+      "end": 1732219199,
+      "stop_at": 1732215599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1746824400,
+      "start": 1745514000,
+      "end": 1747306740,
+      "stop_at": 1747303140,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act39side",
+    "category": "side_story",
+    "nameEn": "Exodus from the Pale Sea",
+    "nameCn": "出苍白海",
+    "type": "TYPE_ACT9D0",
+    "ts": "1733997600",
+    "dateRange": "2024-12-05 ~ 2024-12-19",
+    "wikiTitle": "Exodus from the Pale Sea",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_57_0_1"
+    ],
+    "stop_at": 1734548399,
+    "cn": {
+      "ts": 1733997600,
+      "start": 1733371200,
+      "end": 1734551999,
+      "stop_at": 1734548399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1749848400,
+      "start": 1749142800,
+      "end": 1750330740,
+      "stop_at": 1750327140,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act4switch",
+    "category": "collab",
+    "nameEn": "A Gift of Time",
+    "nameCn": "时光的赠礼",
+    "type": "SWITCH_ONLY",
+    "ts": "1735164000",
+    "dateRange": "2024-12-23 ~ 2025-01-02",
+    "wikiTitle": "A Gift of Time",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "CLASSIC_ATTAIN_57_0_2"
+    ],
+    "stop_at": 1735757999,
+    "cn": {
+      "ts": 1735164000,
+      "start": 1734957000,
+      "end": 1735761599,
+      "stop_at": 1735757999,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1735259400,
+      "start": 1734973200,
+      "end": 1735815540,
+      "stop_at": 1735811940,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act40side",
+    "category": "side_story",
+    "nameEn": "Such is the Joy of Our Reunion",
+    "nameCn": "相见欢",
+    "type": "TYPE_ACT9D0",
+    "ts": "1738749600",
+    "dateRange": "2025-01-22 ~ 2025-02-12",
+    "wikiTitle": "Such is the Joy of Our Reunion",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_58_0_1"
+    ],
+    "stop_at": 1739300399,
+    "cn": {
+      "ts": 1738749600,
+      "start": 1737518400,
+      "end": 1739303999,
+      "stop_at": 1739300399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1754082000,
+      "start": 1752771600,
+      "end": 1754564340,
+      "stop_at": 1754560740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act41side",
+    "category": "side_story",
+    "nameEn": "When Elegies Are Ashes",
+    "nameCn": "挽歌燃烧殆尽",
+    "type": "TYPE_ACT9D0",
+    "ts": "1741946400",
+    "dateRange": "2025-03-07 ~ 2025-03-21",
+    "wikiTitle": "When Elegies Are Ashes",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_59_0_1"
+    ],
+    "stop_at": 1742497199,
+    "cn": {
+      "ts": 1741946400,
+      "start": 1741320000,
+      "end": 1742500799,
+      "stop_at": 1742497199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1757106000,
+      "start": 1756400400,
+      "end": 1757588340,
+      "stop_at": 1757584740,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act2mainss",
+    "category": "side_story",
+    "nameEn": "离解复合",
+    "nameCn": "离解复合",
+    "type": "TYPE_MAINSS",
+    "ts": "1744005600",
+    "dateRange": "2025-04-07 ~ 2025-04-21",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_60_0_1"
+    ],
+    "stop_at": 1745175599,
+    "cn": {
+      "ts": 1744005600,
+      "start": 1743998400,
+      "end": 1745179199,
+      "stop_at": 1745175599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1744005600,
+      "start": 1743998400,
+      "end": 1745179199,
+      "stop_at": 1745175599,
+      "dated": false,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act42side",
+    "category": "side_story",
+    "nameEn": "The Masses' Travels",
+    "nameCn": "众生行记",
+    "type": "TYPE_ACT42SIDE",
+    "ts": "1747303200",
+    "dateRange": "2025-05-01 ~ 2025-05-22",
+    "wikiTitle": "The Masses' Travels",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_61_0_1"
+    ],
+    "stop_at": 1747853999,
+    "cn": {
+      "ts": 1747303200,
+      "start": 1746072000,
+      "end": 1747857599,
+      "stop_at": 1747853999,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1761771600,
+      "start": 1760461200,
+      "end": 1762253940,
+      "stop_at": 1762250340,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act43side",
+    "category": "side_story",
+    "nameEn": "Act or Die",
+    "nameCn": "红丝绒",
+    "type": "TYPE_ACT9D0",
+    "ts": "1749722400",
+    "dateRange": "2025-06-05 ~ 2025-06-19",
+    "wikiTitle": "Act or Die",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_62_0_1"
+    ],
+    "stop_at": 1750273199,
+    "cn": {
+      "ts": 1749722400,
+      "start": 1749096000,
+      "end": 1750276799,
+      "stop_at": 1750273199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1763758800,
+      "start": 1763053200,
+      "end": 1764241140,
+      "stop_at": 1764237540,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
+  },
+  {
+    "id": "act44side",
+    "category": "side_story",
+    "nameEn": "Ato",
+    "nameCn": "墟",
+    "type": "TYPE_ACT44SIDE",
+    "ts": "1755338400",
+    "dateRange": "2025-08-02 ~ 2025-08-23",
+    "wikiTitle": "Ato",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_64_0_1"
+    ],
+    "stop_at": 1755889199,
+    "cn": {
+      "ts": 1755338400,
+      "start": 1754107200,
+      "end": 1755892799,
+      "stop_at": 1755889199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1769893200,
+      "start": 1768582800,
+      "end": 1770375540,
+      "stop_at": 1770371940,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "25 stage files"
+      ]
+    }
+  },
+  {
+    "id": "act3mainss",
+    "category": "side_story",
+    "nameEn": "反常光谱",
+    "nameCn": "反常光谱",
+    "type": "TYPE_MAINSS",
+    "ts": "1759971600",
+    "dateRange": "2025-10-09 ~ 2025-10-23",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_66_0_1"
+    ],
+    "stop_at": 1761159599,
+    "cn": {
+      "ts": 1759971600,
+      "start": 1759964400,
+      "end": 1761163199,
+      "stop_at": 1761159599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1759971600,
+      "start": 1759964400,
+      "end": 1761163199,
+      "stop_at": 1761159599,
+      "dated": false,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act5switch",
+    "category": "collab",
+    "nameEn": "Tender Moments",
+    "nameCn": "温情时光合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1761040800",
+    "dateRange": "2025-10-21 ~ 2025-11-11",
+    "wikiTitle": "Tender Moments",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1762801199,
+    "cn": {
+      "ts": 1761040800,
+      "start": 1761033600,
+      "end": 1762804799,
+      "stop_at": 1762801199,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1772823600,
+      "start": 1772816400,
+      "end": 1774609140,
+      "stop_at": 1774605540,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act46side",
+    "category": "side_story",
+    "nameEn": "Retracing Our Steps",
+    "nameCn": "雪山降临1101",
+    "type": "TYPE_ACT46SIDE",
+    "ts": "1763200800",
+    "dateRange": "2025-11-01 ~ 2025-11-22",
+    "wikiTitle": "Retracing Our Steps",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_67_0_1"
+    ],
+    "stop_at": 1763751599,
+    "cn": {
+      "ts": 1763200800,
+      "start": 1761951600,
+      "end": 1763755199,
+      "stop_at": 1763751599,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1777514400,
+      "start": 1776186000,
+      "end": 1777978740,
+      "stop_at": 1777975140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "24 stage files"
+      ]
+    }
+  },
+  {
+    "id": "act47side",
+    "category": "side_story",
+    "nameEn": "Unrealized Realities",
+    "nameCn": "未许之地",
+    "type": "TYPE_ACT9D0",
+    "ts": "1765533600",
+    "dateRange": "2025-12-05 ~ 2025-12-19",
+    "wikiTitle": "Unrealized Realities",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_68_0_1"
+    ],
+    "stop_at": 1766084399,
+    "cn": {
+      "ts": 1765533600,
+      "start": 1764889200,
+      "end": 1766087999,
+      "stop_at": 1766084399,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ],
+      "note": "rerun"
+    },
+    "en": {
+      "ts": 1780106400,
+      "start": 1779382800,
+      "end": 1780570740,
+      "stop_at": 1780567140,
+      "dated": true,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ]
+    }
+  },
+  {
+    "id": "act7switch",
+    "category": "collab",
+    "nameEn": "Wishes from Stars",
+    "nameCn": "星语共愿",
+    "type": "SWITCH_ONLY",
+    "ts": "1766613600",
+    "dateRange": "2025-12-23 ~ 2026-01-02",
+    "wikiTitle": "Wishes from Stars",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "CLASSIC_ATTAIN_68_0_2"
+    ],
+    "stop_at": 1767293999,
+    "cn": {
+      "ts": 1766613600,
+      "start": 1766493000,
+      "end": 1767297599,
+      "stop_at": 1767293999,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1766709000,
+      "start": 1766509200,
+      "end": 1767351540,
+      "stop_at": 1767347940,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act8switch",
+    "category": "collab",
+    "nameEn": "Languid Sentiment",
+    "nameCn": "慵懒心意合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1768557600",
+    "dateRange": "2026-01-16 ~ 2026-02-06",
+    "wikiTitle": "Languid Sentiment",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1770317999,
+    "cn": {
+      "ts": 1768557600,
+      "start": 1768550400,
+      "end": 1770321599,
+      "stop_at": 1770317999,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1783364400,
+      "start": 1783357200,
+      "end": 1785149940,
+      "stop_at": 1785146340,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act4mainss",
+    "category": "side_story",
+    "nameEn": "Critical Phase Transition",
+    "nameCn": "相变临界",
+    "type": "TYPE_MAINSS",
+    "ts": "1777597200",
+    "dateRange": "2026-05-01 ~ 2026-05-15",
+    "wikiTitle": "Critical Phase Transition",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "LIMITED_73_0_1"
+    ],
+    "stop_at": 1778785199,
+    "cn": {
+      "ts": 1777597200,
+      "start": 1777590000,
+      "end": 1778788799,
+      "stop_at": 1778785199,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1792004400,
+      "start": 1791997200,
+      "end": 1793185140,
+      "stop_at": 1793181540,
+      "dated": true,
+      "status": "Archive",
+      "missing": [
+        "event page"
+      ]
+    }
+  },
+  {
+    "id": "act9switch",
+    "category": "collab",
+    "nameEn": "Friendship and Magic",
+    "nameCn": "魔法与友谊合作活动",
+    "type": "SWITCH_ONLY",
+    "ts": "1783072800",
+    "dateRange": "2026-07-03 ~ 2026-07-13",
+    "wikiTitle": "Friendship and Magic",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1783882799,
+    "cn": {
+      "ts": 1783072800,
+      "start": 1783065600,
+      "end": 1783886399,
+      "stop_at": 1783882799,
+      "dated": true,
+      "status": "Needs files",
+      "missing": [
+        "event page"
+      ]
+    },
+    "en": {
+      "ts": 1797534000,
+      "start": 1797526800,
+      "end": 1798369140,
+      "stop_at": 1798365540,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    }
+  },
+  {
+    "id": "act3autochess",
+    "category": "special_mode",
+    "nameEn": "卫戍协议:规程",
+    "nameCn": "卫戍协议:规程",
+    "type": "AUTOCHESS",
+    "ts": "1794132000",
+    "dateRange": "2026-11-08 ~ ",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": null,
+    "cn": {
+      "ts": 1794132000,
+      "start": 1794124800,
+      "end": 4092580799,
+      "stop_at": null,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1794132000,
+      "start": 1794124800,
+      "end": 4092580799,
+      "stop_at": null,
+      "dated": false,
+      "status": "Needs files",
+      "missing": [
+        "event page",
+        "10 stage files"
+      ],
+      "note": "not on EN yet"
+    }
+  },
+  {
+    "id": "act46sre",
+    "category": "unarchived",
+    "nameEn": "Retracing Our Steps — Rerun",
+    "nameCn": "雪山降临1101",
+    "type": "TYPE_ACT46SIDE",
+    "ts": "1795298400",
+    "dateRange": "2026-11-22 ~ 2026-12-02",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [],
+    "stop_at": 1796151599,
+    "cn": {
+      "ts": 1795298400,
+      "start": 1795291200,
+      "end": 1796155199,
+      "stop_at": 1796151599,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1795298400,
+      "start": 1795291200,
+      "end": 1796155199,
+      "stop_at": 1796151599,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "24 stage files"
+      ],
+      "note": "not on EN yet"
+    }
+  },
+  {
+    "id": "act47sre",
+    "category": "unarchived",
+    "nameEn": "Unrealized Realities — Rerun",
+    "nameCn": "未许之地·复刻",
+    "type": "TYPE_ACT9D0",
+    "ts": "1797415200",
+    "dateRange": "2026-12-16 ~ 2026-12-26",
+    "wikiTitle": "",
+    "crisisV2Season": null,
+    "whyNotArchived": "",
+    "banners": [
+      "SINGLE_80_0_3"
+    ],
+    "stop_at": 1798225199,
+    "cn": {
+      "ts": 1797415200,
+      "start": 1797364800,
+      "end": 1798228799,
+      "stop_at": 1798225199,
+      "dated": true,
+      "status": "Full",
+      "missing": []
+    },
+    "en": {
+      "ts": 1797415200,
+      "start": 1797364800,
+      "end": 1798228799,
+      "stop_at": 1798225199,
+      "dated": false,
+      "status": "Story only",
+      "missing": [
+        "event page",
+        "17 stage files"
+      ],
+      "note": "not on EN yet"
+    }
   }
 ]

@@ -866,7 +866,8 @@ const EV_CATS = [
   ["unarchived", "Unarchived Side Stories"],
   ["special_mode", "Special Combat Modes"],
   ["coop", "Co-op & Multiplayer"],
-  ["ministory", "Mini-Story Stages"]
+  ["ministory", "Mini-Story Stages"],
+  ["side_story", "Side Stories"]
 ];
 const EV_CAT_LABEL = Object.fromEntries(EV_CATS);
 
@@ -930,6 +931,7 @@ function renderEvents() {
       el("div", {className:"ev-body"},
         el("div", {className:"ev-title", textContent:ev.nameEn}),
         el("div", {className:"ev-sub"}, el("span", {textContent:ev.nameCn}), el("span", {className:"num", textContent:ev.dateRange})),
+        ev.cn ? el("div", {className:"ev-why", textContent:`CN: ${ev.cn.status} · EN: ${ev.en.status}`}) : null,
         ev.whyNotArchived ? el("div", {className:"ev-why", textContent:ev.whyNotArchived}) : null
       ),
       el("div", {className:"ev-foot"}, btn, wikiLink, moreBtn)

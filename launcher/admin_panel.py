@@ -276,7 +276,7 @@ def api_set_time():
         except ValueError:
             return jsonify({"error": "Invalid date format (use YYYY-MM-DD)"}), 400
     cfg = read_cfg()
-    cfg.setdefault("timer", {})["set_server_time"] = ts
+    set_server_clock(cfg, ts)
     write_cfg(cfg)
     st, reload_resp = call_admin("/admin/reload")
     return jsonify({"ok": True, "ts": ts, "reloadStatus": st, "reloadResp": reload_resp})
@@ -493,6 +493,25 @@ def _svg_fallback_banner(ev):
     return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "no-store"})
 
 
+def event_region(ev, mode):
+    """Whose dates to use: the only region whose game can open the event, else the one the panel shows."""
+    playable = [r for r in ("cn", "en") if (ev.get(r) or {}).get("status") in ("Full", "Archive")]
+    if len(playable) == 1:
+        return playable[0]
+    return "en" if mode == "en" else "cn"
+
+
+def set_server_clock(cfg, ts, event=None, region=None, stop_at=None):
+    """Every change of date goes through here, so nothing of the previous event stays behind."""
+    timer = cfg.setdefault("timer", {})
+    timer["set_server_time"] = str(ts)
+    for key, value in (("event_id", event), ("region", region), ("stop_at", stop_at)):
+        if value is None:
+            timer.pop(key, None)
+        else:
+            timer[key] = value
+
+
 @app.route("/api/events")
 def api_events():
     cfg = read_cfg()
@@ -500,7 +519,12 @@ def api_events():
     cur_cc = str(cfg.get("crisisV2", {}).get("season", "") or "")
     items = load_event_catalog()
     active_id = None
-    if cur_ts != "-1":
+    picked = cfg.get("timer", {}).get("event_id")
+    region = cfg.get("timer", {}).get("region", "cn")
+    for ev in items:
+        if picked == ev["id"] and str((ev.get(region) or ev).get("ts")) == cur_ts:
+            active_id = picked
+    if cur_ts != "-1" and not active_id:
         for ev in items:
             if ev.get("crisisV2Season"):
                 if cur_cc and ev["crisisV2Season"] == cur_cc and str(ev["ts"]) == cur_ts:
@@ -523,7 +547,7 @@ def api_activate_event():
     event_id = str(body.get("id", "")).strip()
     cfg = read_cfg()
     if event_id in ("", "live", "-1"):
-        cfg.setdefault("timer", {})["set_server_time"] = "-1"
+        set_server_clock(cfg, -1)
         if "crisisV2" in cfg and isinstance(cfg["crisisV2"], dict):
             cfg["crisisV2"].pop("season", None)
         write_cfg(cfg)
@@ -533,7 +557,9 @@ def api_activate_event():
     ev = next((x for x in load_event_catalog() if x["id"] == event_id), None)
     if not ev:
         return jsonify({"error": f"Unknown event id: {event_id}"}), 404
-    cfg.setdefault("timer", {})["set_server_time"] = str(ev["ts"])
+    region = event_region(ev, cfg.get("server", {}).get("catalogMode", "cn"))
+    dated = ev.get(region) or ev
+    set_server_clock(cfg, dated["ts"], ev["id"], region, dated.get("stop_at"))
     if ev.get("crisisV2Season"):
         cfg.setdefault("crisisV2", {})["season"] = ev["crisisV2Season"]
     elif "crisisV2" in cfg and isinstance(cfg["crisisV2"], dict):
@@ -544,7 +570,9 @@ def api_activate_event():
         "ok": True,
         "activeEventId": ev["id"],
         "nameEn": ev["nameEn"],
-        "ts": ev["ts"],
+        "ts": str(dated["ts"]),
+        "region": region,
+        "status": dated.get("status"),
         "crisisV2Season": ev.get("crisisV2Season"),
         "reloadStatus": st,
         "reloadResp": resp,

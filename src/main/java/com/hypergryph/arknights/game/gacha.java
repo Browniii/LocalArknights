@@ -491,7 +491,17 @@ public class gacha {
         return poolData;
     }
 
-    /** Only the permanent Beginner Banner (BOOT_*) is allowed. */
+    /** Banners you can pull on: the Beginner Banner always, plus the running event's own banners. */
+    static boolean isPoolOpen(String poolId) {
+        if (isAllowedPermanentPool(poolId)) {
+            return true;
+        }
+        JSONObject event = com.hypergryph.arknights.core.function.EventState.running();
+        JSONArray banners = event == null ? null : event.getJSONArray("banners");
+        return banners != null && banners.contains(poolId);
+    }
+
+    /** The permanent Beginner Banner (BOOT_*), whose pool this server builds itself. */
     private static boolean isAllowedPermanentPool(String poolId) {
         return poolId != null && poolId.startsWith("BOOT_");
     }
@@ -629,7 +639,7 @@ public class gacha {
         }
 
         String poolId = jsonBody.getString("poolId");
-        if (!isAllowedPermanentPool(poolId)) {
+        if (!isPoolOpen(poolId)) {
             response.setStatus(400);
             return createErrorResponse(400, "该限时寻访已关闭");
         }
@@ -670,7 +680,7 @@ public class gacha {
         }
 
         String poolId = jsonBody.getString("poolId");
-        if (!isAllowedPermanentPool(poolId)) {
+        if (!isPoolOpen(poolId)) {
             response.setStatus(400);
             return createErrorResponse(400, "该限时寻访已关闭");
         }
