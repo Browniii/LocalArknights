@@ -109,6 +109,9 @@ public class GlobalExceptionHandler {
     public Object handleNotFound(HttpServletRequest request, HttpServletResponse response, NoHandlerFoundException ex) {
         String uri = request.getRequestURI();
         String clientIp = ArknightsApplication.getIpAddr(request);
+        if (GAME_USER_PATHS.contains(uri) || isGameApi(uri)) {
+            com.hypergryph.arknights.core.update.GameUpdate.noAnswer(uri);
+        }
         if (TELEMETRY_PATHS.stream().anyMatch(uri::startsWith)) {
             response.setStatus(HttpStatus.OK.value());
             return new JSONObject(true);

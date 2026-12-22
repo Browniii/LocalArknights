@@ -132,6 +132,7 @@ public class ArknightsApplication {
         DataSource.setUsername(username);
         DataSource.setPassword(password);
         jdbcTemplate = new JdbcTemplate(DataSource);
+        com.hypergryph.arknights.core.update.GameUpdate.beforeStart();
         SpringApplication springApplication = new SpringApplication(new Class[]{ArknightsApplication.class});
         springApplication.setBannerMode(Banner.Mode.OFF);
         String[] disabledCommands = new String[]{"--server.port=" + serverConfig.getJSONObject("server").getString("https"), "--spring.profiles.active=default"};
@@ -224,6 +225,7 @@ public class ArknightsApplication {
         getTimestamp();
         LOGGER.info("服务端更新日志:");
         LOGGER.info("启动完成! 如果需要获取帮助,请输入 \"help\"");
+        com.hypergryph.arknights.core.update.GameUpdate.started();
         (new console()).start();
     }
 
@@ -1567,6 +1569,7 @@ public class ArknightsApplication {
         if (noteEventStart(serverConfig, System.currentTimeMillis() / 1000L)) {
             IOTools.SaveJsonFile(System.getProperty("user.dir") + "/config.json", serverConfig);
         }
+        com.hypergryph.arknights.core.update.GameUpdate.putVersions(serverConfig);
         enableServer = serverConfig.getJSONObject("server").getBooleanValue("enableServer");
         LOGGER.info("载入游戏数据...");
         ClassicGoodList = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/shop/ClassicGoodList.json");

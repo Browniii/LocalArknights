@@ -55,6 +55,7 @@ public class account {
         String clientVersion = JsonBody.getString("clientVersion");
         LOGGER.info("[login] uid={} isGlobal={} platform={} clientVersion={} resVersion={}",
                 name == null ? "?" : name.uid, isGlobal, platform, clientVersion, assetsVersion);
+        com.hypergryph.arknights.core.update.GameUpdate.seen(isGlobal, platform, clientVersion, assetsVersion);
 
         List<Account> Accounts = userDao.queryAccountBySecret(secret);
         JSONObject result = new JSONObject(true);
