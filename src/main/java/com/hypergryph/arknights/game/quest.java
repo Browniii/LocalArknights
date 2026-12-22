@@ -3161,7 +3161,7 @@ public class quest {
                             hard_unlockStage.put("state", 0);
                             hard_unlockStage.put("stageId", hard);
                             hard_unlockStage.put("startTimes", 0);
-                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").put(hard, hard_unlockStage);
+                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").putIfAbsent(hard, hard_unlockStage);
                             unlockStages.add(hard);
                             unlockStagesObject.add(hard_unlockStage);
                         }
@@ -3175,7 +3175,7 @@ public class quest {
                             hard_unlockStage.put("state", 0);
                             hard_unlockStage.put("stageId", hard);
                             hard_unlockStage.put("startTimes", 0);
-                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").put(hard, hard_unlockStage);
+                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").putIfAbsent(hard, hard_unlockStage);
                             unlockStages.add(hard);
                             unlockStagesObject.add(hard_unlockStage);
                         }
@@ -3189,7 +3189,7 @@ public class quest {
                             hard_unlockStage.put("state", 0);
                             hard_unlockStage.put("stageId", hard);
                             hard_unlockStage.put("startTimes", 0);
-                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").put(hard, hard_unlockStage);
+                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").putIfAbsent(hard, hard_unlockStage);
                             unlockStages.add(hard);
                             unlockStagesObject.add(hard_unlockStage);
                         }
@@ -3203,7 +3203,7 @@ public class quest {
                             hard_unlockStage.put("state", 0);
                             hard_unlockStage.put("stageId", hard);
                             hard_unlockStage.put("startTimes", 0);
-                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").put(hard, hard_unlockStage);
+                            UserSyncData.getJSONObject("dungeon").getJSONObject("stages").putIfAbsent(hard, hard_unlockStage);
                             unlockStages.add(hard);
                             unlockStagesObject.add(hard_unlockStage);
                         }
@@ -3230,6 +3230,11 @@ public class quest {
                     if (storyByCond > 0) {
                         ArknightsApplication.LOGGER.info(
                                 "[finishStoryStage] 条件表解锁 " + storyByCond + " 张（看完 " + stageId + "）");
+                    }
+                    JSONObject storyDef = ArknightsApplication.stageTable == null ? null : ArknightsApplication.stageTable.getJSONObject(stageId);
+                    if (storyDef != null && "ACTIVITY".equals(storyDef.getString("stageType"))) {
+                        // the later parts of an event wait for a story, and are only in the condition table
+                        unlockActivityStages(UserSyncData, stageId, 3, unlockStages, unlockStagesObject);
                     }
                     unlockRetroStages(UserSyncData, unlockStages, unlockStagesObject);
                     boolean isGlobalStory = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
