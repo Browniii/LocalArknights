@@ -503,16 +503,24 @@ namespace LocalArknightsLauncher
                 modes += " --mode regular@0.0.0.0:8080";
             }
             Log("[3/4] Starting proxy" + (phoneProxy ? " (this PC + phones on :8080)" : "") + "...");
-            proxyProc = StartBg(mitmdumpExe, string.Format("{0} --set rawtcp=false -s \"{1}\"", modes, proxyScript), rootDir, proxyLogPath);
+            // phone_guard first: tunnels of the phone bridge may only reach game addresses
+            proxyProc = StartBg(mitmdumpExe, string.Format("{0} --set rawtcp=false -s \"{1}\" -s \"{2}\"", modes, Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, proxyLogPath);
             Thread.Sleep(1500);
             Log("[3/4] Proxy active.");
 
-            // 3b. Optional private VLESS-WS bridge (only if you set up runtime\sing-box yourself)
+            // 3b. Optional private VLESS-WS bridge (only if you set up runtime\sing-box yourself).
+            // Only the safe copy of its settings is ever run: game addresses only, one ID per player.
             if (File.Exists(singboxExe) && File.Exists(singboxConfig) && !IsPortOpen(8081))
             {
-                singboxProc = StartBg(singboxExe, string.Format("run -c \"{0}\"", singboxConfig), Path.GetDirectoryName(singboxExe), null);
-                WaitForPort(8081, 8);
-                Log("[3b] VLESS-WS bridge (sing-box) active on 127.0.0.1:8081.");
+                if (RunPython(Path.Combine(rootDir, @"launcher\phone_bridge.py"), "", 30000) != 0)
+                    Log("[3b] The phone bridge stays off: its safe settings could not be made (see above).");
+                else
+                {
+                    string safeConfig = Path.Combine(Path.GetDirectoryName(singboxConfig), "config.safe.json");
+                    singboxProc = StartBg(singboxExe, string.Format("run -c \"{0}\"", safeConfig), Path.GetDirectoryName(singboxExe), null);
+                    WaitForPort(8081, 8);
+                    Log("[3b] Phone bridge on 127.0.0.1:8081 (game addresses only).");
+                }
             }
 
             // 4. GM panel
