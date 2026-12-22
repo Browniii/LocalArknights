@@ -17,19 +17,31 @@ import urllib.parse
 import urllib.request
 from flask import Flask, jsonify, request, Response, send_from_directory
 
+from panel_home import foreign_request, home_routes, scrub
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SERVER_DIR = ROOT / "LocalArknights_rootlocation"
-CONFIG_PATH = SERVER_DIR / "config.json"
+# the PANEL_* variables point a second panel at a test server; the launcher sets none of them
+CONFIG_PATH = pathlib.Path(os.environ.get("PANEL_CONFIG") or SERVER_DIR / "config.json")
+RUNTIME = pathlib.Path(os.environ.get("PANEL_RUNTIME") or ROOT / "runtime")
+PANEL_PORT = int(os.environ.get("PANEL_PORT") or 10030)
 SETTINGS_INI = ROOT / "launcher_settings.ini"
 PANEL_HTML = SERVER_DIR / "panel.html"
 DATA_DIR = SERVER_DIR / "data"
 EVENT_CATALOG_PATH = DATA_DIR / "event_catalog.json"
 BANNER_CACHE_DIR = SERVER_DIR / "cache" / "event_banners"
-MYSQL_EXE = ROOT / "runtime" / "mysql" / "bin" / "mysql.exe"
-SERVER_LOG = ROOT / "runtime" / "launcher_server.log"
-PROXY_LOG = ROOT / "runtime" / "launcher_proxy.log"
+MYSQL_EXE = RUNTIME / "mysql" / "bin" / "mysql.exe"
+SERVER_LOG = pathlib.Path(os.environ.get("PANEL_SERVER_LOG") or RUNTIME / "launcher_server.log")
+PROXY_LOG = RUNTIME / "launcher_proxy.log"
+TUNNEL_LOG = RUNTIME / "launcher_tunnel.log"
 
 app = Flask(__name__)
+
+
+@app.before_request
+def only_own_page():
+    if foreign_request(request):
+        return jsonify({"code": 403, "msg": "The GM panel only answers its own page on this PC."}), 403
 
 EVENT_PRESETS = [
     {"id": "live", "name": "Live Real Time (Default)", "ts": "-1", "tag": "Current"},
@@ -128,19 +140,18 @@ def query_accounts():
             "-u", str(cfg.get("user", "ark")),
             str(cfg.get("dbname", "arknights")),
             "-N", "-B",
-            "-e", "SELECT uid, phone, JSON_UNQUOTE(JSON_EXTRACT(user, '$.status.nickName')), JSON_EXTRACT(user, '$.status.level') FROM account ORDER BY uid ASC;",
+            "-e", "SELECT uid, JSON_UNQUOTE(JSON_EXTRACT(user, '$.status.nickName')), JSON_EXTRACT(user, '$.status.level') FROM account ORDER BY uid ASC;",
         ]
         env = dict(os.environ, MYSQL_PWD=str(cfg.get("password", "")))
         out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, env=env, creationflags=0x08000000).decode("utf-8", errors="replace")
         accs = []
         for line in out.splitlines():
             parts = line.split("\t")
-            if len(parts) >= 2:
+            if parts and parts[0]:
                 accs.append({
                     "uid": parts[0],
-                    "phone": parts[1],
-                    "nickName": parts[2] if len(parts) > 2 and parts[2] != "NULL" else "Doctor",
-                    "level": parts[3] if len(parts) > 3 and parts[3] != "NULL" else "1",
+                    "nickName": parts[1] if len(parts) > 1 and parts[1] != "NULL" else "Doctor",
+                    "level": parts[2] if len(parts) > 2 and parts[2] != "NULL" else "1",
                 })
         return accs
     except Exception:
@@ -155,6 +166,13 @@ def tail_file(path, lines=120):
         return "\n".join(data[-lines:])
     except Exception as e:
         return f"(error reading log: {e})"
+
+
+def running_programs():
+    try:
+        return subprocess.check_output(["tasklist", "/FO", "CSV", "/NH"], creationflags=0x08000000).decode("mbcs", errors="ignore").lower()
+    except Exception:
+        return ""
 
 
 # ───────────────────────── Reverse Proxy to Java :10029/admin/* ─────────────────────────
@@ -199,16 +217,14 @@ def api_status():
             ts_label = datetime.datetime.fromtimestamp(int(ts_val), datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         except Exception:
             ts_label = ts_val
-    mysql_up = port_open(3306)
-    try:
-        tasks = subprocess.check_output(["tasklist", "/FO", "CSV", "/NH"], creationflags=0x08000000).decode("mbcs", errors="ignore").lower()
-    except Exception:
-        tasks = ""
+    mysql_up = port_open(int(cfg.get("database", {}).get("port", 3306)))
+    tasks = running_programs()
     return jsonify({
         "mysql": mysql_up,
         "server": port_open(http_port),
         "proxy": "mitmdump.exe" in tasks,
         "game": "arknights.exe" in tasks,
+        "tunnel": "cloudflared.exe" in tasks,
         "httpPort": http_port,
         "serverTime": ts_val,
         "serverTimeLabel": ts_label,
@@ -218,6 +234,7 @@ def api_status():
         "settings": {
             "battleDebug": bool(cfg.get("battle", {}).get("debug", False)),
             "stageLevelCap": bool(cfg.get("battle", {}).get("stageLevelCap", True)),
+            "levelCapSwapPicks": bool(cfg.get("battle", {}).get("levelCapSwapPicks", False)),
             "dropRate": cfg.get("battle", {}).get("dropRate", 1),
             "force6StarPercent": cfg.get("gacha", {}).get("force6StarPercent"),
             "enableAllChar": bool(cfg.get("rogue", {}).get("enableAllChar", False)),
@@ -288,8 +305,9 @@ def api_settings():
     cfg = read_cfg()
     if "battleDebug" in body:
         cfg.setdefault("battle", {})["debug"] = bool(body["battleDebug"])
-    if "stageLevelCap" in body:
-        cfg.setdefault("battle", {})["stageLevelCap"] = bool(body["stageLevelCap"])
+    for key in ("stageLevelCap", "levelCapSwapPicks"):
+        if key in body:
+            cfg.setdefault("battle", {})[key] = bool(body[key])
     if "dropRate" in body:
         cfg.setdefault("battle", {})["dropRate"] = max(1, int(body["dropRate"]))
     if "force6StarPercent" in body:
@@ -332,8 +350,8 @@ def api_launch_game():
 @app.route("/api/logs")
 def api_logs():
     return jsonify({
-        "server": tail_file(SERVER_LOG, 120),
-        "proxy": tail_file(PROXY_LOG, 120),
+        "server": scrub(tail_file(SERVER_LOG, 120)),
+        "proxy": scrub(tail_file(PROXY_LOG, 120)),
     })
 
 
@@ -677,5 +695,10 @@ def index():
     return Response(PANEL_HTML.read_text(encoding="utf-8"), mimetype="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 
+app.register_blueprint(home_routes({"server": SERVER_LOG, "proxy": PROXY_LOG, "tunnel": TUNNEL_LOG},
+                                   read_cfg, port_open, running_programs, read_launcher_clients,
+                                   lambda: load_event_catalog(), ROOT))
+
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=10030, debug=False, threaded=True)
+    app.run(host="127.0.0.1", port=PANEL_PORT, debug=False, threaded=True)

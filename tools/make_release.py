@@ -21,6 +21,8 @@ FILES = [
     "LICENSE",
     "README.md",
     "launcher/admin_panel.py",
+    "launcher/panel_home.py",
+    "launcher/qr.py",
     "launcher/first_run.py",
     "launcher/Launcher.cs",
     "launcher/Setup.cs",
