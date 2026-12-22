@@ -1,12 +1,14 @@
 """One account, two games: buys packs and changes small things in one game and checks them in the other.
 
-    python tools/test_server.py reset && python tools/test_server.py up && python tools/test_sync.py
+    python tools/test_server.py reset && python tools/test_server.py up && python tools/test_sync.py [runtime path]
 
 Runs against the test copy only. Uses the two real saves that are in it, so nothing private is printed.
 """
 import json
 import pathlib
+import re
 import sys
+import urllib.request
 
 from test_client import CN_HOST, EN_HOST, Client
 
@@ -30,7 +32,8 @@ def refused(client, path, body=None):
         return "HTTP 401" in str(e)
 
 
-here = Client(CN)
+RUNTIME = sys.argv[1] if len(sys.argv) > 1 else None
+here = Client(CN, runtime=RUNTIME)
 mark = "test-mark-" + "0123456789abcdef" * 2
 (here.runtime / "test/main/here_mark.txt").write_text(mark)
 HOME = {"X-Lark-Here": mark}
@@ -42,7 +45,7 @@ tokens = dict(line.split("\t") for line in here.sql("SELECT uid, token FROM acco
 class Game(Client):
     """A game that signs in the way the real ones do."""
     def __init__(self, region):
-        super().__init__(CN, region=region)
+        super().__init__(CN, region=region, runtime=RUNTIME)
         self.region = region
 
     def sign_in(self, name, pin, headers=None):
@@ -162,6 +165,29 @@ check("nothing else changed by signing in to EN", not same, same)
 check("no operator lost", set(cn_save["troop"]["chars"]) == set(now["troop"]["chars"]))
 mails = en.call("/mail/getMetaInfoList", {"from": 0})["result"]
 check("EN reads its mail list", isinstance(mails, list))
+
+# the social tab: the game trades its sign-in for a one-day pass, and the page signs in with that
+SOCIAL = "/sub-server/communication-channel/api"
+here.secret = None                  # the page is a web page: it has no game session
+check("CN signs in again", bool(cn.sign_in(names[str(CN)], PIN)))      # the newest sign-in wins, and that was EN
+login = here.sql(f"SELECT token FROM account_login WHERE uid={CN} AND LOWER(region)='cn' LIMIT 1").strip()
+code = here.call("/user/oauth2/v2/grant", {"token": login, "type": 0}, headers=HOME)["data"]["code"]
+day_pass = here.call("/u8/user/v1/getToken", {"extension": {"code": code}}, headers=HOME)["token"]
+r = here.call(SOCIAL + "/auth/token", {"token": day_pass}, headers=HOME)
+check("the social tab signs in", r.get("code") == 0 and str(r["data"]["uid"]) == str(CN), r.get("code"))
+r = here.call(SOCIAL + "/auth/token", {"token": "0" * 32}, headers=HOME)
+check("the social tab refuses a made-up pass", r.get("code") != 0, r)
+page = urllib.request.urlopen(f"http://127.0.0.1:{here.http}/page/communication-channel", timeout=20).read().decode("utf-8", "replace")
+files = re.findall(r'(?:src|href)="([^"]+\.(?:js|css))"', page)
+broken = []
+for f in files:
+    try:
+        f = f if f.startswith("http") else f"http://127.0.0.1:{here.http}{f}"
+        if len(urllib.request.urlopen(f, timeout=30).read()) < 100:
+            broken.append(f)
+    except OSError as e:
+        broken.append(f"{f} {e}")
+check(f"the social page loads its {len(files)} files", files and not broken, broken)
 
 print("\nALL GOOD" if not failed else f"\n{len(failed)} WRONG: {failed}")
 sys.exit(bool(failed))
