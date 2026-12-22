@@ -624,7 +624,8 @@ public class gacha {
 
     private static final String[] CUSTOM_FIVE_STAR = {
             "char_241_panda", "char_394_hadiya", "char_4006_melnte", "char_4169_caledo",
-            "char_4171_wulfen", "char_464_cement", "char_466_qanik", "char_493_firwhl", "char_497_ctable"
+            "char_4171_wulfen", "char_464_cement", "char_466_qanik", "char_493_firwhl", "char_497_ctable",
+            "char_4023_rfalcn"
     };
     private static final String[] CUSTOM_FOUR_STAR = {
             "char_110_deepcl", "char_126_shotst", "char_236_rope", "char_289_gyuki",
@@ -659,7 +660,7 @@ public class gacha {
         return o;
     }
 
-    /** Equal-rate custom pool containing only the 22 Storyless 5-star and 4-star operators + normal 3-star pool. */
+    /** Equal-rate custom pool containing only the 23 Storyless 5-star and 4-star operators + normal 3-star pool. */
     private static JSONObject buildCustomStorylessPool(String poolId) {
         return buildCustomStorylessPool(poolId, com.hypergryph.arknights.core.region.RegionContext.isGlobal());
     }
@@ -699,7 +700,7 @@ public class gacha {
             gachaObjList.add(gachaObj("AVAIL_CHAR", 0, null));
             gachaObjList.add(gachaObj("TEXT", 3, "Banner Rules"));
             gachaObjList.add(gachaObj("TEXT", 5,
-                    "This permanent banner is <@ga.nbGacha>[Storyless Operators Headhunting]</> (hosted in the Starter Headhunting slot). It never closes after 21 pulls, costs 380 Orundum per pull, and contains only the 22 Storyless 5★/4★ operators plus the standard 3★ pool. Every operator within the same rarity tier has the exact same drop rate, with no rate-up."));
+                    "This permanent banner is <@ga.nbGacha>[Storyless Operators Headhunting]</> (hosted in the Starter Headhunting slot). It never closes after 21 pulls, costs 380 Orundum per pull, and contains only the 23 Storyless 5★/4★ operators plus the standard 3★ pool. Every operator within the same rarity tier has the exact same drop rate, with no rate-up."));
         } else {
             gachaObjList.add(gachaObj("TEXT", 3, "无剧情干员常驻寻访"));
             gachaObjList.add(gachaObj("TEXT", 4, "非传统新手池 — 永久常驻、不限抽数"));
@@ -707,7 +708,7 @@ public class gacha {
             gachaObjList.add(gachaObj("AVAIL_CHAR", 0, null));
             gachaObjList.add(gachaObj("TEXT", 3, "寻访说明"));
             gachaObjList.add(gachaObj("TEXT", 5,
-                    "本卡池为<@ga.nbGacha>【无剧情干员常驻寻访】</>（借用新人特惠寻访入口），不限21抽次数且永久开放，单抽仅需380合成玉。卡池仅包含全部22名无主线/活动剧情的5★、4★干员与常规3★干员，同星级内所有干员概率完全均等，无特定UP。"));
+                    "本卡池为<@ga.nbGacha>【无剧情干员常驻寻访】</>（借用新人特惠寻访入口），不限21抽次数且永久开放，单抽仅需380合成玉。卡池仅包含全部23名无主线/活动剧情的5★、4★干员与常规3★干员，同星级内所有干员概率完全均等，无特定UP。"));
         }
 
         JSONObject detailInfo = new JSONObject(true);
