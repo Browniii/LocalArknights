@@ -234,7 +234,6 @@ def api_status():
         "settings": {
             "battleDebug": bool(cfg.get("battle", {}).get("debug", False)),
             "stageLevelCap": bool(cfg.get("battle", {}).get("stageLevelCap", True)),
-            "levelCapSwapPicks": bool(cfg.get("battle", {}).get("levelCapSwapPicks", False)),
             "dropRate": cfg.get("battle", {}).get("dropRate", 1),
             "recruitRobotsOnly": bool(cfg.get("gacha", {}).get("recruitRobotsOnly", True)),
             "force6StarPercent": cfg.get("gacha", {}).get("force6StarPercent"),
@@ -306,7 +305,7 @@ def api_settings():
     cfg = read_cfg()
     if "battleDebug" in body:
         cfg.setdefault("battle", {})["debug"] = bool(body["battleDebug"])
-    for key in ("stageLevelCap", "levelCapSwapPicks"):
+    for key in ("stageLevelCap",):
         if key in body:
             cfg.setdefault("battle", {})[key] = bool(body[key])
     if "dropRate" in body:

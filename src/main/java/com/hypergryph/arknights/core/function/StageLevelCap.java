@@ -15,13 +15,12 @@ import java.util.regex.Pattern;
  * ending (win, loss, practice) sends the real ones back; a game that crashed gets the real ones at its next login.
  *
  * The game refuses to start a battle ("does not satisfy the unlockCond of skill ...") when an operator's elite or
- * level is too low for the skill picked in the squad, so an operator is never sent with a skill or module that
- * its lowered level does not allow: either the pick is swapped for the best legal one, or the operator is only
- * lowered as far as the pick allows.
+ * level is too low for the skill picked in the squad. It keeps the picks it sent and ignores a squad in the reply
+ * (seen in the real game), so picks can't be swapped: an operator is only lowered as far as its skill and module allow.
  */
 public final class StageLevelCap {
 
-    /** Save key: ids of the operators the game currently shows lowered, plus the squad that was swapped. */
+    /** Save key: ids of the operators the game currently shows lowered. */
     public static final String SENT_KEY = "_levelCapSent";
     /** Save key written by older versions, which lowered the save itself. */
     public static final String LEGACY_KEY = "_levelCapRestore";
@@ -43,12 +42,6 @@ public final class StageLevelCap {
         return cfg == null ? null : cfg.getJSONObject("battle");
     }
 
-    /** true: swap a locked skill/module for the best legal one. false: lower only as far as the pick allows. */
-    private static boolean swapPicks() {
-        JSONObject battle = battleConfig();
-        return battle != null && battle.getBooleanValue("levelCapSwapPicks");
-    }
-
     /** stage_table.dangerLevel as {elite, level}, or null when the stage recommends no level. */
     public static int[] parse(String dangerLevel) {
         if (dangerLevel == null) {
@@ -64,7 +57,7 @@ public final class StageLevelCap {
     }
 
     /**
-     * Battle start: builds the troop part of the reply (lowered operators, and the squad if picks were swapped).
+     * Battle start: builds the troop part of the reply (the lowered operators).
      * Only remembers in the save which operators were sent lowered. Returns null when nothing has to change.
      */
     public static JSONObject lowerForBattle(JSONObject user, JSONObject battleReq, JSONObject stage) {
@@ -79,20 +72,16 @@ public final class StageLevelCap {
             return null;
         }
         JSONObject lowered = new JSONObject(true);
-        JSONArray newSlots = JSONArray.parseArray(slots.toJSONString());
-        boolean squadChanged = false;
-        for (int i = 0; i < newSlots.size(); i++) {
-            JSONObject slot = newSlots.getJSONObject(i);
+        for (int i = 0; i < slots.size(); i++) {
+            JSONObject slot = slots.getJSONObject(i);
             String instId = slot == null ? null : slot.getString("charInstId");
             JSONObject real = instId == null ? null : chars.getJSONObject(instId);
             if (real == null) {
                 continue;
             }
             JSONObject copy = JSONObject.parseObject(real.toJSONString());
-            JSONObject before = JSONObject.parseObject(slot.toJSONString());
-            if (lower(copy, slot, cap, swapPicks())) {
+            if (lower(copy, slot, cap)) {
                 lowered.put(instId, copy);
-                squadChanged |= !before.equals(slot);
             }
         }
         if (lowered.isEmpty()) {
@@ -102,16 +91,6 @@ public final class StageLevelCap {
         troop.put("chars", lowered);
         JSONObject sent = new JSONObject(true);
         sent.put("chars", new JSONArray(new java.util.ArrayList<Object>(lowered.keySet())));
-        String squadId = squad.getString("squadId");
-        JSONObject savedSquad = squadId == null ? null : squadOf(user, squadId);
-        if (squadChanged && savedSquad != null) {
-            JSONObject swapped = JSONObject.parseObject(savedSquad.toJSONString());
-            swapped.put("slots", newSlots);
-            JSONObject squads = new JSONObject(true);
-            squads.put(squadId, swapped);
-            troop.put("squads", squads);
-            sent.put("squadId", squadId);
-        }
         user.put(SENT_KEY, sent);
         ArknightsApplication.LOGGER.info("[stageLevelCap] {} operators lowered to about E{} Lv{} for {}",
                 lowered.size(), cap[0], cap[1], stage.getString("stageId"));
@@ -119,9 +98,9 @@ public final class StageLevelCap {
     }
 
     /**
-     * Lowers one operator (and its squad slot) in place. Returns false, changing nothing, if it is not above the cap.
+     * Lowers one operator in place, as far as the skill and module picked in its squad slot allow. Returns false, changing nothing, if it is not above the cap.
      */
-    public static boolean lower(JSONObject ch, JSONObject slot, int[] cap, boolean swapPicks) {
+    public static boolean lower(JSONObject ch, JSONObject slot, int[] cap) {
         String charId = ch.getString("charId");
         JSONObject def = processArray.charDef(charId);
         JSONArray phases = def == null ? null : def.getJSONArray("phases");
@@ -146,12 +125,8 @@ public final class StageLevelCap {
         JSONArray skillDefs = templated
                 ? processArray.charDef(form).getJSONArray("skills") : def.getJSONArray("skills");
 
-        Integer pickedSkill = pick.getInteger("skillIndex");
-        String pickedEquip = pick.getString("currentEquip");
-        if (!swapPicks) {
-            target = max(target, skillNeeds(skillDefs, pickedSkill));
-            target = max(target, equipNeeds(pickedEquip));
-        }
+        target = max(target, skillNeeds(skillDefs, pick.getInteger("skillIndex")));
+        target = max(target, equipNeeds(pick.getString("currentEquip")));
         int[] now = {ch.getIntValue("evolvePhase"), ch.getIntValue("level")};
         if (compare(now, target) <= 0) {
             return false;
@@ -180,12 +155,6 @@ public final class StageLevelCap {
         }
         if (compare(equipNeeds(node.getString("currentEquip")), target) > 0) {
             node.put("currentEquip", basicEquip(node));
-        }
-        if (compare(skillNeeds(skillDefs, pickedSkill), target) > 0) {
-            pick.put("skillIndex", bestSkill(skillDefs, target));
-        }
-        if (compare(equipNeeds(pickedEquip), target) > 0) {
-            pick.put("currentEquip", basicEquip(node));
         }
         return true;
     }
@@ -251,7 +220,7 @@ public final class StageLevelCap {
         return user == null ? null : (JSONObject) user.remove(SENT_KEY);
     }
 
-    /** Puts the real operators (and squad) into a battle-end reply, so the game shows them as they really are. */
+    /** Puts the real operators into a battle-end reply, so the game shows them as they really are. */
     public static JSONObject sendReal(JSONObject reply, JSONObject user, JSONObject sent) {
         JSONObject delta = sent == null || reply == null ? null : reply.getJSONObject("playerDataDelta");
         JSONObject modified = delta == null ? null : delta.getJSONObject("modified");
@@ -267,11 +236,6 @@ public final class StageLevelCap {
             if (ch != null) {
                 chars.put(ids.getString(i), ch);
             }
-        }
-        String squadId = sent.getString("squadId");
-        JSONObject squad = squadId == null ? null : squadOf(user, squadId);
-        if (squad != null) {
-            child(troop, "squads").put(squadId, squad);
         }
         return reply;
     }
@@ -309,11 +273,6 @@ public final class StageLevelCap {
     private static JSONObject charsOf(JSONObject user) {
         JSONObject troop = user == null ? null : user.getJSONObject("troop");
         return troop == null ? null : troop.getJSONObject("chars");
-    }
-
-    private static JSONObject squadOf(JSONObject user, String squadId) {
-        JSONObject squads = user.getJSONObject("troop").getJSONObject("squads");
-        return squads == null ? null : squads.getJSONObject(squadId);
     }
 
     private static JSONObject child(JSONObject parent, String key) {

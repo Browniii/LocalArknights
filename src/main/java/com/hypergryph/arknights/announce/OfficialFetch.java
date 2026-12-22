@@ -168,8 +168,6 @@ public final class OfficialFetch {
         out = out.replace("//web.hycdn.cn/", CDN_PREFIX);
         out = out.replace("//ak.hycdn.cn/", CDN_PREFIX);
         out = out.replace("//web-static.hg-cdn.com/", CDN_PREFIX);
-        // 公告中心 webview 资源已统一收进 announce/webview（缓存/上游旧文本里的 arknights/webview 一并改指向）
-        out = out.replace(CDN_PREFIX + "arknights/webview/", CDN_PREFIX + "announce/webview/");
         return out;
     }
 
@@ -396,6 +394,9 @@ public final class OfficialFetch {
         if (p == null || p.isEmpty() || !p.startsWith("/")) {
             return Collections.emptyList();
         }
+        if (p.startsWith("/announce/webview/")) {
+            return Collections.singletonList(HOST_WEB);
+        }
         if (p.startsWith("/announce/")) {
             String low = p.toLowerCase(Locale.ROOT);
             if (low.contains("/preannouncement/")) {
@@ -439,6 +440,10 @@ if (p.startsWith("/web-static/")) {
         }
         if (p.startsWith("/web-static/")) {
             return p.substring("/web-static".length());
+        }
+        // the official site keeps these pages under /arknights/webview; "announce/webview" is only a local name for them
+        if (p.startsWith("/announce/webview/")) {
+            return "/arknights/webview/" + p.substring("/announce/webview/".length());
         }
         if (p.equals("/web-static")) {
             return "/";

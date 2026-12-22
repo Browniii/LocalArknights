@@ -3,6 +3,7 @@ package com.hypergryph.arknights.community;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
+import com.hypergryph.arknights.auth.AccountLogin;
 import com.hypergryph.arknights.core.dao.userDao;
 import com.hypergryph.arknights.core.pojo.Account;
 import org.springframework.web.bind.annotation.*;
@@ -81,9 +82,11 @@ public class subServer {
             return result;
         }
 
-        List<Account> accounts = userDao.queryAccountByLogin(token);
+        // the same check as the game's own sign-in: the token may be a one-day pass (AccountLogin.carry)
+        AccountLogin.Name login = AccountLogin.enter(token, request);
+        List<Account> accounts = login == null ? userDao.queryAccountByLogin(token) : userDao.queryAccountByUid(login.uid);
         if (accounts.size() != 1) {
-            ArknightsApplication.LOGGER.warn("无效的 token: " + token);
+            ArknightsApplication.LOGGER.warn("社区频道：无效的 token");
             result.put("code", 1001);
             result.put("msg", "invalid token");
             return result;

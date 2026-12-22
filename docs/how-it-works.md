@@ -24,7 +24,7 @@ The China and Global games use the same save. Some things exist only in the Chin
 ## Stage level cap
 A stage can have a highest level, like in the real game. The server sends lower levels for that battle only, and your real levels come back afterwards. Your save is never lowered. A friend's support unit cannot be lowered.
 
-If a chosen skill or module needs a higher level than the stage allows, there are two ways, and the host picks one in **Settings > Strict level cap**: the operator uses a skill that fits (strict), or keeps the level the skill needs.
+If a chosen skill or module needs a higher level than the stage allows, the operator keeps the level that skill needs. Example: an operator with skill 3 fights at Elite 2, level 1.
 
 ## Operators from stories
 When you clear certain stages, you get the operator from that story. You see it on the results screen as a drop. Stories without a battle send it by mail.

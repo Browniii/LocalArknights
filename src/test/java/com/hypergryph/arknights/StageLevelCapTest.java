@@ -135,30 +135,25 @@ class StageLevelCapTest {
                     String text = full.toJSONString();
                     for (String c : caps) {
                         int[] cap = Arrays.stream(c.split(",")).mapToInt(Integer::parseInt).toArray();
-                        for (boolean swap : new boolean[]{true, false}) {
-                            JSONObject ch = JSON.parseObject(text);
-                            JSONObject slot = new JSONObject(true);
-                            slot.put("charInstId", 2);
-                            slot.put("skillIndex", skill);
-                            slot.put("currentEquip", equip);
-                            boolean lowered = StageLevelCap.lower(ch, slot, cap, swap);
-                            String what = self + " skill " + skill + " " + equip + " cap " + c + " swap " + swap;
-                            assertLegal(what, ch, slot);
-                            if (!lowered) {
-                                assertEquals(JSON.parseObject(text), ch, what + ": must stay untouched");
-                            } else if (swap) {
-                                assertTrue(ch.getIntValue("evolvePhase") <= cap[0], what);
-                            } else {
-                                assertEquals(skill, slot.getIntValue("skillIndex"), what + ": pick must stay");
-                                assertEquals(equip, slot.getString("currentEquip"), what + ": pick must stay");
-                            }
-                            checked++;
+                        JSONObject ch = JSON.parseObject(text);
+                        JSONObject slot = new JSONObject(true);
+                        slot.put("charInstId", 2);
+                        slot.put("skillIndex", skill);
+                        slot.put("currentEquip", equip);
+                        String picked = slot.toJSONString();
+                        boolean lowered = StageLevelCap.lower(ch, slot, cap);
+                        String what = self + " skill " + skill + " " + equip + " cap " + c;
+                        assertLegal(what, ch, slot);
+                        assertEquals(picked, slot.toJSONString(), what + ": the game uses the picks it sent, so they must stay");
+                        if (!lowered) {
+                            assertEquals(JSON.parseObject(text), ch, what + ": must stay untouched");
                         }
+                        checked++;
                     }
                 }
             }
         }
-        assertTrue(checked > 50_000, "checked " + checked);
+        assertTrue(checked > 25_000, "checked " + checked);
     }
 
     @Test
@@ -205,34 +200,30 @@ class StageLevelCapTest {
     /** The crash of 2026-12-21: 3-1 with Amiya's third skill picked. */
     @Test
     void threeOneWithAmiyaThirdSkill() {
-        for (boolean swap : new boolean[]{true, false}) {
-            ArknightsApplication.serverConfig.getJSONObject("battle").put("levelCapSwapPicks", swap);
-            JSONObject user = accountWithAmiya();
-            String troopBefore = user.getJSONObject("troop").toJSONString();
-            JSONObject troop = StageLevelCap.lowerForBattle(user, requestFor(user), stages.getJSONObject("main_03-01"));
-            assertNotNull(troop);
-            assertEquals(troopBefore, user.getJSONObject("troop").toJSONString(), "the save must keep the real operators");
+        // a setting older versions wrote; it must not bring the crash back
+        ArknightsApplication.serverConfig.getJSONObject("battle").put("levelCapSwapPicks", true);
+        JSONObject user = accountWithAmiya();
+        String troopBefore = user.getJSONObject("troop").toJSONString();
+        JSONObject request = requestFor(user);
+        JSONObject troop = StageLevelCap.lowerForBattle(user, request, stages.getJSONObject("main_03-01"));
+        assertNotNull(troop);
+        assertEquals(troopBefore, user.getJSONObject("troop").toJSONString(), "the save must keep the real operators");
 
-            JSONObject amiya = troop.getJSONObject("chars").getJSONObject("2");
-            JSONObject slot = swap ? troop.getJSONObject("squads").getJSONObject("0").getJSONArray("slots").getJSONObject(0)
-                    : requestFor(user).getJSONObject("squad").getJSONArray("slots").getJSONObject(0);
-            assertLegal("Amiya in 3-1, swap " + swap, amiya, slot);
-            JSONObject chen = troop.getJSONObject("chars").getJSONObject("10");
-            assertEquals(0, chen.getIntValue("evolvePhase"));
-            assertEquals(40, chen.getIntValue("level"));
+        // the real game keeps the picks it sent and ignores a squad in the reply, so those are what must be legal
+        JSONObject amiya = troop.getJSONObject("chars").getJSONObject("2");
+        assertLegal("Amiya in 3-1", amiya, request.getJSONObject("squad").getJSONArray("slots").getJSONObject(0));
+        assertFalse(troop.containsKey("squads"));
+        JSONObject chen = troop.getJSONObject("chars").getJSONObject("10");
+        assertEquals(0, chen.getIntValue("evolvePhase"));
+        assertEquals(40, chen.getIntValue("level"));
 
-            // the end of the battle shows the real ones again, once
-            JSONObject sent = StageLevelCap.takeSent(user);
-            JSONObject reply = JSON.parseObject("{\"playerDataDelta\":{\"modified\":{},\"deleted\":{}}}");
-            StageLevelCap.sendReal(reply, user, sent);
-            JSONObject shown = reply.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop");
-            JSONObject real = JSON.parseObject(troopBefore);
-            assertEquals(real.getJSONObject("chars"), JSON.parse(shown.getString("chars")));
-            if (swap) {
-                assertEquals(real.getJSONObject("squads"), JSON.parse(shown.getString("squads")));
-            }
-            assertNull(StageLevelCap.takeSent(user));
-        }
+        // the end of the battle shows the real ones again, once
+        JSONObject sent = StageLevelCap.takeSent(user);
+        JSONObject reply = JSON.parseObject("{\"playerDataDelta\":{\"modified\":{},\"deleted\":{}}}");
+        StageLevelCap.sendReal(reply, user, sent);
+        JSONObject shown = reply.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop");
+        assertEquals(JSON.parseObject(troopBefore).getJSONObject("chars"), JSON.parse(shown.getString("chars")));
+        assertNull(StageLevelCap.takeSent(user));
     }
 
     @Test
