@@ -276,7 +276,15 @@ public final class GameUpdate {
                 NOTES.put("cn", "The newest game data did not work here, so the one from before stays.");
                 return;
             }
-            if (same(want, ready) || (ready.isEmpty() && same(want, state))) {
+            want.put("cnVersion", cnTree.getString("version"));
+            want.put("enVersion", enTree.getString("version"));
+            if (same(want, ready)) {
+                return;
+            }
+            if (ready.isEmpty() && same(want, state)) {
+                NOTES.clear();
+                state.putAll(want);                             // a version without new tables
+                write(work().resolve("state.json"), state);
                 return;
             }
             clear(staged);
@@ -304,8 +312,6 @@ public final class GameUpdate {
                         return Files.exists(p) ? p : cnLive().resolve(n + ".json");
                     }, n -> enAll.resolve(n + ".json"));
             write(data.resolve("excel_en/cn_only.json"), only);
-            want.put("cnVersion", cnTree.getString("version"));
-            want.put("enVersion", enTree.getString("version"));
             boolean nothingNew = changed == 0 && only.equals(read(enLive().resolve("cn_only.json")));
             for (String n : RegionIdsBuilder.EN_KEPT) {
                 Path mine = enLive().resolve(n + ".json");
@@ -340,8 +346,8 @@ public final class GameUpdate {
             throw new IOException("the list of tables is not there");
         }
         if (CN_REPO.equals(repo)) {
-            // "[CN UPDATE] Client:2.8.01 Data:26-12-16-16-43-14-34448931"
-            JSONArray c = JSON.parseArray(new String(get("https://api.github.com/repos/" + repo + "/commits?per_page=1&path=" + path), StandardCharsets.UTF_8));
+            // the newest commit, also when it left the tables as they were: "[CN UPDATE] Client:2.8.01 Data:26-12-16-16-43-14-34448931"
+            JSONArray c = JSON.parseArray(new String(get("https://api.github.com/repos/" + repo + "/commits?per_page=1"), StandardCharsets.UTF_8));
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("Data:([\\w-]+)").matcher(c.getJSONObject(0).getJSONObject("commit").getString("message"));
             t.put("version", m.find() ? m.group(1) : "");
         } else {
