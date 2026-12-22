@@ -220,9 +220,10 @@ public class quest {
                             ArknightsApplication.LOGGER.info("[battleStart] 扣理智 {} → {}（关卡 {} 消耗 {}）",
                                     apLeft + apCostNow, Math.max(0, apLeft), stageId, apCostNow);
                         }
-                        // Restore any stale cap from an abandoned battle, then apply per-stage level cap if enabled
-                        restoreStageLevelCap(UserSyncData);
-                        JSONObject downscaledChars = applyStageLevelCap(UserSyncData, JsonBody, stage_table);
+                        // Level cap: the game gets lowered copies for this battle, the save keeps the real operators
+                        JSONObject notRestored = com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
+                        JSONObject loweredTroop = com.hypergryph.arknights.core.function.StageLevelCap
+                                .lowerForBattle(UserSyncData, JsonBody, stage_table);
                         userDao.setUserData(uid, UserSyncData);
                         result = new JSONObject(true);
                         JSONObject playerDataDelta = new JSONObject(true);
@@ -233,14 +234,25 @@ public class quest {
                         dungeon.put("stages", stages);
                         modified.put("dungeon", dungeon);
                         modified.put("status", UserSyncData.getJSONObject("status"));
-                        if (downscaledChars != null && !downscaledChars.isEmpty()) {
-                            JSONObject troopMod = new JSONObject(true);
-                            troopMod.put("chars", downscaledChars);
-                            modified.put("troop", troopMod);
-                        }
                         playerDataDelta.put("deleted", new JSONObject(true));
                         playerDataDelta.put("modified", modified);
                         result.put("playerDataDelta", playerDataDelta);
+                        // an earlier battle that never finished: show those operators as they are, then lower this squad
+                        com.hypergryph.arknights.core.function.StageLevelCap.sendReal(result, UserSyncData, notRestored);
+                        if (loweredTroop != null) {
+                            JSONObject troopMod = modified.getJSONObject("troop");
+                            if (troopMod == null) {
+                                modified.put("troop", loweredTroop);
+                            } else {
+                                for (String part : loweredTroop.keySet()) {
+                                    if (troopMod.getJSONObject(part) == null) {
+                                        troopMod.put(part, loweredTroop.getJSONObject(part));
+                                    } else {
+                                        troopMod.getJSONObject(part).putAll(loweredTroop.getJSONObject(part));
+                                    }
+                                }
+                            }
+                        }
                         result.put("result", 0);
                         result.put("battleId", /*registerBattle(stageId)*/ stageId);
                         result.put("isApProtect", apProtect ? 1 : 0);
@@ -323,6 +335,7 @@ public class quest {
 
             // 3. 获取用户数据
             JSONObject UserSyncData = JSON.parseObject(account.getUser());
+            JSONObject levelCapSent = com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
             // 任务状态快照：结算末尾统一重算并把它与操作后状态比对，决定是否下发增量
             String missionSnap = MissionHelper.snapshotMission(UserSyncData);
             JSONObject BattleData = null;
@@ -387,7 +400,8 @@ public class quest {
             String assistCharId = ASSIST_CHAR_IDS.remove(uid);
             if (dungeonStages.getJSONObject(stageId).getIntValue("practiceTimes") == 1) {
                 // 练习/演习不推进模组解锁任务
-                return handlePracticeMode(UserSyncData, uid, stageId);
+                return com.hypergryph.arknights.core.function.StageLevelCap.sendReal(
+                        handlePracticeMode(UserSyncData, uid, stageId), UserSyncData, levelCapSent);
             }
 
             // 模组解锁任务：只在这一局是「正常作战且通关」时推进
@@ -422,7 +436,9 @@ public class quest {
 
             // 8. 战斗失败处理
             if (completeState == 1) {
-                return handleBattleFailure(UserSyncData, uid, stage_table, stageId, firstReward);
+                return com.hypergryph.arknights.core.function.StageLevelCap.sendReal(
+                        handleBattleFailure(UserSyncData, uid, stage_table, stageId, firstReward),
+                        UserSyncData, levelCapSent);
             }
 
             // 9. 战斗成功处理
@@ -482,9 +498,8 @@ public class quest {
             // 12. 发放奖励
             JSONObject rewards = calculateRewards(UserSyncData, stage_table, completeState, FirstClear, DropRate, firstReward);
 
-            // 13. 更新干员好感度 & 恢复关卡自动降级前的真实干员等级
+            // 13. 更新干员好感度
             updateOperatorFavor(UserSyncData, BattleData, stage_table, completeState);
-            restoreStageLevelCap(UserSyncData);
 
             // 13.5 Story Atlas progression drop (non-practice, 2★/3★ clear -> real CHAR drop + full troop/dexNav/building delta)
             List<String> atlasGranted = java.util.Collections.emptyList();
@@ -578,6 +593,7 @@ public class quest {
                 result.put("pushMessage", pmBattle);
             }
             result.put("playerDataDelta", playerDataDelta);
+            com.hypergryph.arknights.core.function.StageLevelCap.sendReal(result, UserSyncData, levelCapSent);
 
             // 16. 保存数据
             userDao.setUserData(uid, UserSyncData);
@@ -588,199 +604,6 @@ public class quest {
     }
 
     // ========== 辅助方法实现 ==========
-
-    private static final String LEVEL_CAP_KEY = "_levelCapRestore";
-    private static final int[][] RARITY_MAX_LVL = {
-            {30}, {30}, {40, 55}, {45, 60, 70}, {50, 70, 80}, {50, 80, 90}
-    };
-
-    public static boolean isStageLevelCapEnabled() {
-        try {
-            JSONObject cfg = ArknightsApplication.serverConfig;
-            JSONObject battle = cfg == null ? null : cfg.getJSONObject("battle");
-            if (battle != null && battle.containsKey("stageLevelCap")) {
-                return battle.getBooleanValue("stageLevelCap");
-            }
-        } catch (Exception ignored) {
-        }
-        return true; // default ON
-    }
-
-    /** Parse stage_table.dangerLevel (e.g. "LV.10", "精英1 LV.35", "精英2 LV.25") into {phase, level} or null. */
-    private static int[] parseDangerLevel(String raw) {
-        if (raw == null || raw.trim().isEmpty()) {
-            return null;
-        }
-        String s = raw.trim();
-        int phase = 0;
-        if (s.contains("精英2") || s.toUpperCase().contains("E2")) {
-            phase = 2;
-        } else if (s.contains("精英1") || s.toUpperCase().contains("E1")) {
-            phase = 1;
-        }
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)LV\\.?\\s*(\\d+)").matcher(s);
-        if (!m.find()) {
-            return null;
-        }
-        int lvl = Math.max(1, Integer.parseInt(m.group(1)));
-        return new int[]{phase, lvl};
-    }
-
-    /**
-     * Temporarily downscale over-leveled squad operators to the stage's dangerLevel cap.
-     * Keeps skills, mainSkillLvl, mastery, and defaultSkillIndex intact so E2 operators still keep Skill 3.
-     */
-    private static JSONObject applyStageLevelCap(JSONObject userData, JSONObject battleReq, JSONObject stageTable) {
-        if (!isStageLevelCapEnabled() || userData == null || battleReq == null || stageTable == null) {
-            return null;
-        }
-        int[] cap = parseDangerLevel(stageTable.getString("dangerLevel"));
-        if (cap == null) {
-            return null;
-        }
-        int capPhase = cap[0];
-        int capLevel = cap[1];
-        JSONObject squad = battleReq.getJSONObject("squad");
-        JSONArray slots = squad == null ? null : squad.getJSONArray("slots");
-        if (slots == null || slots.isEmpty()) {
-            return null;
-        }
-        JSONObject troop = userData.getJSONObject("troop");
-        JSONObject chars = troop == null ? null : troop.getJSONObject("chars");
-        if (chars == null) {
-            return null;
-        }
-        JSONObject backup = new JSONObject(true);
-        JSONObject changedChars = new JSONObject(true);
-        for (int i = 0; i < slots.size(); i++) {
-            JSONObject sl = slots.getJSONObject(i);
-            if (sl == null) continue;
-            String instId = String.valueOf(sl.getIntValue("charInstId"));
-            JSONObject ch = chars.getJSONObject(instId);
-            if (ch == null) continue;
-            int curPhase = ch.getIntValue("evolvePhase");
-            int curLevel = ch.getIntValue("level");
-            if (curPhase < capPhase || (curPhase == capPhase && curLevel <= capLevel)) {
-                continue;
-            }
-            // Clamp target phase/level to this operator's own rarity cap
-            int rarityIdx = 5;
-            try {
-                JSONObject cDef = ArknightsApplication.characterJson == null ? null
-                        : ArknightsApplication.characterJson.getJSONObject(ch.getString("charId"));
-                if (cDef != null) {
-                    String rStr = String.valueOf(cDef.getOrDefault("rarity", "TIER_6")).replace("TIER_", "");
-                    rarityIdx = Math.max(0, Math.min(5, Integer.parseInt(rStr) - 1));
-                }
-            } catch (Exception ignored) {
-            }
-            int[] caps = RARITY_MAX_LVL[rarityIdx];
-            int targetPhase = Math.min(capPhase, caps.length - 1);
-            int targetLevel = Math.min(capLevel, caps[targetPhase]);
-            if (curPhase < targetPhase || (curPhase == targetPhase && curLevel <= targetLevel)) {
-                continue;
-            }
-            JSONObject orig = new JSONObject(true);
-            orig.put("evolvePhase", curPhase);
-            orig.put("level", curLevel);
-            orig.put("exp", ch.getIntValue("exp"));
-            orig.put("mainSkillLvl", ch.getIntValue("mainSkillLvl"));
-            JSONArray skills = ch.getJSONArray("skills");
-            if (skills != null) {
-                JSONArray origMasteries = new JSONArray();
-                for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
-                    JSONObject sk = skills.getJSONObject(sIdx);
-                    origMasteries.add(sk == null ? 0 : sk.getIntValue("specializeLevel"));
-                }
-                orig.put("masteries", origMasteries);
-            }
-            backup.put(instId, orig);
-
-            ch.put("evolvePhase", targetPhase);
-            ch.put("level", targetLevel);
-            ch.put("exp", 0);
-            // Keep currentEquip (module) and skill unlocks/defaultSkillIndex intact!
-            // Cap mainSkillLvl & mastery based on downscaled Elite phase: E0 -> Lv4/M0, E1 -> Lv7/M0, E2 -> unchanged.
-            if (targetPhase == 0) {
-                if (ch.getIntValue("mainSkillLvl") > 4) {
-                    ch.put("mainSkillLvl", 4);
-                }
-                if (skills != null) {
-                    for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
-                        JSONObject sk = skills.getJSONObject(sIdx);
-                        if (sk != null) {
-                            sk.put("specializeLevel", 0);
-                        }
-                    }
-                }
-            } else if (targetPhase == 1) {
-                if (ch.getIntValue("mainSkillLvl") > 7) {
-                    ch.put("mainSkillLvl", 7);
-                }
-                if (skills != null) {
-                    for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
-                        JSONObject sk = skills.getJSONObject(sIdx);
-                        if (sk != null) {
-                            sk.put("specializeLevel", 0);
-                        }
-                    }
-                }
-            }
-            changedChars.put(instId, ch);
-        }
-        if (!backup.isEmpty()) {
-            userData.put(LEVEL_CAP_KEY, backup);
-            ArknightsApplication.LOGGER.info("[stageLevelCap] Downscaled {} operators to E{} Lv{} for {}",
-                    backup.size(), capPhase, capLevel, stageTable.getString("stageId"));
-        }
-        return changedChars;
-    }
-
-    /** Restore any operators temporarily downscaled by applyStageLevelCap and remove the internal backup node. */
-    public static boolean restoreStageLevelCap(JSONObject userData) {
-        if (userData == null) {
-            return false;
-        }
-        JSONObject backup = userData.getJSONObject(LEVEL_CAP_KEY);
-        if (backup == null) {
-            return false;
-        }
-        userData.remove(LEVEL_CAP_KEY);
-        if (backup.isEmpty()) {
-            return false;
-        }
-        JSONObject troop = userData.getJSONObject("troop");
-        JSONObject chars = troop == null ? null : troop.getJSONObject("chars");
-        if (chars == null) {
-            return true;
-        }
-        for (String instId : backup.keySet()) {
-            JSONObject orig = backup.getJSONObject(instId);
-            JSONObject ch = chars.getJSONObject(instId);
-            if (orig == null || ch == null) continue;
-            ch.put("evolvePhase", orig.getIntValue("evolvePhase"));
-            ch.put("level", orig.getIntValue("level"));
-            ch.put("exp", orig.getIntValue("exp"));
-            if (orig.containsKey("mainSkillLvl")) {
-                ch.put("mainSkillLvl", orig.getIntValue("mainSkillLvl"));
-            }
-            JSONArray origMasteries = orig.getJSONArray("masteries");
-            JSONArray skills = ch.getJSONArray("skills");
-            if (origMasteries != null && skills != null) {
-                for (int sIdx = 0; sIdx < Math.min(origMasteries.size(), skills.size()); sIdx++) {
-                    JSONObject sk = skills.getJSONObject(sIdx);
-                    if (sk != null) {
-                        sk.put("specializeLevel", origMasteries.getIntValue(sIdx));
-                    }
-                }
-            }
-            if (orig.containsKey("currentEquip")) {
-                ch.put("currentEquip", orig.getString("currentEquip"));
-            }
-        }
-        ArknightsApplication.LOGGER.info("[stageLevelCap] Restored {} operators to original levels", backup.size());
-        return true;
-    }
 
     private JSONObject handleNormalGachaUnlock(JSONObject UserSyncData,long uid) {
         UserSyncData.getJSONObject("recruit").getJSONObject("normal").getJSONObject("slots").getJSONObject("0").put("state", 1);

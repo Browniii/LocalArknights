@@ -1,37 +1,5 @@
 [
  {
-  "id": "localArknights",
-  "type": "text",
-  "title": "欢迎来到LocalArknights",
-  "content": "巨大好消息:LlGU:！LocalArknights的罗德岛动态频道已经完工！从今天起我会不定期从YJ的罗德岛动态频道搬运东西[c=#5e5e5e]@龙灵[/c] \n 对了？各位完成每日的325大学习了吗？ \n 希望各位玩的开心~",
-  "coverUrl": "{server}:{port}/loongling/localark/cover/RI_klxe_listenRSMusic.png",
-  "coverAspectRatio": 1.455795677799607,
-  "coverParams": {
-   "type": "text",
-   "coordinateText": "Rhodes Island",
-   "backgroundUrl": "{server}:{port}/loongling/localark/bg/8b5c9e562923b8d221eed73eb67f6124ec94d70edbefc864ad24d481d5699375-h1440.png",
-   "gradientColor": "#23c7c9",
-   "textColor": "#ffffff",
-   "fontSize": 45,
-   "maskRange": 94,
-   "maskOpacity": 100,
-   "backgroundBlur": 0
-  },
-  "assets": [],
-  "author": {
-   "name": "龙灵",
-   "avatar": "{server}:{port}/loongling/localark/avatar/loongling.png"
-  },
-  "displayParams": {
-   "authorNameColor": "#F0CF5E",
-   "detailAuthorNameColor": null
-  },
-  "likedBy": [],
-  "categories": [],
-  "isFavorited": true,
-  "isNew": false
- },
- {
   "id": "n3frFUgNBFxKxoMAoUeWI",
   "type": "text",
   "title": "Rhodes Island",

@@ -225,11 +225,18 @@ def filter_bulletin_list_payload(raw_bytes: bytes) -> bytes | None:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+def without_query(url: str) -> str:
+    """Addresses for the log: the part after "?" can hold a player's login token."""
+    return url.split("?", 1)[0]
+
+
 class LocalArknightsRedirector:
     def __init__(self):
         self.scheme, self.host, self.port = load_target()
 
     def running(self):
+        # mitmdump's own flow lines print full addresses, login tokens included; ours below don't
+        ctx.options.update(flow_detail=0)
         ctx.log.info(f"[LocalArknights] game traffic -> {self.scheme}://{self.host}:{self.port}")
 
     def request(self, flow: http.HTTPFlow) -> None:
@@ -243,7 +250,7 @@ class LocalArknightsRedirector:
             flow.metadata["lark_filter_bulletin"] = True
 
         if should_redirect(orig_host, req_path):
-            orig_url = flow.request.pretty_url
+            orig_url = without_query(flow.request.pretty_url)
             if is_webview_redirect(orig_host, req_path):
                 # Prevent Chromium WebView from serving stale 304 cached official error/history responses
                 flow.request.headers.pop("If-None-Match", None)
@@ -257,13 +264,13 @@ class LocalArknightsRedirector:
             flow.request.headers["X-Forwarded-Host"] = orig_host
             default_port = (self.scheme == "https" and self.port == 443) or (self.scheme == "http" and self.port == 80)
             flow.request.headers["Host"] = self.host if default_port else f"{self.host}:{self.port}"
-            ctx.log.info(f"[LocalArknights] {flow.request.method} {orig_url} -> {self.scheme}://{self.host}:{self.port}{flow.request.path}")
+            ctx.log.info(f"[LocalArknights] {flow.request.method} {orig_url} -> {self.scheme}://{self.host}:{self.port}{without_query(flow.request.path)}")
             return
 
         # Nobody going through this proxy may reach this PC's own services (server :10029,
         # GM panel :10030, MySQL, ...) or the LAN directly. The game never needs that.
         if is_this_pc_or_lan(orig_host):
-            ctx.log.warn(f"[LocalArknights] blocked direct request to {flow.request.pretty_url}")
+            ctx.log.warn(f"[LocalArknights] blocked direct request to {without_query(flow.request.pretty_url)}")
             flow.response = http.Response.make(403, b"blocked by LocalArknights proxy", {"Content-Type": "text/plain"})
 
     def response(self, flow: http.HTTPFlow) -> None:
@@ -277,7 +284,7 @@ class LocalArknightsRedirector:
             flow.response.headers.pop("ETag", None)
             flow.response.headers.pop("Last-Modified", None)
             flow.response.headers["Cache-Control"] = "no-store"
-            ctx.log.info(f"[LocalArknights] filtered {flow.request.pretty_url} to permanent client notices only")
+            ctx.log.info(f"[LocalArknights] filtered {without_query(flow.request.pretty_url)} to permanent client notices only")
 
 
 class RawTcpOff:

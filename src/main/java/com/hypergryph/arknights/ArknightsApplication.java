@@ -166,7 +166,6 @@ public class ArknightsApplication {
             LOGGER.info("已随机生成新的管理员密钥");
         }
 
-        LOGGER.info("管理员密钥 " + serverConfig.getJSONObject("server").getString("GMKey"));
         if (userDao.tableExists("account").isEmpty()) {
             userDao.insertTable();
             LOGGER.info("玩家数据库不存在，已生成");
@@ -1102,66 +1101,79 @@ public class ArknightsApplication {
     }
 
     /**
-     * Clean event-free floor (2027-01-05 UTC, cleanly past the last limited-time event window
-     * in activity_table.json: act47sre ends 1798574399, act56side ends 1797969599).
-     * When no event is selected (set_server_time = -1), shifts monotonically past that floor
-     * so zero stray events or Breaking News cards appear while time still ticks every second.
+     * With no event selected the server clock runs a fixed 25.2 days ahead of the real one, past the last
+     * limited-time event in activity_table.json, so no stray event shows. The offset never changes: dropping it
+     * on some date would throw the clock back 25 days and stall every timer in every save.
      */
-    private static final long CLEAN_NO_EVENT_FLOOR = 1799179200L;
-    private static final long CLEAN_NO_EVENT_OFFSET = 2179200L; // +25.2 days when real clock < floor
+    private static final long CLEAN_NO_EVENT_OFFSET = 2179200L;
 
     private static long liveCleanTimestamp() {
-        long now = System.currentTimeMillis() / 1000L;
-        return now < CLEAN_NO_EVENT_FLOOR ? (now + CLEAN_NO_EVENT_OFFSET) : now;
+        return System.currentTimeMillis() / 1000L + CLEAN_NO_EVENT_OFFSET;
+    }
+
+    /**
+     * A selected event time is a starting point: from there the clock runs at normal speed. The moment it was
+     * selected is kept in config.json (timer.started = {for, at}), so a server restart does not turn time back.
+     * timer.stop_at (optional) holds the clock just before the event closes.
+     */
+    static long runningEventTime(JSONObject timer, long selected, long realNow) {
+        JSONObject started = timer.getJSONObject("started");
+        boolean known = started != null && started.getLongValue("for") == selected && started.getLongValue("at") > 0;
+        long t = selected + (known ? Math.max(0, realNow - started.getLongValue("at")) : 0);
+        long stopAt = timer.getLongValue("stop_at");
+        return stopAt > selected ? Math.min(t, stopAt) : t;
+    }
+
+    /** Notes when the selected event time was chosen; forgets it once the server is back on live time. */
+    static boolean noteEventStart(JSONObject config, long realNow) {
+        JSONObject timer = config == null ? null : config.getJSONObject("timer");
+        if (timer == null) {
+            return false;
+        }
+        long selected = selectedEventTime(timer.getString("set_server_time"));
+        JSONObject started = timer.getJSONObject("started");
+        if (selected <= 0) {
+            boolean had = timer.remove("started") != null;
+            return timer.remove("stop_at") != null || had;
+        }
+        if (started != null && started.getLongValue("for") == selected && started.getLongValue("at") > 0) {
+            return false;
+        }
+        started = new JSONObject(true);
+        started.put("for", selected);
+        started.put("at", realNow);
+        timer.put("started", started);
+        return true;
+    }
+
+    /** timer.set_server_time as Unix seconds, or -1 for live time. Accepts seconds, milliseconds or a date. */
+    private static long selectedEventTime(String ts) {
+        if (ts == null || ts.isEmpty()) {
+            return -1;
+        }
+        try {
+            long n = Long.parseLong(ts.trim());
+            return n <= 0 ? -1 : n > 9999999999L ? n / 1000L : n;
+        } catch (NumberFormatException ignored) {
+            // not a number: try the date formats
+        }
+        for (String format : List.of("yyyy/MM/dd HH:mm:ss", "ddMMyyyy HH:mm:ss", "dd-MM-yyyy HH:mm:ss",
+                "yyyy-MM-dd HH:mm:ss", "yyyyMMdd HH:mm:ss")) {
+            try {
+                return LocalDateTime.parse(ts, DateTimeFormatter.ofPattern(format))
+                        .atZone(ZoneId.systemDefault()).toEpochSecond();
+            } catch (Exception ignored) {
+                // next format
+            }
+        }
+        return -1;
     }
 
     public static long getTimestamp() {
-        // 读取 JSON 配置中的时间字符串（config.json 缺 timer 节点时按无活动干净时间走，避免 NPE）
-        com.alibaba.fastjson.JSONObject cfg = serverConfig;
-        com.alibaba.fastjson.JSONObject timer = cfg == null ? null : cfg.getJSONObject("timer");
-        String ts = timer == null ? null : timer.getString("set_server_time");
-
-        // 处理 null 或空字符串情况
-        if (ts == null || ts.isEmpty()) {
-            return liveCleanTimestamp();
-        }
-
-        try {
-            long timestamp = Long.parseLong(ts);
-            // 如果是秒级时间戳（10位）或毫秒级（13位）
-            if (timestamp > 0) {
-                if (timestamp > 9999999999L) {
-                    // 毫秒级时间戳（13位）
-                    LOGGER.info("使用毫秒时间戳: {}", timestamp);
-                    return timestamp / 1000L;
-                } else {
-                    // 秒级时间戳（10位）
-                    LOGGER.info("使用秒时间戳: {}", timestamp);
-                    return timestamp;
-                }
-            }
-        } catch (NumberFormatException ignored) {
-            // 不是纯数字，继续尝试解析为时间字符串
-        }
-
-        List<String> timeFormats = List.of(
-                "yyyy/MM/dd HH:mm:ss",
-                "ddMMyyyy HH:mm:ss",
-                "dd-MM-yyyy HH:mm:ss",
-                "yyyy-MM-dd HH:mm:ss",
-                "yyyyMMdd HH:mm:ss"
-        );
-
-        for (String format : timeFormats) {
-            try {
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
-                LocalDateTime dt = LocalDateTime.parse(ts, formatter);
-                long unixTime = dt.atZone(ZoneId.systemDefault()).toEpochSecond(); // 转换为 Unix 时间戳（秒）
-                return unixTime == -1 ? liveCleanTimestamp() : unixTime;
-            } catch (Exception ignored) {
-            }
-        }
-        return liveCleanTimestamp();
+        JSONObject timer = serverConfig == null ? null : serverConfig.getJSONObject("timer");
+        long selected = timer == null ? -1 : selectedEventTime(timer.getString("set_server_time"));
+        return selected <= 0 ? liveCleanTimestamp()
+                : runningEventTime(timer, selected, System.currentTimeMillis() / 1000L);
     }
     // 绑定 IP -> secret
     /*
@@ -1551,6 +1563,9 @@ public class ArknightsApplication {
         long startTime = System.currentTimeMillis();
         LOGGER.info("载入服务器配置...");
         serverConfig = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/config.json");
+        if (noteEventStart(serverConfig, System.currentTimeMillis() / 1000L)) {
+            IOTools.SaveJsonFile(System.getProperty("user.dir") + "/config.json", serverConfig);
+        }
         enableServer = serverConfig.getJSONObject("server").getBooleanValue("enableServer");
         LOGGER.info("载入游戏数据...");
         ClassicGoodList = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/shop/ClassicGoodList.json");

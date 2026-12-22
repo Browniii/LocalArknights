@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="INFO">
+    <!-- The replace patterns keep logins (tokens, PINs, passwords, the admin key) out of every log line. -->
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">
             <PatternLayout charset="UTF-8">
-                <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n</Pattern>
+                <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %replace{%replace{%msg}{(?i)((?:[\w-]*token|secret|password|passwd|pwd|pin|gmkey|authorization|cookie)[&quot;']?\s*[:=]\s*[&quot;']?)[^\s&quot;'&amp;,]+}{$1***}}{(?i)(\b(?:code|smsCode|phoneCode)[&quot;']?\s*[:=]\s*[&quot;']?)[^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,]+}{$1***}%n</Pattern>
             </PatternLayout>
         </Console>
         <RollingFile name="File" fileName="logs/server.log"
                      filePattern="logs/server-%d{yyyy-MM-dd}-%i.log.gz">
             <PatternLayout charset="UTF-8">
-                <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n</Pattern>
+                <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %replace{%replace{%msg}{(?i)((?:[\w-]*token|secret|password|passwd|pwd|pin|gmkey|authorization|cookie)[&quot;']?\s*[:=]\s*[&quot;']?)[^\s&quot;'&amp;,]+}{$1***}}{(?i)(\b(?:code|smsCode|phoneCode)[&quot;']?\s*[:=]\s*[&quot;']?)[^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,][^\s&quot;'&amp;,]+}{$1***}%n</Pattern>
             </PatternLayout>
             <Policies>
                 <TimeBasedTriggeringPolicy interval="1" modulate="true"/>

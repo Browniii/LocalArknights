@@ -637,7 +637,7 @@ public class account {
                 com.hypergryph.arknights.game.shop.refreshLowShopGroup(UserSyncData, null);
                 ArknightsApplication.unlockAllEnemies(UserSyncData);
                 com.hypergryph.arknights.CollectionAdminController.unlockAllAlbumAndStronghold(UserSyncData, uid);
-                com.hypergryph.arknights.game.quest.restoreStageLevelCap(UserSyncData);
+                com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
                 JSONObject stObj = UserSyncData.getJSONObject("status");
                 if (stObj != null && stObj.getIntValue("friendNumLimit") < 500) {
                     stObj.put("friendNumLimit", 500);
@@ -797,7 +797,8 @@ public class account {
                 outboundUser.remove("_medalMeta");
                 outboundUser.remove("_crisisV2Snapshots");
                 outboundUser.remove("_storyAtlasClaimed");
-                outboundUser.remove("_levelCapRestore");
+                outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.LEGACY_KEY);
+                outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.SENT_KEY);
 
                 JSONObject result = new JSONObject(true);
                 JSONObject playerDataDelta = new JSONObject(true);

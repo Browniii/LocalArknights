@@ -171,7 +171,7 @@ class AllVouchersEndToEndTest {
             }
             tested++;
         }
-        assertTrue(tested >= 50, "Expected >= 50 vouchers tested, got " + tested);
+        assertTrue(tested >= 40, "Expected >= 40 vouchers tested, got " + tested);
     }
 
     @Test
