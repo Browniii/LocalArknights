@@ -867,6 +867,8 @@ const runningIn = ev => {
 };
 /* the status of this event for the chosen game list; "" until the server knows it */
 const stateOf = ev => (ev[listMode()] && ev[listMode()].status) || ev.status || "";
+/* In the Global (EN) game list, an event with no files in the Global client can't open there. */
+const enUnopenable = ev => !!ev && listMode() === "en" && (((ev.en || {}).status) || "Needs files") === "Needs files";
 function reasonOf(ev) {
   const side = ev[listMode()] || ev, st = stateOf(ev), missing = side.missing || [];
   if (!st) return "Not checked yet.";
@@ -919,18 +921,23 @@ function eventCard(ev) {
     el("div", {className:"ev-body"},
       el("h3", {textContent:ev.nameEn}),
       el("p", {className:"dim small num", textContent:[ev.nameCn, ev.dateRange].filter(Boolean).join(" · ")}),
-      el("div", {className:"tags"}, ...(states.length ? states.map(([r, s]) => pill((r ? r + ": " : "") + s.status, (STATES[s.status] || [""])[0])) : [pill("Not checked yet")])),
+      el("div", {className:"tags"}, ...(states.length ? states.map(([r, s]) => pill((r ? r + ": " : "") + s.status, (STATES[s.status] || [""])[0])) : [pill("Not checked yet")]), enUnopenable(ev) ? pill("Not in Global", "bad") : null),
       stateOf(ev) ? el("p", {textContent:reasonOf(ev)}) : null,
+      enUnopenable(ev) ? el("p", {className:"small dim", textContent:"Not in Global: the Global game has no files for this event, so it can't open there. If it's a CN event, switch the game list to CN to use it."}) : null,
       (ev[listMode()] || {}).note ? el("p", {className:"small dim", textContent:ev[listMode()].note}) : null,
       ev.whyNotArchived ? el("p", {className:"small dim", textContent:ev.whyNotArchived}) : null),
     el("div", {className:"ev-foot"},
-      btn(isOn ? "Stop this event" : "Start this event", run(() => activateEvent(isOn ? "live" : ev.id)), "lg " + (isOn ? "" : "primary")),
+      btn(isOn ? "Stop this event" : enUnopenable(ev) ? "Not in Global" : "Start this event", run(() => activateEvent(isOn ? "live" : ev.id)), "lg " + (isOn || enUnopenable(ev) ? "" : "primary")),
       btn("More", e => openMenuBelow(e.currentTarget, eventMenu(ev)), "lg")));
   node.dataset.ctx = "event"; node.dataset.id = ev.id;
   return node;
 }
 async function activateEvent(id) {
   const ev = S.events.find(e => e.id === id), st = ev && stateOf(ev);
+  if (id !== "live" && enUnopenable(ev)) {
+    await ask({title:`${ev.nameEn} isn't in Global`, lines:["The Global (EN) game has no files for this event, so it can't open there.", "If this is a CN event, switch the game list to CN in Settings, then start it."], ok:"OK", safe:false});
+    return;
+  }
   if ((st === "Story only" || st === "Needs files") && !await ask({title:`Start ${ev.nameEn}?`, lines:[reasonOf(ev)], ok:"Start it", safe:"You can go back to live time at any moment."})) return;
   say("Switching... this takes a few seconds.");
   const r = await api("/api/activate_event", {id});
