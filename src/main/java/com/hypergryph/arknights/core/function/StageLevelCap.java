@@ -64,25 +64,24 @@ public final class StageLevelCap {
     }
 
     /**
-     * Battle start: builds the troop part of the reply (lowered operators, and the squad if it changed because
-     * story operators joined or picks were swapped).
+     * Battle start: builds the troop part of the reply (lowered operators, and the squad if picks were swapped).
      * Only remembers in the save which operators were sent lowered. Returns null when nothing has to change.
      */
-    public static JSONObject lowerForBattle(JSONObject user, JSONObject battleReq, JSONObject stage, boolean isGlobal) {
-        if (user == null || battleReq == null || stage == null) {
+    public static JSONObject lowerForBattle(JSONObject user, JSONObject battleReq, JSONObject stage) {
+        if (!isEnabled() || user == null || battleReq == null || stage == null) {
             return null;
         }
-        int[] cap = isEnabled() ? parse(stage.getString("dangerLevel")) : null;
+        int[] cap = parse(stage.getString("dangerLevel"));
         JSONObject squad = battleReq.getJSONObject("squad");
         JSONArray slots = squad == null ? null : squad.getJSONArray("slots");
         JSONObject chars = charsOf(user);
-        if (slots == null || chars == null) {
+        if (cap == null || slots == null || chars == null) {
             return null;
         }
         JSONObject lowered = new JSONObject(true);
         JSONArray newSlots = JSONArray.parseArray(slots.toJSONString());
-        boolean squadChanged = !StorySquad.addCast(user, battleReq, newSlots, stage.getString("stageId"), isGlobal).isEmpty();
-        for (int i = 0; cap != null && i < newSlots.size(); i++) {
+        boolean squadChanged = false;
+        for (int i = 0; i < newSlots.size(); i++) {
             JSONObject slot = newSlots.getJSONObject(i);
             String instId = slot == null ? null : slot.getString("charInstId");
             JSONObject real = instId == null ? null : chars.getJSONObject(instId);
@@ -91,14 +90,12 @@ public final class StageLevelCap {
             }
             JSONObject copy = JSONObject.parseObject(real.toJSONString());
             JSONObject before = JSONObject.parseObject(slot.toJSONString());
-            // for an operator the story brought in, the server chose the skill, so it may choose another one
-            boolean ours = i >= slots.size() || !slot.equals(slots.getJSONObject(i));
-            if (lower(copy, slot, cap, ours || swapPicks())) {
+            if (lower(copy, slot, cap, swapPicks())) {
                 lowered.put(instId, copy);
                 squadChanged |= !before.equals(slot);
             }
         }
-        if (lowered.isEmpty() && !squadChanged) {
+        if (lowered.isEmpty()) {
             return null;
         }
         JSONObject troop = new JSONObject(true);
@@ -116,10 +113,8 @@ public final class StageLevelCap {
             sent.put("squadId", squadId);
         }
         user.put(SENT_KEY, sent);
-        if (cap != null && !lowered.isEmpty()) {
-            ArknightsApplication.LOGGER.info("[stageLevelCap] {} operators lowered to about E{} Lv{} for {}",
-                    lowered.size(), cap[0], cap[1], stage.getString("stageId"));
-        }
+        ArknightsApplication.LOGGER.info("[stageLevelCap] {} operators lowered to about E{} Lv{} for {}",
+                lowered.size(), cap[0], cap[1], stage.getString("stageId"));
         return troop;
     }
 

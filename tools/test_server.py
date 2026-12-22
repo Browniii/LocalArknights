@@ -67,7 +67,7 @@ class Env:
         cfg_file = self.server / "config.json"
         if not cfg_file.is_file():
             c = json.loads(live.read_text(encoding="utf-8"))
-            c["server"].update(url=f"http://127.0.0.1:{self.http}", ip="127.0.0.1", http=self.http,
+            c["server"].update(url="http://127.0.0.1", ip="127.0.0.1", http=self.http,
                                https=self.http + 1, port=str(self.http), GMKey="test-" + secrets.token_hex(12))
             c["server"].setdefault("autochess", {}).update(room=16001 + 10 * self.slot, multiServer=16101 + 10 * self.slot)
             c["database"].update(host="127.0.0.1", port=self.mysql)

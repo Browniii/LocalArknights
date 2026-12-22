@@ -223,8 +223,7 @@ public class quest {
                         // Level cap: the game gets lowered copies for this battle, the save keeps the real operators
                         JSONObject notRestored = com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
                         JSONObject loweredTroop = com.hypergryph.arknights.core.function.StageLevelCap
-                                .lowerForBattle(UserSyncData, JsonBody, stage_table,
-                                        com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request));
+                                .lowerForBattle(UserSyncData, JsonBody, stage_table);
                         userDao.setUserData(uid, UserSyncData);
                         result = new JSONObject(true);
                         JSONObject playerDataDelta = new JSONObject(true);

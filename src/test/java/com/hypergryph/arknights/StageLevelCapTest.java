@@ -209,7 +209,7 @@ class StageLevelCapTest {
             ArknightsApplication.serverConfig.getJSONObject("battle").put("levelCapSwapPicks", swap);
             JSONObject user = accountWithAmiya();
             String troopBefore = user.getJSONObject("troop").toJSONString();
-            JSONObject troop = StageLevelCap.lowerForBattle(user, requestFor(user), stages.getJSONObject("main_03-01"), false);
+            JSONObject troop = StageLevelCap.lowerForBattle(user, requestFor(user), stages.getJSONObject("main_03-01"));
             assertNotNull(troop);
             assertEquals(troopBefore, user.getJSONObject("troop").toJSONString(), "the save must keep the real operators");
 
@@ -240,13 +240,13 @@ class StageLevelCapTest {
         JSONObject user = accountWithAmiya();
         JSONObject stage = stages.getJSONObject("main_03-01");
         ArknightsApplication.serverConfig.getJSONObject("battle").put("stageLevelCap", false);
-        assertNull(StageLevelCap.lowerForBattle(user, requestFor(user), stage, false));
+        assertNull(StageLevelCap.lowerForBattle(user, requestFor(user), stage));
         ArknightsApplication.serverConfig.getJSONObject("battle").put("stageLevelCap", true);
         for (Object ch : user.getJSONObject("troop").getJSONObject("chars").values()) {
             ((JSONObject) ch).put("evolvePhase", 0);
             ((JSONObject) ch).put("level", 5);
         }
-        assertNull(StageLevelCap.lowerForBattle(user, requestFor(user), stage, false));
+        assertNull(StageLevelCap.lowerForBattle(user, requestFor(user), stage));
         assertFalse(user.containsKey(StageLevelCap.SENT_KEY));
     }
 
