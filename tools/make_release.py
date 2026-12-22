@@ -57,6 +57,8 @@ FILES = [
 ]
 TREES = ["LocalArknights_rootlocation/data", "LocalArknights_rootlocation/assets"]
 SKIP_PARTS = (".bak", ".before", ".prev", ".log")
+# the game maker's own files, fetched while playing: never part of a release
+SKIP_DIRS = ("LocalArknights_rootlocation/data/cdn/", "LocalArknights_rootlocation/data/announce_cache/")
 
 
 def clean_config():
@@ -104,8 +106,9 @@ def main():
         n += 1
         for tree in TREES:
             for p in sorted((ROOT / tree).rglob("*")):
-                if p.is_file() and not any(x in p.name for x in SKIP_PARTS):
-                    z.write(p, p.relative_to(ROOT).as_posix())
+                rel = p.relative_to(ROOT).as_posix()
+                if p.is_file() and not rel.startswith(SKIP_DIRS) and not any(x in p.name for x in SKIP_PARTS):
+                    z.write(p, rel)
                     n += 1
         z.writestr("LocalArknights_rootlocation/config.json", clean_config())
         n += 1

@@ -1,39 +1,36 @@
-# LocalArknights (Browniii fork): one-click host or join
+# LocalArknights
 
-A fork of [loongling/LocalArknights](https://github.com/loongling/LocalArknights) (AGPL v3.0) that adds:
+Play Arknights in your own world: on your own PC, alone or with friends. You use the official game, and your saves stay with you.
 
-- **Global / EN Windows client** support (YoStar SDK login, `rawtcp` fix for the U8 token request)
-- **One small Setup.exe**: *Play by myself* or *Join a friend*. It downloads only what that needs, carries on after a broken download, and updates itself
-- **Friends over the internet** with one invite link (a free Cloudflare quick tunnel, or your own named tunnel)
-- **Accounts by invite**: friends make a name and a 6-number PIN on your invite page; one account for the CN and Global games
-- **Player page** (`/player`): friends manage *only their own* account (skip tutorial, add operators and items, change PIN, combine two accounts)
-- **GM panel** (this PC only): CN/EN catalog switch, skip tutorial, auto-skip for new accounts, login banner text
+![The PLAY screen](docs/img/play.png)
 
-## Install
+| **[Play by myself](docs/play-alone.md)** | **[Join a friend](docs/join.md)** | **[Host for friends](docs/host.md)** |
+|---|---|---|
+| Everything runs on your PC | You only need their link | Send one link |
 
-1. Get the official game (Global or China) from its official launcher or store. Open it once, wait for the login screen, don't log in, close it.
-2. Download **LocalArknights-Setup.exe** from [Releases](../../releases/latest) and run it. If Windows says it does not know the app, press *More info*, then *Run anyway*.
-3. Choose **Play by myself**, or **Join a friend** (paste the link your friend sent).
-4. Open **LocalArknights** from the desktop and press **PLAY**. Windows asks for admin: the app needs it to connect the game.
+**[Download](../../releases/latest)** · [Switch events](docs/events.md) · [Phones](docs/phones.md) · [Something is wrong](docs/fix.md) · [How it works](docs/how-it-works.md) · [What we added](docs/changes.md)
 
-The game always comes from its official launcher or store.
+> **Never type your real Arknights password**, on any page or in the game.
+
 <!-- When you know the amount, fill it in here and in config.json (server.extraDownload), and remove these comment marks:
 The game may download a little extra (about ___) for old events, through the game's own download. -->
 
-**Never type your real Arknights password**, on any page or in the game.
+## What you get
+- **China and Global games, one save.** Play in either one and carry on in the other.
+- **Old events.** Pick an event, and its page, stages, banner and packs come back. [Which ones work fully?](docs/events.md)
+- **Operators from the story.** Clear a stage and its operator joins you.
+- **Friends with one link.** No router settings.
+- **GM panel** for the host: events, operators, items, players and settings.
 
-Friends: open the invite link first and make your account there. Then install the app and press PLAY.
+![The Events page](docs/img/panel-events.png)
 
-Host: press **Let friends join**, then **Copy invite link** and send it. With the free tunnel the link changes each time you start.
+## Safe to use
+- The game always comes from its official launcher or store. Nothing in its folder is changed.
+- Close LocalArknights and your game goes back to the official servers.
+- The GM panel answers only on the host's own PC. Friends can change only their own account.
+- Each install makes its own keys. Nothing is shared.
 
-Closing LocalArknights takes your game back to the official servers. It gets new versions by itself when you open it, never during play.
-
-## Safety
-
-- The GM panel and every `/admin` route answer only to the host PC itself, never through the tunnel, proxy or another site.
-- New accounts need your invite link. You can turn it off, replace it, or remove a player.
-- The proxy refuses requests aimed at this PC or the LAN. The phone bridge opens game addresses only, with one ID per player.
-- Each install makes its own GM key, database password and proxy certificate. Nothing from the release is shared.
+This is a fan project. It is not made or approved by Hypergryph or Yostar, and it is free. It is a fork of [loongling/LocalArknights](https://github.com/loongling/LocalArknights), who made the server, under the [AGPL v3.0](LICENSE).
 
 ## Build
 

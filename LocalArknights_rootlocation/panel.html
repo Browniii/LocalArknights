@@ -881,7 +881,7 @@ function drawEvents() {
   $("evNow").textContent = active ? "On now: " + active.nameEn : time && time !== "-1" ? "A date set by hand is on" : "Normal time";
   $("evBack").disabled = !active && (!time || time === "-1");
   const on = active && ((active[runningIn(active)] || {}).on || active.on);
-  $("evOn").replaceChildren(!active ? hint("Pick an event below to go back to its time. Log in to the game again after switching.")
+  $("evOn").replaceChildren(!active ? el("p", {className:"hint"}, "Pick an event below to go back to its time. Log in to the game again after switching. ", link("How to switch events", "https://github.com/Browniii/LocalArknights/blob/main/docs/events.md", ""))
     : el("div", {className:"on-list"}, ...ON_PARTS.map(([key, name]) => {
       const v = on ? on[key] : undefined;
       return el("div", {}, el("i", {className:"dot " + (v === true ? "ok" : v === false ? "bad" : "")}), el("span", {className:"grow cut", textContent:name}),
