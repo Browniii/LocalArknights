@@ -235,6 +235,45 @@ class SandboxPermAndAtlasTest {
     }
 
     @Test
+    void raEndingStoriesGrantTheirOperatorsOnceEach() throws Exception {
+        JSONObject user = newBlankUser();
+        sandboxPerm.TEST_USER_PROVIDER = s -> user;
+
+        // Enter Tales Within the Sand first (RA1-ENTRY -> Tuye), exactly as a player would.
+        postEndpoint("/sandboxPerm/sandboxV2/createGame", "s1", "{\"topicId\":\"sandbox_1\"}");
+        assertEquals(Set.of("char_402_tuye"), ownedChars(user), "entry gives only Tuye");
+
+        // Reaching an ending plays its story. /story/finishStory sends the ending's file path;
+        // StoryAtlasHelper.onStoryRead maps it (RA_STORY_KEYS) to the game-mode reward. CN view (isGlobal=false).
+        JSONArray drops = new JSONArray();
+        List<String> end1 = StoryAtlasHelper.onStoryRead(
+                user, 1L, "Obt/SandboxPerm/sandbox_1/sandbox_1_ending_1", drops, false);
+        assertEquals(Set.of("char_215_mantic"), new HashSet<>(end1), "RA1 ending 1 -> Manticore");
+
+        List<String> end3 = StoryAtlasHelper.onStoryRead(
+                user, 1L, "Obt/SandboxPerm/sandbox_2/sandbox_2_ending_3", drops, false);
+        assertEquals(Set.of("char_433_windft"), new HashSet<>(end3), "RA2 ending 3 -> Windflit");
+
+        // RA2 ending 4 pays out two reward operators and their linked companions in one go.
+        List<String> end4 = StoryAtlasHelper.onStoryRead(
+                user, 1L, "Obt/SandboxPerm/sandbox_2/sandbox_2_ending_4", drops, false);
+        assertEquals(
+                Set.of("char_127_estell", "char_183_skgoat", "char_275_breeze", "char_446_aroma", "char_484_robrta"),
+                new HashSet<>(end4), "RA2 ending 4 -> Estelle+Aroma and their companions");
+
+        // Every reward operator is in the account now; charGet drops were handed back for the popup.
+        assertEquals(Set.of("char_402_tuye", "char_215_mantic", "char_433_windft", "char_127_estell",
+                        "char_183_skgoat", "char_275_breeze", "char_446_aroma", "char_484_robrta"),
+                ownedChars(user), "all eight RA operators owned");
+        assertEquals(7, drops.size(), "seven charGet drops (Tuye came from the entry call, not these)");
+
+        // Replaying an ending grants nothing again (one gift per operator).
+        assertTrue(StoryAtlasHelper.onStoryRead(
+                        user, 1L, "Obt/SandboxPerm/sandbox_2/sandbox_2_ending_4", new JSONArray(), false).isEmpty(),
+                "replaying an ending must not grant a second copy");
+    }
+
+    @Test
     void madeUpTalesAreReplacedAndRealProgressStays() {
         JSONObject user = newBlankUser();
         JSONObject v2 = sandboxPerm.ensureSandboxPerm(user).getJSONObject("template").getJSONObject("SANDBOX_V2");
