@@ -539,21 +539,8 @@ public class quest {
             // 14.1 活动代币（ACTIVITY_ITEM）→ modified.activity
             JSONObject activityRewardDelta = buildActivityRewardDelta(UserSyncData, result);
             JSONObject playerDataDelta = buildPlayerDataDelta(UserSyncData, unlockStagesObject, stageId, troop);
-            if (!atlasGranted.isEmpty()) {
-                JSONObject modAtlas = playerDataDelta.getJSONObject("modified");
-                modAtlas.put("troop", UserSyncData.getJSONObject("troop"));
-                modAtlas.put("dexNav", UserSyncData.getJSONObject("dexNav"));
-                modAtlas.put("inventory", UserSyncData.getJSONObject("inventory"));
-                JSONObject bldAll = UserSyncData.getJSONObject("building");
-                if (bldAll != null && bldAll.getJSONObject("chars") != null) {
-                    JSONObject bMod = modAtlas.getJSONObject("building");
-                    if (bMod == null) {
-                        bMod = new JSONObject(true);
-                        modAtlas.put("building", bMod);
-                    }
-                    bMod.put("chars", bldAll.getJSONObject("chars"));
-                }
-            }
+            com.hypergryph.arknights.core.function.StoryAtlasHelper.putDelta(
+                    UserSyncData, playerDataDelta.getJSONObject("modified"), atlasGranted);
             playerDataDelta.getJSONObject("modified").put("recruit", recruit);
             if (activityRewardDelta != null) {
                 JSONObject modForAct = playerDataDelta.getJSONObject("modified");
@@ -3217,17 +3204,13 @@ public class quest {
                     }
                     unlockRetroStages(UserSyncData, unlockStages, unlockStagesObject);
                     boolean isGlobalStory = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+                    String storyMissionSnap = MissionHelper.snapshotMission(UserSyncData);
                     List<String> storyAtlasGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStageCleared(
                             UserSyncData, uid, stageId, rewards, isGlobalStory);
 
                     reward = new JSONObject(true);
                     hard_unlockStage = new JSONObject(true);
                     JSONObject modified = new JSONObject(true);
-                    if (!storyAtlasGot.isEmpty()) {
-                        modified.put("troop", UserSyncData.getJSONObject("troop"));
-                        modified.put("dexNav", UserSyncData.getJSONObject("dexNav"));
-                        modified.put("inventory", UserSyncData.getJSONObject("inventory"));
-                    }
                     JSONObject status = new JSONObject(true);
                     status.put("androidDiamond", UserSyncData.getJSONObject("status").getIntValue("androidDiamond"));
                     status.put("iosDiamond", UserSyncData.getJSONObject("status").getIntValue("iosDiamond"));
@@ -3297,6 +3280,11 @@ public class quest {
                     }
                     modified.put("status", status);
                     modified.put("dungeon", dungeon);
+                    if (!storyAtlasGot.isEmpty()) {
+                        com.hypergryph.arknights.core.function.StoryAtlasHelper.putDelta(
+                                UserSyncData, modified, storyAtlasGot);
+                        MissionHelper.syncAndPutDelta(UserSyncData, modified, storyMissionSnap);
+                    }
                     JSONArray pmStoryStage = com.hypergryph.arknights.core.function.MedalHelper
                             .syncAndPutDelta(UserSyncData, modified, null);
                     if (pmStoryStage != null && !pmStoryStage.isEmpty()) {

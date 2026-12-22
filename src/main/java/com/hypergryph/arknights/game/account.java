@@ -634,6 +634,7 @@ public class account {
                 if (!isGlobal) {
                     com.hypergryph.arknights.core.region.RegionView.continueWaitingRun(UserSyncData);
                 }
+                com.hypergryph.arknights.core.function.StoryAtlasHelper.catchUpAtLogin(UserSyncData, uid, isGlobal);
                 JSONObject stObj = UserSyncData.getJSONObject("status");
                 if (stObj != null && stObj.getIntValue("friendNumLimit") < 500) {
                     stObj.put("friendNumLimit", 500);
@@ -792,6 +793,7 @@ public class account {
                 outboundUser.remove("_medalMeta");
                 outboundUser.remove("_crisisV2Snapshots");
                 outboundUser.remove("_storyAtlasClaimed");
+                outboundUser.remove(com.hypergryph.arknights.core.function.StoryAtlasHelper.PENDING_KEY);
                 outboundUser.remove(com.hypergryph.arknights.core.region.RegionView.WAITING_RUN);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.LEGACY_KEY);
                 outboundUser.remove(com.hypergryph.arknights.core.function.StageLevelCap.SENT_KEY);

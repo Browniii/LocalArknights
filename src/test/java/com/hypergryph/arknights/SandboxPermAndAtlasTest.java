@@ -215,7 +215,7 @@ class SandboxPermAndAtlasTest {
     }
 
     @Test
-    void sandboxV2LiveControllerFlowTriggersAll9ReclamationAlgorithmOperators() throws Exception {
+    void sandboxV2EntryGivesOnlyTuyeAndPlayingDaysGivesNoEndingOperators() throws Exception {
         JSONObject user = newBlankUser();
         sandboxPerm.TEST_USER_PROVIDER = s -> user;
 
@@ -225,39 +225,27 @@ class SandboxPermAndAtlasTest {
         assertEquals(1, s1.getJSONObject("status").getIntValue("state"), "V2 state should be ACTIVE (1)");
         assertEquals("sandbox_1_main_0", s1.getJSONObject("main").getJSONObject("game").getString("mapId"));
         assertTrue(s1.getJSONObject("main").getJSONObject("map").getJSONObject("node").containsKey("nB32E"));
-        assertNotNull(rCreate.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop"));
+        JSONObject modified = rCreate.getJSONObject("playerDataDelta").getJSONObject("modified");
+        assertNotNull(modified.getJSONObject("troop"));
+        assertNotNull(modified.getJSONObject("building").getJSONObject("chars"));
         assertEquals(Set.of("char_402_tuye"), ownedChars(user), "createGame must grant Tuye (RA1-ENTRY)");
 
-        // Step 2: 1st battleFinish -> RA1 Reward -> Kestrel
-        postEndpoint("/sandboxPerm/sandboxV2/battleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
-        assertTrue(ownedChars(user).contains("char_4023_rfalcn"), "1st battleFinish must grant Kestrel");
-
-        // Step 3: 2nd battleFinish -> RA1-END-1 -> Manticore
-        postEndpoint("/sandboxPerm/sandboxV2/battleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
-        assertTrue(ownedChars(user).contains("char_215_mantic"), "2nd battleFinish must grant Manticore");
-
-        // Step 4: 3rd battleFinish -> RA2-END-3 -> Windflit
-        postEndpoint("/sandboxPerm/sandboxV2/battleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
-        assertTrue(ownedChars(user).contains("char_433_windft"), "3rd battleFinish must grant Windflit");
-
-        // Step 5: 4th battleFinish -> RA2-END-4 -> Estelle (+Earthspirit, Breeze) & Aroma (+Roberta)
-        postEndpoint("/sandboxPerm/sandboxV2/battleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
-        Set<String> all9 = Set.of(
-                "char_402_tuye", "char_4023_rfalcn", "char_215_mantic", "char_433_windft",
-                "char_127_estell", "char_183_skgoat", "char_275_breeze",
-                "char_446_aroma", "char_484_robrta"
-        );
-        assertEquals(all9, ownedChars(user), "All 9 RA operators must be granted by V2 progression");
-
-        // Verify idempotency on subsequent settleGame
+        // Battles, days, base upgrades and settlements are not endings
+        for (int i = 0; i < 5; i++) {
+            postEndpoint("/sandboxPerm/sandboxV2/battleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
+            postEndpoint("/sandboxPerm/sandboxV2/monthBattleFinish", "s1", "{\"topicId\":\"sandbox_1\"}");
+            postEndpoint("/sandboxPerm/sandboxV2/baseUpgrade", "s1", "{\"topicId\":\"sandbox_1\"}");
+            postEndpoint("/sandboxPerm/sandboxV2/nextDay", "s1", "{\"topicId\":\"sandbox_1\"}");
+            postEndpoint("/sandboxPerm/sandboxV2/settleDay", "s1", "{\"topicId\":\"sandbox_1\"}");
+        }
         JSONObject rSettle = postEndpoint("/sandboxPerm/sandboxV2/settleGame", "s1", "{\"topicId\":\"sandbox_1\"}");
-        assertNull(rSettle.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop"),
-                "No duplicate troop grants on second trigger");
+        assertNull(rSettle.getJSONObject("playerDataDelta").getJSONObject("modified").getJSONObject("troop"));
         assertEquals(0, s1.getJSONObject("status").getIntValue("state"), "settleGame resets state to INACTIVE (0)");
+        assertEquals(Set.of("char_402_tuye"), ownedChars(user));
     }
 
     @Test
-    void sandboxV3StateTransitionsAndRa2TriggersWorkEndToEnd() throws Exception {
+    void sandboxV3StateTransitionsWorkAndGiveNoEndingOperators() throws Exception {
         JSONObject user = newBlankUser();
         sandboxPerm.TEST_USER_PROVIDER = s -> user;
 
@@ -275,15 +263,13 @@ class SandboxPermAndAtlasTest {
         postEndpoint("/sandboxPerm/sandboxV3/battleFinish", "s2", "{\"topicId\":\"sandbox_2\"}");
         assertEquals(4, s2.getJSONObject("current").getIntValue("state"), "GAP_REPORT = 4");
         assertEquals(2, s2.getJSONObject("map").getJSONObject("node").getJSONObject("sandbox_2_node_01").getIntValue("state"), "node PASSED = 2");
-        assertTrue(ownedChars(user).containsAll(Set.of(
-                "char_433_windft", "char_127_estell", "char_183_skgoat", "char_275_breeze", "char_446_aroma", "char_484_robrta"
-        )), "V3 battleFinish must grant RA2-END-3 & RA2-END-4 ops (+ companions)");
 
         postEndpoint("/sandboxPerm/sandboxV3/nextDay", "s2", "{\"topicId\":\"sandbox_2\"}");
         assertEquals(2, s2.getJSONObject("current").getJSONObject("game").getIntValue("day"));
 
         postEndpoint("/sandboxPerm/sandboxV3/settleGame", "s2", "{\"topicId\":\"sandbox_2\"}");
         assertNull(s2.get("current"));
+        assertTrue(ownedChars(user).isEmpty(), "no battle or settlement is an ending: " + ownedChars(user));
     }
 
     @Test

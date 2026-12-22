@@ -4,7 +4,10 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
 import com.hypergryph.arknights.core.dao.userDao;
+import com.hypergryph.arknights.core.decrypt.Utils;
+import com.hypergryph.arknights.core.function.StoryAtlasHelper;
 import com.hypergryph.arknights.core.pojo.Account;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
@@ -61,6 +64,28 @@ public class aprilFool {
         return node;
     }
 
+    /** Stage and result of a finished battle. The game sends them encrypted, like a normal battleFinish. */
+    private static JSONObject readFinish(JSONObject body, JSONObject user) {
+        JSONObject out = new JSONObject(true);
+        if (body == null) {
+            return out;
+        }
+        String data = body.getString("data");
+        if (data == null) {
+            out.put("stageId", body.getString("stageId"));
+            out.put("completeState", body.get("completeState"));
+            return out;
+        }
+        try {
+            JSONObject battle = Utils.BattleData_decrypt(data, user.getJSONObject("pushFlags").getString("status"));
+            out.put("stageId", battle.getString("battleId"));
+            out.put("completeState", battle.get("completeState"));
+        } catch (Exception e) {
+            LOGGER.warn("[aprilFool] cannot read battle data: {}", e.toString());
+        }
+        return out;
+    }
+
     @PostMapping(value = "/{actId}/battleStart", produces = "application/json;charset=UTF-8")
     public JSONObject battleStart(@PathVariable String actId,
                                   @RequestHeader(value = "secret", required = false) String secret,
@@ -70,7 +95,8 @@ public class aprilFool {
         LOGGER.info("[/{}] /aprilFool/{}/battleStart stageId={}", ArknightsApplication.getIpAddr(request), actId, stageId);
         JSONObject out = new JSONObject(true);
         out.put("result", 0);
-        out.put("battleId", UUID.randomUUID().toString());
+        // battleFinish only gets the battleId back (inside the encrypted data), so it carries the stage
+        out.put("battleId", stageId.isEmpty() ? UUID.randomUUID().toString() : stageId);
         out.put("apFailReturn", 0);
         out.put("isApProtect", 0);
         out.put("inApProtectPeriod", false);
@@ -108,8 +134,10 @@ public class aprilFool {
             List<Account> fresh = userDao.queryAccountByUid(uid);
             JSONObject user = JSONObject.parseObject((fresh != null && !fresh.isEmpty() ? fresh.get(0) : accs.get(0)).getUser());
             JSONObject node = ensureNode(user, actId);
-            String stageId = body == null ? null : body.getString("stageId");
-            if (stageId != null && !stageId.isEmpty()) {
+            JSONObject finish = readFinish(body, user);
+            String stageId = finish.getString("stageId");
+            boolean won = stageId != null && !stageId.isEmpty() && finish.getIntValue("completeState") >= 2;
+            if (won) {
                 JSONObject stages = node.getJSONObject("stages");
                 JSONObject st = stages.getJSONObject(stageId);
                 if (st == null) {
@@ -123,9 +151,10 @@ public class aprilFool {
                 }
             }
             JSONArray atlasDrops = new JSONArray();
-            boolean isGlobalReq = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
-            List<String> afGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStageCleared(
-                    user, uid, stageId != null && !stageId.isEmpty() ? stageId : (actId + "_01"), atlasDrops, isGlobalReq);
+            boolean isGlobalReq = StoryAtlasHelper.isGlobalRequest(request);
+            List<String> afGot = won
+                    ? StoryAtlasHelper.onStageCleared(user, uid, stageId, atlasDrops, isGlobalReq)
+                    : Collections.emptyList();
             if (!atlasDrops.isEmpty()) {
                 out.getJSONArray("firstRewards").addAll(atlasDrops);
             }
@@ -137,11 +166,7 @@ public class aprilFool {
             afMod.put(actId, node);
             actMod.put("APRIL_FOOL", afMod);
             delta.getJSONObject("modified").put("activity", actMod);
-            if (!afGot.isEmpty()) {
-                delta.getJSONObject("modified").put("troop", user.getJSONObject("troop"));
-                delta.getJSONObject("modified").put("dexNav", user.getJSONObject("dexNav"));
-                delta.getJSONObject("modified").put("inventory", user.getJSONObject("inventory"));
-            }
+            StoryAtlasHelper.putDelta(user, delta.getJSONObject("modified"), afGot);
             out.put("playerDataDelta", delta);
         }
         return out;

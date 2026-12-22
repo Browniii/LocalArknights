@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
 import com.hypergryph.arknights.core.dao.userDao;
+import com.hypergryph.arknights.core.function.StoryAtlasHelper;
 import com.hypergryph.arknights.core.pojo.Account;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
@@ -107,19 +108,14 @@ public class story {
             } catch (Exception ignored) {
             }
             JSONArray storyAtlasDrops = new JSONArray();
-            boolean isGlobalStory = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
-            List<String> storyGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStoryRead(
+            boolean isGlobalStory = StoryAtlasHelper.isGlobalRequest(request);
+            List<String> storyGot = StoryAtlasHelper.onStoryRead(
                     UserSyncData, uid, storyId, storyAtlasDrops, isGlobalStory);
             JSONObject result = new JSONObject(true);
             result.put("result", 0);
             result.put("items", storyAtlasDrops);
             JSONObject playerDataDelta = new JSONObject(true);
             JSONObject modified = new JSONObject(true);
-            if (!storyGot.isEmpty()) {
-                modified.put("troop", UserSyncData.getJSONObject("troop"));
-                modified.put("dexNav", UserSyncData.getJSONObject("dexNav"));
-                modified.put("inventory", UserSyncData.getJSONObject("inventory"));
-            }
             status.put("flags", flags);
             modified.put("status", status);
             if (UserSyncData.getJSONObject("mission") != null) {
@@ -133,6 +129,14 @@ public class story {
             // 实时重算任务并把 mission/openServerV3 增量带给客户端（必须在落库之前）
             com.hypergryph.arknights.core.function.MissionHelper
                     .syncAndPutDelta(UserSyncData, modified, missionSnap);
+            if (!storyGot.isEmpty()) {
+                StoryAtlasHelper.putDelta(UserSyncData, modified, storyGot);
+                JSONArray medals = com.hypergryph.arknights.core.function.MedalHelper
+                        .syncAndPutDelta(UserSyncData, modified, null);
+                if (medals != null && !medals.isEmpty()) {
+                    result.put("pushMessage", medals);
+                }
+            }
             userDao.setUserData(uid, UserSyncData);
             playerDataDelta.put("modified", modified);
             playerDataDelta.put("deleted", new JSONObject(true));

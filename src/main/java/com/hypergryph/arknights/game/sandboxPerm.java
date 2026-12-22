@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
  *  - sandbox_2 (SANDBOX_V3 — Relaunch Anchor / 重启锚点)
  *
  * Covers all 69 client endpoints extracted from CN & EN global-metadata.dat,
- * with exact Request/Response DTO fields, valid initial V2/V3 state transitions,
- * and all 5 Story Atlas RA progression triggers (RA1-ENTRY, RA1 Reward, RA1-END-1,
- * RA2-END-3, RA2-END-4) granting all 9 RA operators (+ linked companions).
+ * with exact Request/Response DTO fields and valid initial V2/V3 state transitions.
+ * Story Atlas: entering Reclamation Algorithm gives the RA1-ENTRY operator. The ending operators come from
+ * each ending's story (/story/finishStory, see StoryAtlasHelper); days, battles and settlements give none.
  */
 @RestController
 @RequestMapping("/sandboxPerm")
@@ -468,18 +468,6 @@ public class sandboxPerm {
         nodes.put(id, n);
     }
 
-    /** Internal RA battle counter stored inside _storyAtlasClaimed (stripped on outbound syncData). */
-    private static int incrementRaCounter(JSONObject user, String key) {
-        JSONObject claimed = user.getJSONObject(StoryAtlasHelper.CLAIMED_KEY);
-        if (claimed == null) {
-            claimed = new JSONObject(true);
-            user.put(StoryAtlasHelper.CLAIMED_KEY, claimed);
-        }
-        int next = claimed.getIntValue(key) + 1;
-        claimed.put(key, next);
-        return next;
-    }
-
     private static void addMat(JSONObject bagMat, String itemId, int delta) {
         if (bagMat == null || itemId == null || itemId.isEmpty()) return;
         bagMat.put(itemId, Math.max(0, bagMat.getIntValue(itemId) + delta));
@@ -519,17 +507,12 @@ public class sandboxPerm {
         JSONObject run(Long uid, JSONObject user, JSONObject sp, boolean isGlobal);
     }
 
-    private static JSONObject okDelta(JSONObject user, JSONObject sp, boolean includeTroop) {
+    private static JSONObject okDelta(JSONObject user, JSONObject sp) {
         JSONObject out = new JSONObject(true);
         out.put("result", 0);
         JSONObject delta = emptyDelta();
         JSONObject mod = delta.getJSONObject("modified");
         mod.put("sandboxPerm", sp);
-        if (includeTroop) {
-            mod.put("troop", user.getJSONObject("troop"));
-            mod.put("dexNav", user.getJSONObject("dexNav"));
-            mod.put("inventory", user.getJSONObject("inventory"));
-        }
         out.put("playerDataDelta", delta);
         return out;
     }
@@ -545,7 +528,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             sp.put("topic", topic);
             sp.put("loadTs", ArknightsApplication.getTimestamp());
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -557,7 +540,7 @@ public class sandboxPerm {
         LOGGER.info("[/{}] /sandboxPerm/pinTopic pin={}", ArknightsApplication.getIpAddr(req), pin);
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             sp.put("pin", pin);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -587,9 +570,15 @@ public class sandboxPerm {
             } else if (sum.getIntValue("day") <= 0) {
                 sum.put("day", 1);
             }
-            JSONArray drops = new JSONArray();
-            List<String> got = StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-ENTRY", drops, isGlobal);
-            return okDelta(user, sp, !got.isEmpty());
+            List<String> got = StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-ENTRY", null, isGlobal);
+            JSONObject out = okDelta(user, sp);
+            JSONObject modified = out.getJSONObject("playerDataDelta").getJSONObject("modified");
+            StoryAtlasHelper.putDelta(user, modified, got);
+            // the sandbox replies have no new-operator popup, so a mail tells the player
+            if (StoryAtlasHelper.sendNoticeMail(user, uid, got, isGlobal)) {
+                modified.put("pushFlags", new JSONObject(true).fluentPut("hasGifts", 1));
+            }
+            return out;
         });
     }
 
@@ -647,23 +636,7 @@ public class sandboxPerm {
                 tech.put("token", tech.getIntValue("token") + 2);
             }
 
-            // Story Atlas RA progression triggers by day / cycle settle
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-ENTRY", drops, isGlobal));
-            if (isSettle || nextDay >= 3) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1 Reward", drops, isGlobal));
-            }
-            if (isSettle || nextDay >= 4) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-END-1", drops, isGlobal));
-            }
-            if (nextDay >= 6) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            }
-            if (nextDay >= 9) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            }
-            return okDelta(user, sp, !got.isEmpty());
+            return okDelta(user, sp);
         });
     }
 
@@ -675,14 +648,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             JSONObject s1 = ensureV2Template(sp);
             s1.getJSONObject("status").put("state", 0); // INACTIVE
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-ENTRY", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1 Reward", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-END-1", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            return okDelta(user, sp, !got.isEmpty());
+            return okDelta(user, sp);
         });
     }
 
@@ -722,28 +688,13 @@ public class sandboxPerm {
             addMat(mat, "sandbox_1_stone", 10);
             addMat(mat, "sandbox_1_gold", 30);
 
-            int clears = incrementRaCounter(user, "_raV2Battles");
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-ENTRY", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1 Reward", drops, isGlobal));
-            if (clears >= 2) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-END-1", drops, isGlobal));
-            }
-            if (clears >= 3) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            }
-            if (clears >= 4) {
-                got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            }
-
             // SandboxV2BattleFinishResponse: rewards uses SandboxV2CommonRewardItem {id, count}
             JSONArray v2Rewards = new JSONArray();
             v2Rewards.add(new JSONObject(true).fluentPut("id", "sandbox_1_wood").fluentPut("count", 15));
             v2Rewards.add(new JSONObject(true).fluentPut("id", "sandbox_1_stone").fluentPut("count", 10));
             v2Rewards.add(new JSONObject(true).fluentPut("id", "sandbox_1_gold").fluentPut("count", 30));
 
-            JSONObject out = okDelta(user, sp, !got.isEmpty());
+            JSONObject out = okDelta(user, sp);
             out.put("success", true);
             out.put("isEnemyRush", false);
             out.put("enemyRushCount", 0);
@@ -770,11 +721,7 @@ public class sandboxPerm {
                                           HttpServletRequest req) {
         LOGGER.info("[/{}] /sandboxPerm/sandboxV2/monthBattleFinish", ArknightsApplication.getIpAddr(req));
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1 Reward", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-END-1", drops, isGlobal));
-            JSONObject out = okDelta(user, sp, !got.isEmpty());
+            JSONObject out = okDelta(user, sp);
             out.put("success", true);
             out.put("enemyRushCount", 0);
             out.put("firstPass", true);
@@ -815,7 +762,7 @@ public class sandboxPerm {
             myRacer.put("id", "");
             myRacer.put("name", new JSONObject(true).fluentPut("prefix", "").fluentPut("suffix", ""));
             myRacer.put("time", 10000);
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("giveUp", false);
             out.put("myRacer", myRacer);
             out.put("myMedalId", "");
@@ -832,7 +779,7 @@ public class sandboxPerm {
                                        @RequestBody(required = false) JSONObject body,
                                        HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("name", new JSONObject(true).fluentPut("prefix", "").fluentPut("suffix", ""));
             return out;
         });
@@ -844,7 +791,7 @@ public class sandboxPerm {
                                           HttpServletRequest req) {
         int instId = body == null ? 0 : body.getIntValue("instId");
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("instId", instId);
             out.put("talent", "");
             return out;
@@ -858,7 +805,7 @@ public class sandboxPerm {
         int instId = body == null ? 0 : body.getIntValue("instId");
         int mark = body == null ? 0 : body.getIntValue("mark");
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("instId", instId);
             out.put("mark", mark);
             return out;
@@ -879,7 +826,7 @@ public class sandboxPerm {
             JSONObject sq = squads.getJSONObject(idx);
             if (body != null && body.getJSONArray("slots") != null) sq.put("slots", body.getJSONArray("slots"));
             if (body != null && body.getJSONArray("tools") != null) sq.put("tools", body.getJSONArray("tools"));
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -891,7 +838,7 @@ public class sandboxPerm {
             JSONObject s1 = ensureV2Template(sp);
             JSONObject cook = s1.getJSONObject("cook");
             cook.put("drink", cook.getIntValue("drink") + 5);
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("item", new JSONObject(true).fluentPut("id", "sandbox_1_stamina").fluentPut("count", 5));
             return out;
         });
@@ -912,7 +859,7 @@ public class sandboxPerm {
             food.put("sub", new JSONArray());
             food.put("count", count);
             foods.put(instId, food);
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("instId", instId);
             out.put("food", food);
             out.put("newBook", true);
@@ -931,7 +878,7 @@ public class sandboxPerm {
             JSONObject s1 = ensureV2Template(sp);
             JSONObject bld = s1.getJSONObject("build").getJSONObject("building");
             bld.put(itemId, bld.getIntValue(itemId) + count);
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("item", new JSONObject(true).fluentPut("id", itemId).fluentPut("count", count));
             out.put("toSquad", autoSquad);
             return out;
@@ -945,7 +892,7 @@ public class sandboxPerm {
         String recipeId = body == null ? "sandbox_1_gold" : String.valueOf(body.getOrDefault("recipeId", "sandbox_1_gold"));
         int count = body == null ? 1 : Math.max(1, body.getIntValue("count"));
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("item", new JSONObject(true).fluentPut("id", recipeId).fluentPut("count", count));
             return out;
         });
@@ -957,7 +904,7 @@ public class sandboxPerm {
                                 HttpServletRequest req) {
         int count = body == null ? 1 : Math.max(1, body.getIntValue("count"));
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("item", new JSONObject(true).fluentPut("id", "sandbox_1_wood").fluentPut("count", count));
             return out;
         });
@@ -968,7 +915,7 @@ public class sandboxPerm {
                                     @RequestBody(required = false) JSONObject body,
                                     HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("success", true);
             out.put("items", new JSONArray());
             out.put("finish", true);
@@ -981,7 +928,7 @@ public class sandboxPerm {
                                      @RequestBody(required = false) JSONObject body,
                                      HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("finish", true);
             return out;
         });
@@ -1000,13 +947,7 @@ public class sandboxPerm {
                 base.put("portableUnlock", true);
                 base.put("outpostUnlock", true);
             }
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1 Reward", drops, isGlobal));
-            if (nextLv >= 2) got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA1-END-1", drops, isGlobal));
-            if (nextLv >= 3) got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            if (nextLv >= 4) got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            return okDelta(user, sp, !got.isEmpty());
+            return okDelta(user, sp);
         });
     }
 
@@ -1019,7 +960,7 @@ public class sandboxPerm {
             JSONObject s1 = ensureV2Template(sp);
             JSONArray ul = s1.getJSONObject("tech").getJSONArray("unlock");
             if (!techId.isEmpty() && !ul.contains(techId)) ul.add(techId);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1030,7 +971,7 @@ public class sandboxPerm {
         int mode = body == null ? 0 : body.getIntValue("mode");
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             ensureV2Template(sp).getJSONObject("status").put("mode", mode);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1039,7 +980,7 @@ public class sandboxPerm {
                                   HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             ensureV2Template(sp).getJSONObject("main").getJSONObject("game").put("ap", 0);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1050,7 +991,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             JSONArray chars = body == null ? null : body.getJSONArray("charList");
             if (chars != null) ensureV2Template(sp).getJSONObject("supply").put("char", chars);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1062,7 +1003,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             JSONArray chars = ensureV2Template(sp).getJSONObject("supply").getJSONArray("char");
             if (chars != null) chars.removeIf(x -> String.valueOf(x).equals(String.valueOf(charInstId)));
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1071,7 +1012,7 @@ public class sandboxPerm {
                                            @RequestBody(required = false) JSONObject body,
                                            HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("items", new JSONArray());
             return out;
         });
@@ -1088,7 +1029,7 @@ public class sandboxPerm {
                                  @RequestBody(required = false) JSONObject body,
                                  HttpServletRequest req) {
         LOGGER.info("[/{}] {}", ArknightsApplication.getIpAddr(req), req.getRequestURI());
-        return withUser(secret, req, (uid, user, sp, isGlobal) -> okDelta(user, sp, false));
+        return withUser(secret, req, (uid, user, sp, isGlobal) -> okDelta(user, sp));
     }
 
     // ───────────────────────── SANDBOX_V3 (Relaunch Anchor — 26 endpoints) ─────────────────────────
@@ -1160,7 +1101,7 @@ public class sandboxPerm {
             cur.put("effect", new JSONArray());
             cur.put("save", null);
             s2.put("current", cur);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1176,7 +1117,7 @@ public class sandboxPerm {
                 cur.put("band", new JSONObject(true).fluentPut("id", bandId).fluentPut("level", 1));
                 cur.put("state", 2); // INIT_GAP
             }
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1200,7 +1141,7 @@ public class sandboxPerm {
                 }
                 cur.put("state", 6); // NORM_GAP
             }
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1237,11 +1178,7 @@ public class sandboxPerm {
                 }
                 cur.put("state", 4); // GAP_REPORT
             }
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            return okDelta(user, sp, !got.isEmpty());
+            return okDelta(user, sp);
         });
     }
 
@@ -1258,11 +1195,7 @@ public class sandboxPerm {
                 g.put("day", g.getIntValue("day") + 1);
                 cur.put("state", 6); // NORM_GAP
             }
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-            return okDelta(user, sp, !got.isEmpty());
+            return okDelta(user, sp);
         });
     }
 
@@ -1275,11 +1208,6 @@ public class sandboxPerm {
             JSONObject s2 = ensureV3Template(sp);
             s2.put("current", null);
             ensureV3Summary(sp).put("inCurrent", false);
-            JSONArray drops = new JSONArray();
-            List<String> got = new ArrayList<>();
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-3", drops, isGlobal));
-            got.addAll(StoryAtlasHelper.onGameModeTrigger(user, uid, "RA2-END-4", drops, isGlobal));
-
             // SandboxV3SettleGameResponse: {score, reward, detail}
             JSONObject score = new JSONObject(true);
             score.put("power", 100);
@@ -1295,7 +1223,7 @@ public class sandboxPerm {
             reward.put("extra", new JSONArray());
             reward.put("shopCoinMax", false);
 
-            JSONObject out = okDelta(user, sp, !got.isEmpty());
+            JSONObject out = okDelta(user, sp);
             out.put("score", score);
             out.put("reward", reward);
             out.put("detail", new JSONObject(true));
@@ -1309,7 +1237,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             ensureV3Template(sp).put("current", null);
             ensureV3Summary(sp).put("inCurrent", false);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1318,7 +1246,7 @@ public class sandboxPerm {
                                             @RequestBody(required = false) JSONObject body,
                                             HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("subProfessionList", new JSONArray());
             out.put("tempCharList", new JSONArray());
             out.put("rookieCharList", new JSONArray());
@@ -1331,7 +1259,7 @@ public class sandboxPerm {
                                     @RequestBody(required = false) JSONObject body,
                                     HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("items", new JSONArray());
             out.put("finish", true);
             return out;
@@ -1346,7 +1274,7 @@ public class sandboxPerm {
             int nextLv = base.getIntValue("level") + 1;
             base.put("level", nextLv);
             ensureV3Summary(sp).put("baseLv", nextLv);
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("items", new JSONArray());
             return out;
         });
@@ -1360,7 +1288,7 @@ public class sandboxPerm {
                                      @RequestBody(required = false) JSONObject body,
                                      HttpServletRequest req) {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
-            JSONObject out = okDelta(user, sp, false);
+            JSONObject out = okDelta(user, sp);
             out.put("items", new JSONArray());
             return out;
         });
@@ -1373,7 +1301,7 @@ public class sandboxPerm {
         String modeId = body == null ? "sandbox_2_mode_normal" : String.valueOf(body.getOrDefault("modeId", "sandbox_2_mode_normal"));
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             ensureV3Template(sp).getJSONObject("game").put("modeId", modeId);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1385,7 +1313,7 @@ public class sandboxPerm {
         return withUser(secret, req, (uid, user, sp, isGlobal) -> {
             JSONArray ul = ensureV3Template(sp).getJSONObject("tech").getJSONArray("unlock");
             if (!techId.isEmpty() && !ul.contains(techId)) ul.add(techId);
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 
@@ -1403,7 +1331,7 @@ public class sandboxPerm {
                 sp.put("topic", "sandbox_2");
                 sp.put("loadTs", ArknightsApplication.getTimestamp());
             }
-            return okDelta(user, sp, false);
+            return okDelta(user, sp);
         });
     }
 }

@@ -49,9 +49,16 @@ public class StoryAtlasAdminController {
         JSONObject user = uid == null ? null : OperatorAdminController.loadUser(uid);
         Set<String> owned = ownedCharIds(user);
         Set<String> claimed = new LinkedHashSet<>();
+        Set<String> pending = new LinkedHashSet<>();
         if (user != null) {
             JSONObject cl = user.getJSONObject(StoryAtlasHelper.CLAIMED_KEY);
-            if (cl != null) claimed.addAll(cl.keySet());
+            if (cl != null) {
+                for (String id : cl.keySet()) {
+                    if (id.startsWith("char_")) claimed.add(id); // old saves also hold a counter here
+                }
+            }
+            JSONObject pd = user.getJSONObject(StoryAtlasHelper.PENDING_KEY);
+            if (pd != null) pending.addAll(pd.keySet());
         }
 
         JSONObject out = new JSONObject(true);
@@ -61,6 +68,7 @@ public class StoryAtlasAdminController {
         out.put("enMode", EnCatalog.enMode());
         out.put("owned", new JSONArray(new ArrayList<>(owned)));
         out.put("claimed", new JSONArray(new ArrayList<>(claimed)));
+        out.put("pending", new JSONArray(new ArrayList<>(pending)));
         out.put("stories", catalog.getJSONArray("stories"));
         out.put("operators", catalog.getJSONArray("operators"));
         out.put("ignored", catalog.getJSONArray("ignored"));
@@ -82,7 +90,9 @@ public class StoryAtlasAdminController {
                 return OperatorAdminController.fail(409, "This account has no save yet. Log in to the game once first.");
             }
             String before = OperatorAdminController.toJson(user);
-            boolean isEn = EnCatalog.enMode();
+            // operators waiting in the save mean this player is on EN: the button must not hand them out early
+            JSONObject waiting = user.getJSONObject(StoryAtlasHelper.PENDING_KEY);
+            boolean isEn = EnCatalog.enMode() || (waiting != null && !waiting.isEmpty());
             List<String> granted = StoryAtlasHelper.syncClearedStages(user, uid, isEn);
             if (!granted.isEmpty()) {
                 OperatorAdminController.backup(uid, before, "atlas", granted.size());
