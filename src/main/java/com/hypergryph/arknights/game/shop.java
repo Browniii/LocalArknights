@@ -1437,11 +1437,14 @@ public class shop {
     }
 
     @GetMapping({"/getGPGoodList"})
-    public JSONObject getGPGoodList(@RequestHeader(value = "secret", required = false) String secret) {
+    public JSONObject getGPGoodList(@RequestHeader(value = "secret", required = false) String secret,
+                                    HttpServletRequest request) {
         JSONObject gp = ArknightsApplication.GPGoodList == null
                 ? new JSONObject(true)
                 : JSONObject.parseObject(ArknightsApplication.GPGoodList.toJSONString());
         stripLimitedTimeGPPacks(gp);
+        com.hypergryph.arknights.core.shop.EventShop.present(gp,
+                com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request));
         return withAvailableCounts(gp, loadUserData(secret), goodId -> gpShopPath(goodId));
     }
 
@@ -3405,6 +3408,8 @@ public class shop {
         if (data != null) {
             String catKey = shopPathKeyOf(file);
             if ("GPGoodList".equals(file)) {
+                com.hypergryph.arknights.core.shop.EventShop.present(data,
+                        com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request));
                 data = withAvailableCounts(data, loadUserData(secret), shop::gpShopPath);
             } else if (catKey != null) {
                 data = withAvailableCounts(data, loadUserData(secret), goodId -> new String[]{catKey});
@@ -3550,6 +3555,12 @@ public class shop {
     private static final java.util.Map<String, java.util.Map<String, Integer>> GOOD_LIMIT_CACHE = new java.util.HashMap<>();
 
     private static synchronized java.util.Map<String, Integer> goodLimits(String cat) {
+        if ("GP".equals(cat) && ArknightsApplication.GPGoodList != null) {
+            // the pack list in memory also holds the running event's packs, so it is never cached
+            java.util.Map<String, Integer> packs = new java.util.HashMap<>();
+            collectGoodLimits(ArknightsApplication.GPGoodList, packs);
+            return packs;
+        }
         if (GOOD_LIMIT_CACHE.containsKey(cat)) {
             return GOOD_LIMIT_CACHE.get(cat);
         }

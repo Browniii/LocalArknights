@@ -56,7 +56,8 @@ public class AdminGuardFilter implements Filter {
     }
 
     private static boolean guarded(String uri) {
-        return uri.startsWith("/admin") || uri.startsWith("/config/prod/office/");
+        return uri.startsWith("/admin") || uri.startsWith("/config/prod/office/")
+                || uri.startsWith("/announce_admin") || uri.startsWith("/api/announce/");
     }
 
     @Override

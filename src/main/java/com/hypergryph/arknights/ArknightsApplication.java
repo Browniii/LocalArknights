@@ -1114,8 +1114,10 @@ public class ArknightsApplication {
      */
     private static final long CLEAN_NO_EVENT_OFFSET = 2179200L;
 
-    private static long liveCleanTimestamp() {
-        return System.currentTimeMillis() / 1000L + CLEAN_NO_EVENT_OFFSET;
+    /** What the server clock reads under these timer settings (config.json "timer"). */
+    public static long clockAt(JSONObject timer, long realNow) {
+        long selected = timer == null ? -1 : selectedEventTime(timer.getString("set_server_time"));
+        return selected <= 0 ? realNow + CLEAN_NO_EVENT_OFFSET : runningEventTime(timer, selected, realNow);
     }
 
     /**
@@ -1177,10 +1179,8 @@ public class ArknightsApplication {
     }
 
     public static long getTimestamp() {
-        JSONObject timer = serverConfig == null ? null : serverConfig.getJSONObject("timer");
-        long selected = timer == null ? -1 : selectedEventTime(timer.getString("set_server_time"));
-        return selected <= 0 ? liveCleanTimestamp()
-                : runningEventTime(timer, selected, System.currentTimeMillis() / 1000L);
+        return clockAt(serverConfig == null ? null : serverConfig.getJSONObject("timer"),
+                System.currentTimeMillis() / 1000L);
     }
     // 绑定 IP -> secret
     /*
@@ -1672,6 +1672,9 @@ public class ArknightsApplication {
         long endTime = System.currentTimeMillis();
         lastReloadMs = endTime - startTime;
         lastReloadTs = endTime / 1000L;
+        // an event switched on or off moves the clock: move the saves' timers with it
+        com.hypergryph.arknights.core.function.EventState.alignSaves();
+        com.hypergryph.arknights.core.shop.EventShop.addPacks();
         LOGGER.info("载入完成，耗时：{}ms（config + 全部 JSON 表 + 商店数据 + 券池）", lastReloadMs);
     }
 

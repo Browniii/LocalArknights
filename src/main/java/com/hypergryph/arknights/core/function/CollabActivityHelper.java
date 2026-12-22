@@ -98,6 +98,9 @@ public final class CollabActivityHelper {
         JSONObject actRoot = ensureNode(userData, "activity");
         JSONObject tshop = ensureNode(userData, "tshop");
         boolean changed = false;
+        // the event the GM panel switched on runs even when its date is the EN one, outside the CN table's window
+        JSONObject event = EventState.running();
+        String running = event == null ? "" : event.getString("id");
 
         for (String actId : basic.keySet()) {
             JSONObject info = basic.getJSONObject(actId);
@@ -111,7 +114,7 @@ public final class CollabActivityHelper {
             long startTs = info.getLongValue("startTime");
             long endTs = Math.max(info.getLongValue("endTime"), info.getLongValue("rewardEndTime"));
             boolean isActiveWindow = (startTs <= 0 || nowSec >= startTs - 86400) && (endTs <= 0 || nowSec <= endTs);
-            if (!isActiveWindow) {
+            if (!isActiveWindow && !actId.equals(running)) {
                 continue;
             }
 
@@ -144,6 +147,114 @@ public final class CollabActivityHelper {
                 changed = true;
                 ArknightsApplication.LOGGER.info("[collab] 补齐联动模板商店 tshop.{}", shopId);
             }
+        }
+        if (basic.containsKey(running)) {
+            changed |= ensureRunningEvent(userData, actRoot, running, nowSec);
+        }
+        return changed;
+    }
+
+    /** The parts of the running event that account.java only sets up inside the CN dates. */
+    private static boolean ensureRunningEvent(JSONObject userData, JSONObject actRoot, String actId, long nowSec) {
+        JSONObject basic = actTableRoot().getJSONObject("basicInfo");
+        JSONObject info = basic.getJSONObject(actId);
+        String type = info.getString("type");
+        long start = info.getLongValue("startTime");
+        long end = info.getLongValue("endTime");
+        boolean changed = false;
+        List<String> ids = new ArrayList<>(List.of(actId));
+        // the event's own login gifts are separate small activities that start during it
+        for (String other : basic.keySet()) {
+            JSONObject o = basic.getJSONObject(other);
+            long at = o.getLongValue("startTime");
+            if ("LOGIN_ONLY".equals(o.getString("type")) && at >= start - 86400 && at < end) {
+                ids.add(other);
+                JSONObject bucket = ensureNode(actRoot, "LOGIN_ONLY");
+                if (bucket.getJSONObject(other) == null) {
+                    ensureNode(bucket, other).put("reward", 0);
+                    changed = true;
+                }
+            }
+        }
+        if ("TYPE_ACT9D0".equals(type) || "MINISTORY".equals(type) || "TYPE_ACT4D0".equals(type)
+                || "TYPE_ACT53SIDE".equals(type) || "TYPE_ACT55SIDE".equals(type)) {
+            JSONObject bucket = ensureNode(actRoot, type);
+            if (bucket.getJSONObject(actId) == null) {
+                JSONObject st = ensureNode(bucket, actId);
+                st.put("coin", 0);
+                st.put("favorList", new JSONArray());
+                st.put("news", new JSONObject(true));
+                changed = true;
+            }
+        } else if ("ACT_FOOTBALL".equals(type)) {
+            JSONObject bucket = ensureNode(actRoot, type);
+            if (bucket.getJSONObject(actId) == null) {
+                JSONObject st = ensureNode(bucket, actId);
+                st.put("stages", new JSONObject(true));
+                st.put("defend", new JSONObject(true));
+                st.put("buffs", new JSONArray());
+                JSONObject milestone = ensureNode(st, "milestone");
+                milestone.put("point", 0);
+                milestone.put("got", new JSONArray());
+                changed = true;
+            }
+        } else if ("SWITCH_ONLY".equals(type)) {
+            changed |= grantSwitchGifts(userData, actRoot, actId);
+        }
+        return seedMissions(userData, ids) | changed;
+    }
+
+    /**
+     * Collabs without stages give their gifts when a view count is reached worldwide. Here they arrive when the
+     * event is switched on, once per save.
+     */
+    private static boolean grantSwitchGifts(JSONObject userData, JSONObject actRoot, String actId) {
+        JSONObject cfg = actConfig("SWITCH_ONLY", actId);
+        JSONObject rewards = cfg == null ? null : cfg.getJSONObject("rewards");
+        if (rewards == null) {
+            return false;
+        }
+        JSONObject taken = ensureNode(ensureNode(ensureNode(actRoot, "SWITCH_ONLY"), actId), "rewards");
+        boolean changed = false;
+        for (String rewardId : rewards.keySet()) {
+            if (taken.containsKey(rewardId)) {
+                continue;
+            }
+            JSONArray items = rewards.getJSONArray(rewardId);
+            for (int i = 0; i < items.size(); i++) {
+                JSONObject item = items.getJSONObject(i);
+                grantItem(userData, new JSONObject(true), item.getString("type"), item.getString("id"),
+                        item.getIntValue("count"));
+            }
+            taken.put(rewardId, 1);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static boolean seedMissions(JSONObject userData, List<String> actIds) {
+        JSONArray all = actTableRoot().getJSONArray("missionData");
+        JSONObject mission = userData.getJSONObject("mission");
+        JSONObject missions = mission == null ? null : mission.getJSONObject("missions");
+        JSONObject mine = missions == null ? null : missions.getJSONObject("ACTIVITY");
+        if (all == null || mine == null) {
+            return false;
+        }
+        boolean changed = false;
+        for (int i = 0; i < all.size(); i++) {
+            JSONObject m = all.getJSONObject(i);
+            String id = m.getString("id");
+            if (id == null || mine.containsKey(id) || !actIds.contains(m.getString("missionGroup"))) {
+                continue;
+            }
+            JSONObject progress = new JSONObject(true);
+            progress.put("target", 1);
+            progress.put("value", 0);
+            JSONObject entry = new JSONObject(true);
+            entry.put("state", 1);
+            entry.put("progress", new JSONArray(List.of(progress)));
+            mine.put(id, entry);
+            changed = true;
         }
         return changed;
     }

@@ -28,6 +28,8 @@ PRESETS = [
 def set_time(val: str) -> None:
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     cfg.setdefault("timer", {})["set_server_time"] = str(val)
+    for key in ("event_id", "region", "stop_at"):
+        cfg["timer"].pop(key, None)
     CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=4), encoding="utf-8")
     print(f"\n[OK] timer.set_server_time set to: {val}")
     if val != "-1":

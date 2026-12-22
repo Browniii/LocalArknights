@@ -16945,5 +16945,407 @@
         "progressGoods": {}
       }
     }
+  },
+  "shop_act21mini": {
+    "shopId": "shop_act21mini",
+    "shopName": "丛林症结",
+    "type": "SHOP_RARITY_GROUP",
+    "price": {
+      "id": "act21mini_token_shred",
+      "count": 1,
+      "type": "ACTIVITY_ITEM"
+    },
+    "iconColorCodes": "e10202",
+    "buttonColorCodes": "e10202",
+    "startTime": 1783638000,
+    "endTime": 1784231999,
+    "allPriceDict": [
+      {
+        "startTime": -1,
+        "maxPrice": 1800
+      }
+    ],
+    "shopGroup": {
+      "act21mini_tag_1": {
+        "shopGroupId": "act21mini_tag_1",
+        "sortId": 1,
+        "preGroup": null,
+        "startTime": -1,
+        "lockDesc": null,
+        "shopGood": {
+          "act21mini_1": {
+            "goodId": "act21mini_1",
+            "displayName": null,
+            "sortId": 1,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "char_498_inside@summer#22",
+              "count": 1,
+              "type": "CHAR_SKIN"
+            },
+            "progressGoodId": null,
+            "price": 350,
+            "availCount": 1
+          },
+          "act21mini_2": {
+            "goodId": "act21mini_2",
+            "displayName": null,
+            "sortId": 2,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "STORY_REVIEW_COIN",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 10,
+            "availCount": 7
+          },
+          "act21mini_3": {
+            "goodId": "act21mini_3",
+            "displayName": null,
+            "sortId": 3,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "mod_unlock_token",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 100,
+            "availCount": 2
+          },
+          "act21mini_4": {
+            "goodId": "act21mini_4",
+            "displayName": null,
+            "sortId": 4,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "mod_update_token_2",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 30,
+            "availCount": 1
+          },
+          "act21mini_5": {
+            "goodId": "act21mini_5",
+            "displayName": null,
+            "sortId": 5,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "mod_update_token_1",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 10,
+            "availCount": 40
+          },
+          "act21mini_6": {
+            "goodId": "act21mini_6",
+            "displayName": null,
+            "sortId": 6,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30115",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 200,
+            "availCount": 1
+          },
+          "act21mini_7": {
+            "goodId": "act21mini_7",
+            "displayName": null,
+            "sortId": 7,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "32001",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 65,
+            "availCount": 1
+          },
+          "act21mini_8": {
+            "goodId": "act21mini_8",
+            "displayName": null,
+            "sortId": 8,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30013",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 60,
+            "availCount": 1
+          },
+          "act21mini_9": {
+            "goodId": "act21mini_9",
+            "displayName": null,
+            "sortId": 9,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "31063",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 25,
+            "availCount": 1
+          },
+          "act21mini_10": {
+            "goodId": "act21mini_10",
+            "displayName": null,
+            "sortId": 10,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "31103",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 25,
+            "availCount": 1
+          }
+        },
+        "progressGoods": {}
+      },
+      "act21mini_tag_2": {
+        "shopGroupId": "act21mini_tag_2",
+        "sortId": 2,
+        "preGroup": null,
+        "startTime": -1,
+        "lockDesc": null,
+        "shopGood": {
+          "act21mini_11": {
+            "goodId": "act21mini_11",
+            "displayName": null,
+            "sortId": 11,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "4001",
+              "count": 2000,
+              "type": "GOLD"
+            },
+            "progressGoodId": null,
+            "price": 5,
+            "availCount": 10
+          },
+          "act21mini_12": {
+            "goodId": "act21mini_12",
+            "displayName": null,
+            "sortId": 12,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "2004",
+              "count": 1,
+              "type": "CARD_EXP"
+            },
+            "progressGoodId": null,
+            "price": 5,
+            "availCount": 5
+          },
+          "act21mini_13": {
+            "goodId": "act21mini_13",
+            "displayName": null,
+            "sortId": 13,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "2003",
+              "count": 2,
+              "type": "CARD_EXP"
+            },
+            "progressGoodId": null,
+            "price": 5,
+            "availCount": 5
+          },
+          "act21mini_14": {
+            "goodId": "act21mini_14",
+            "displayName": null,
+            "sortId": 14,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "3303",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 5,
+            "availCount": 5
+          },
+          "act21mini_15": {
+            "goodId": "act21mini_15",
+            "displayName": null,
+            "sortId": 15,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "3302",
+              "count": 2,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 5,
+            "availCount": 5
+          },
+          "act21mini_16": {
+            "goodId": "act21mini_16",
+            "displayName": null,
+            "sortId": 16,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "3003",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 4,
+            "availCount": 5
+          },
+          "act21mini_17": {
+            "goodId": "act21mini_17",
+            "displayName": null,
+            "sortId": 17,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30012",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 3,
+            "availCount": 5
+          },
+          "act21mini_18": {
+            "goodId": "act21mini_18",
+            "displayName": null,
+            "sortId": 18,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "7001",
+              "count": 1,
+              "type": "TKT_RECRUIT"
+            },
+            "progressGoodId": null,
+            "price": 30,
+            "availCount": 5
+          },
+          "act21mini_19": {
+            "goodId": "act21mini_19",
+            "displayName": null,
+            "sortId": 19,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "3401",
+              "count": 10,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 4,
+            "availCount": 10
+          }
+        },
+        "progressGoods": {}
+      },
+      "act21mini_tag_3": {
+        "shopGroupId": "act21mini_tag_3",
+        "sortId": 3,
+        "preGroup": null,
+        "startTime": -1,
+        "lockDesc": null,
+        "shopGood": {
+          "act21mini_20": {
+            "goodId": "act21mini_20",
+            "displayName": null,
+            "sortId": 20,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30103",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 80,
+            "availCount": -1
+          },
+          "act21mini_21": {
+            "goodId": "act21mini_21",
+            "displayName": null,
+            "sortId": 21,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30093",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 70,
+            "availCount": -1
+          },
+          "act21mini_22": {
+            "goodId": "act21mini_22",
+            "displayName": null,
+            "sortId": 22,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30083",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 60,
+            "availCount": -1
+          },
+          "act21mini_23": {
+            "goodId": "act21mini_23",
+            "displayName": null,
+            "sortId": 23,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "30073",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 50,
+            "availCount": -1
+          },
+          "act21mini_24": {
+            "goodId": "act21mini_24",
+            "displayName": null,
+            "sortId": 24,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "STORY_REVIEW_COIN",
+              "count": 1,
+              "type": "MATERIAL"
+            },
+            "progressGoodId": null,
+            "price": 50,
+            "availCount": -1
+          },
+          "act21mini_25": {
+            "goodId": "act21mini_25",
+            "displayName": null,
+            "sortId": 25,
+            "goodType": "NORMAL",
+            "item": {
+              "id": "4001",
+              "count": 10,
+              "type": "GOLD"
+            },
+            "progressGoodId": null,
+            "price": 1,
+            "availCount": -1
+          }
+        },
+        "progressGoods": {}
+      }
+    }
   }
 }

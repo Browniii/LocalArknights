@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 /**
  * 游戏内公告：接入官服动态接口（bulletinList / bulletin/{cid} / gameBulletin 外壳）。
@@ -48,13 +52,6 @@ public class GameBulletinController {
     private static final String NOT_FOUND_JSON =
             "{\"status\":0,\"code\":1,\"msg\":\"not found\",\"data\":null}";
 
-    private static final String MINIMAL_HTML =
-            "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
-                    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,user-scalable=no\">"
-                    + "<title>公告</title></head><body style=\"background:#111;color:#ddd;"
-                    + "font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;text-align:center;padding-top:40%\">"
-                    + "<p>暂时没有公告</p></body></html>";
-
     private static void log(String fmt, Object... args) {
         try {
             ArknightsApplication.LOGGER.info(fmt, args);
@@ -79,6 +76,9 @@ public class GameBulletinController {
      */
     @GetMapping(value = {"/gameBulletin", "/gameBulletin/"}, produces = "text/html;charset=UTF-8")
     public ResponseEntity<String> gameBulletin(HttpServletRequest request) {
+        if (english(request)) {
+            return ResponseEntity.ok().contentType(TEXT_HTML).body(buildHtml(true));
+        }
         String q = sanitizeQuery(request == null ? null : request.getQueryString());
         String fetchPath = q.isEmpty() ? "/gameBulletin" : "/gameBulletin?" + q;
         boolean localMode = LocalAnnounce.enabled();
@@ -113,8 +113,8 @@ public class GameBulletinController {
             }
         }
         if (body == null) {
-            logWarn("[announce] gameBulletin source=none (local/offline & fallback missing)");
-            return ResponseEntity.status(503).contentType(TEXT_HTML).body(MINIMAL_HTML);
+            log("[announce] gameBulletin source=own page (official one not reachable)");
+            return ResponseEntity.ok().contentType(TEXT_HTML).body(buildHtml(false));
         }
         String text = OfficialFetch.rewriteText(new String(body, StandardCharsets.UTF_8));
         log("[announce] gameBulletin source={} bytes={} target={} offline={} localEnabled={}",
@@ -128,6 +128,9 @@ public class GameBulletinController {
 
     @GetMapping({"/api/game/bulletinList", "/api/game/bulletinList/"})
     public ResponseEntity<byte[]> bulletinList(HttpServletRequest request) {
+        if (english(request)) {
+            return jsonBytes(withNotices(EMPTY_LIST_JSON, true));
+        }
         String q = sanitizeQuery(request == null ? null : request.getQueryString());
         String fetchPath = "/api/game/bulletinList" + (q.isEmpty() ? "" : "?" + q);
         OfficialFetch.FetchResult r = OfficialFetch.get(OfficialFetch.HOST_AK_WEBVIEW, fetchPath, "list");
@@ -155,16 +158,43 @@ public class GameBulletinController {
             log("[announce] bulletinList source={}+local bytes={} target={} offline={} localFile={}",
                     src == null ? "none" : src, merged.getBytes(StandardCharsets.UTF_8).length,
                     queryParam(q, "target"), OfficialFetch.disableUpstream(), LocalAnnounce.localFilePath());
-            return jsonBytes(merged);
+            return jsonBytes(withNotices(merged, false));
         }
         if (body == null) {
             logWarn("[announce] bulletinList source=none -> empty list (upstream failed & fallback missing)");
-            return jsonBytes(EMPTY_LIST_JSON);
+            return jsonBytes(withNotices(EMPTY_LIST_JSON, false));
         }
         String out = OfficialFetch.rewriteText(baseJson);
         log("[announce] bulletinList source={} bytes={} target={} offline={}",
                 src, out.getBytes(StandardCharsets.UTF_8).length, queryParam(q, "target"), OfficialFetch.disableUpstream());
-        return jsonBytes(out);
+        return jsonBytes(withNotices(out, false));
+    }
+
+    /** Puts this server's own notices (running event, what's new) in front of the list. */
+    static String withNotices(String listJson, boolean english) {
+        JSONObject root = JSONObject.parseObject(listJson, com.alibaba.fastjson.parser.Feature.OrderedField);
+        JSONObject data = root == null ? null : root.getJSONObject("data");
+        if (data == null) {
+            return listJson;
+        }
+        JSONArray list = data.getJSONArray("list") == null ? new JSONArray() : data.getJSONArray("list");
+        JSONObject popup = data.getJSONObject("popup") == null ? new JSONObject(true) : data.getJSONObject("popup");
+        JSONArray popupList = popup.getJSONArray("popupList") == null ? new JSONArray() : popup.getJSONArray("popupList");
+        int at = 0;
+        for (JSONObject notice : Notices.all(english)) {
+            JSONObject item = new JSONObject(true);
+            for (String key : new String[]{"cid", "title", "category", "displayTime", "updatedAt"}) {
+                item.put(key, notice.get(key));
+            }
+            item.put("sticky", false);
+            list.add(at, item);
+            popupList.add(at++, notice.getString("cid"));
+        }
+        data.put("list", list);
+        popup.put("popupList", popupList);
+        popup.putIfAbsent("defaultPopup", null);
+        data.put("popup", popup);
+        return JSONObject.toJSONString(root, com.alibaba.fastjson.serializer.SerializerFeature.WriteMapNullValue);
     }
 
     // ------------------------------------------------------------------
@@ -172,9 +202,18 @@ public class GameBulletinController {
     // ------------------------------------------------------------------
 
     @GetMapping({"/api/game/bulletin/{cid}", "/api/game/bulletin/{cid}/"})
-    public ResponseEntity<byte[]> bulletinDetail(@PathVariable("cid") String cid) {
+    public ResponseEntity<byte[]> bulletinDetail(@PathVariable("cid") String cid, HttpServletRequest request) {
         if (!OfficialFetch.isSafeCid(cid)) {
             log("[announce] bulletinDetail cid=<invalid> source=notfound");
+            return jsonBytes(NOT_FOUND_JSON);
+        }
+        for (JSONObject notice : Notices.all(english(request))) {
+            if (cid.equals(notice.getString("cid"))) {
+                return jsonBytes(new JSONObject(true).fluentPut("status", 0).fluentPut("code", 0).fluentPut("msg", "")
+                        .fluentPut("data", notice).toJSONString());
+            }
+        }
+        if (english(request)) {
             return jsonBytes(NOT_FOUND_JSON);
         }
         // 2026-12-21 合并模式：本地存在的 cid 优先本地（同 cid 覆盖官方）；否则照常走官方/缓存/fallback
@@ -266,6 +305,71 @@ public class GameBulletinController {
         out.put("status", 0);
         out.put("msg", "");
         return out;
+    }
+
+    // ------------------------------------------------------------------
+    // this server's own notices
+    // ------------------------------------------------------------------
+
+    /** Event picture for a notice (only a file the GM panel already has). */
+    @GetMapping("/lark/banner/{actId}")
+    public ResponseEntity<byte[]> banner(@PathVariable("actId") String actId) throws IOException {
+        Path file = Notices.bannerFile(actId);
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+        String name = file.getFileName().toString();
+        String type = name.endsWith(".png") ? "image/png" : name.endsWith(".jpg") ? "image/jpeg" : "image/webp";
+        return ResponseEntity.ok().contentType(MediaType.valueOf(type)).body(Files.readAllBytes(file));
+    }
+
+    private static boolean english(HttpServletRequest request) {
+        return com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+    }
+
+    private static String buildHtml(boolean english) {
+        StringBuilder sb = new StringBuilder(2048);
+        sb.append("<!DOCTYPE html><html lang=\"" + (english ? "en" : "zh-CN") + "\"><head><meta charset=\"utf-8\">");
+        sb.append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,user-scalable=no\">");
+        sb.append("<title>" + (english ? "News" : "公告") + "</title><style>");
+        sb.append("html,body{margin:0;padding:0;background:#111;color:#ddd;");
+        sb.append("font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;}");
+        sb.append("#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}");
+        sb.append("#panel{width:86%;max-width:560px;background:#1c1c1e;border-radius:10px;padding:22px 18px;");
+        sb.append("box-shadow:0 8px 28px rgba(0,0,0,.5);max-height:88vh;overflow-y:auto;}");
+        sb.append("#title{font-size:16px;font-weight:600;margin:0 0 10px;}");
+        sb.append("#desc{font-size:13px;line-height:1.7;color:#9a9a9e;margin:0 0 16px;}");
+        sb.append("#close{display:block;width:100%;padding:11px 0;border:0;border-radius:8px;");
+        sb.append("background:#2c2c2e;color:#e6e6e6;font-size:14px;}");
+        sb.append("p{margin:4px 0;font-size:13px;line-height:1.6;}img{max-width:100%;border-radius:6px;}");
+        sb.append("</style></head><body><div id=\"wrap\"><div id=\"panel\">");
+        List<JSONObject> notices = Notices.all(english);
+        if (notices.isEmpty()) {
+            sb.append("<p id=\"title\">").append(english ? "News" : "公告").append("</p><p id=\"desc\">")
+                    .append(english ? "No announcements right now." : "暂时没有公告").append("</p>");
+        }
+        for (JSONObject notice : notices) {
+            sb.append("<p id=\"title\">").append(Notices.esc(notice.getString("header"))).append("</p>");
+            if (!notice.getString("bannerImageUrl").isEmpty()) {
+                sb.append("<img src=\"").append(notice.getString("bannerImageUrl")).append("\" alt=\"\">");
+            }
+            sb.append(notice.getString("content"));
+        }
+        sb.append("<button id=\"close\">").append(english ? "Close" : "关闭").append("</button></div></div>");
+        // 核心：不依赖任何外部资源，加载后立即 ready，并重试到 4.5 秒
+        sb.append("<script>(function(){var sent=false;");
+        sb.append("function post(p){try{var b=window.__JSBridge__||window.HgGameJsBridge||window.HgGameJsBridgeAndroid;");
+        sb.append("if(b&&b.postMessage){try{b.postMessage(JSON.stringify(p));}catch(e1){}");
+        sb.append("try{b.postMessage(p);}catch(e2){}}}catch(e){}}");
+        sb.append("function ready(){if(sent)return;sent=true;");
+        sb.append("post({type:'ready',data:{}});post({type:'ready'});}");
+        sb.append("window.addEventListener('load',ready);ready();");
+        sb.append("var tries=0,t=setInterval(function(){ready();if(++tries>30){clearInterval(t);}},150);");
+        sb.append("setTimeout(function(){clearInterval(t);ready();},4500);");
+        sb.append("var btn=document.getElementById('close');if(btn){btn.onclick=function(){");
+        sb.append("post({type:'close'});try{window.close();}catch(e){}};}");
+        sb.append("})();</script></body></html>");
+        return sb.toString();
     }
 
     // ------------------------------------------------------------------

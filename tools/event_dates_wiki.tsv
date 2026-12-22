@@ -1,0 +1,89 @@
+# English event names and Global (EN) dates from arknights.wiki.gg (Event and Event/<year> pages, read 2026-12-21).
+# Used by tools/event_status.py. CN dates are only used to match a row to the event in activity_table.json.
+# Global times are UTC-7. Columns: name, CN start, Global start, Global end
+Grani and the Knights' Treasure	2019-05-30	2020-02-05	2020-02-19
+Heart of Surging Flame	2019-08-27	2020-04-15	2020-05-27
+Code of Brawl	2019-11-19	2020-05-27	2020-06-08
+Darknights Memoir	2020-04-21	2020-12-10	2020-12-31
+Twilight of Wolumonde	2020-07-09	2020-10-28	2020-11-11
+The Great Chief Returns	2020-08-25	2021-02-25	2021-03-11
+Maria Nearl	2020-10-15	2021-04-08	2021-04-22
+Mansfield Break	2020-12-17	2021-06-22	2021-07-13
+Who is Real	2021-02-05	2021-07-30	2021-08-13
+Operation Originium Dust	2021-03-09	2021-08-18	2021-09-01
+A Walk in the Dust	2021-04-15	2021-09-30	2021-10-14
+Under Tides	2021-05-01	2021-10-21	2021-11-04
+Preluding Lights	2021-06-01	2021-12-09	2021-12-19
+Vigilo	2021-07-13	2022-02-17	2022-02-27
+Dossoles Holiday	2021-08-03	2022-01-14	2022-02-04
+Stormwatch	2021-09-17	2022-03-17	2022-03-31
+Pinus Sylvestris	2021-10-15	2022-04-14	2022-04-21
+Near Light	2021-11-01	2022-04-28	2022-05-19
+Break the Ice	2021-12-21	2022-06-30	2022-07-14
+Invitation to Wine	2022-01-25	2022-07-29	2022-08-12
+A Light Spark in Darkness	2022-02-15	2022-08-18	2022-08-25
+Guide Ahead	2022-03-15	2022-09-16	2022-09-30
+Shatterpoint	2022-04-14	2022-10-19	2022-11-02
+Stultifera Navis	2022-05-01	2022-11-03	2022-11-24
+Lingering Echoes	2022-06-09	2022-12-27	2023-01-10
+Dorothy's Vision	2022-07-05	2023-03-14	2023-03-28
+To Be Continued	2022-07-19	2023-02-17	2023-02-24
+Ideal City	2022-08-11	2023-01-13	2023-02-03
+An Obscure Wanderer	2022-09-08	2023-03-31	2023-04-07
+It's Been A While	2022-09-15	2023-04-07	2023-04-14
+Return to Mist	2022-10-11	2023-04-27	2023-05-11
+Il Siracusano	2022-11-01	2023-05-23	2023-06-13
+What the Firelight Casts	2022-12-15	2023-07-13	2023-07-27
+Where Vernal Winds Will Never Blow	2023-01-17	2023-07-28	2023-08-11
+A Death in Chunfen	2023-02-14	2023-08-22	2023-08-29
+A Flurry to the Flame	2023-03-07	2023-09-07	2023-09-21
+All Quiet Under the Thunder	2023-04-06	2023-10-24	2023-11-07
+Lone Trail	2023-05-01	2023-11-07	2023-11-28
+Hortus de Escapismo	2023-06-08	2023-12-21	2024-01-04
+The Black Forest Wills A Dream	2023-07-06	2024-02-27	2024-03-05
+So Long, Adele	2023-08-01	2024-01-16	2024-02-06
+Come Catastrophes or Wakes of Vultures	2023-09-05	2024-03-19	2024-04-02
+Design of Strife	2023-09-19	2024-04-02	2024-04-16
+Immemorial Bright	2023-09-27	2024-03-18	2024-04-01
+The Whirlpool that is Passion	2023-10-08	2024-04-16	2024-04-30
+Zwillingstürme im Herbst	2023-11-01	2024-04-30	2024-05-21
+The Rides to Lake Silberneherze	2023-12-05	2024-06-21	2024-07-05
+To the Grinning Valley	2024-01-09	2024-07-09	2024-07-16
+Here A People Sows	2024-02-01	2024-07-31	2024-08-21
+Operation Lucent Arrowhead	2024-03-07	2024-09-05	2024-09-19
+Operation Originium Dust Rerun	2024-03-21	2024-09-19	2024-09-29
+Babel	2024-04-11	2024-10-10	2024-10-31
+Absolved Will Be the Seekers	2024-05-01	2024-10-31	2024-11-14
+Path of Life	2024-06-05	2024-12-03	2024-12-17
+Sweetness Overload	2024-06-20	2024-12-20	2025-01-03
+A Kazdelian Rescue	2024-07-09	2025-02-07	2025-02-14
+Adventure That Cannot Wait for the Sun	2024-08-01	2025-01-16	2025-02-06
+Delicious On Terra	2024-09-02	2025-03-10	2025-03-24
+Ending a Grand Overture	2024-10-09	2025-04-08	2025-04-22
+I Portatori dei Velluti	2024-11-01	2025-04-24	2025-05-15
+Exodus from the Pale Sea	2024-12-05	2025-06-05	2025-06-19
+A Gift of Time	2024-12-23	2024-12-23	2025-01-02
+Such is the Joy of Our Reunion	2025-01-22	2025-07-17	2025-08-07
+See You Soon	2025-02-14	2025-08-07	2025-08-14
+When Elegies Are Ashes	2025-03-07	2025-08-28	2025-09-11
+The Masses' Travels	2025-05-01	2025-10-14	2025-11-04
+Act or Die	2025-06-05	2025-11-13	2025-11-27
+Fantasy in the Mirage	2025-07-08	2025-12-11	2025-12-18
+Gyoko Kichion	2025-07-22	2025-12-18	2026-01-01
+Ato	2025-08-02	2026-01-16	2026-02-06
+Somniloquium Serenum	2025-09-04	2026-02-10	2026-02-24
+Tender Moments	2025-10-21	2026-03-06	2026-03-27
+Retracing Our Steps	2025-11-01	2026-04-14	2026-05-05
+Unrealized Realities	2025-12-05	2026-05-21	2026-06-04
+Wishes from Stars	2025-12-23	2025-12-23	2026-01-02
+Medjehtiqedti Bound	2026-01-09	2026-06-22	2026-07-06
+Languid Sentiment	2026-01-16	2026-07-06	2026-07-27
+First of A Thousand Autumns	2026-02-10	2026-07-16	2026-08-06
+Crossing	2026-03-10	2026-08-13	2026-08-20
+People, A People	2026-04-07	2026-09-16	2026-09-30
+Critical Phase Transition	2026-05-01	2026-10-14	2026-10-28
+Thunder in the Azure Dream	2026-06-01	2026-11-16	2026-11-30
+Positional Football Championship	2026-06-08	2026-11-23	2026-12-07
+A Flurry to the Flame Rerun	2026-06-15	2026-11-30	2026-12-10
+Friendship and Magic	2026-07-03	2026-12-17	2026-12-27
+[Story Collection] Bolívar Diagnosed	2026-07-10	2026-12-17	2026-12-24

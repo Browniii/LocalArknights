@@ -10,10 +10,13 @@ Target server: runtime/proxy_target.txt (one line), or env LARK_TARGET:
 """
 
 import ipaddress
+import asyncio
 import json
+import re
 import os
 import pathlib
 import secrets
+import urllib.request
 from urllib.parse import urlsplit
 
 from mitmproxy import ctx, http
@@ -75,6 +78,7 @@ GLOBAL_PASSTHROUGH = {
 # untouched while routing pull-history APIs (and Global's empty /gacha shell) to LocalArknights.
 WEBVIEW_REDIRECT_PREFIXES = {
     "ak-webview.hypergryph.com": (
+        "/lark/",
         "/api/gacha/",
         "/api/gacha",
         "/analytics/collect",
@@ -85,6 +89,7 @@ WEBVIEW_REDIRECT_PREFIXES = {
     ),
     "ak-webview.arknights.global": (
         "/gacha",
+        "/lark/",
         "/api/gacha/",
         "/api/gacha",
         "/analytics/collect",
@@ -94,6 +99,10 @@ WEBVIEW_REDIRECT_PREFIXES = {
         "/loongling/",
     ),
 }
+
+
+# Notices made by LocalArknights have ids starting 90/91 (see Notices.java); official ids are shorter.
+OWN_BULLETIN = re.compile(r"^/api/game/bulletin/9[01]\d{7}/?$")
 
 
 def load_target():
@@ -115,6 +124,8 @@ def is_webview_redirect(host: str, path: str = "") -> bool:
     if not prefixes or not path:
         return False
     clean_path = path.split("?", 1)[0]
+    if OWN_BULLETIN.match(clean_path):
+        return True
     for prefix in prefixes:
         if prefix.endswith("/"):
             if clean_path.startswith(prefix):
@@ -226,6 +237,20 @@ def filter_bulletin_list_payload(raw_bytes: bytes) -> bytes | None:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+def merge_bulletins(official: bytes, ours: bytes) -> bytes:
+    """Put the server's own notices in front of the official list. Any surprise keeps the official one."""
+    try:
+        payload = json.loads(official.decode("utf-8"))
+        add = json.loads(ours.decode("utf-8"))["data"]
+        data = payload["data"]
+        data["list"] = add["list"] + data["list"]
+        popup = data.setdefault("popup", {"popupList": [], "defaultPopup": None})
+        popup["popupList"] = add["popup"]["popupList"] + (popup.get("popupList") or [])
+    except (ValueError, KeyError, TypeError):
+        return official
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 def without_query(url: str) -> str:
     """Addresses for the log: the part after "?" can hold a player's login token."""
     return url.split("?", 1)[0]
@@ -258,6 +283,7 @@ class LocalArknightsRedirector:
             flow.request.headers.pop("If-None-Match", None)
             flow.request.headers.pop("If-Modified-Since", None)
             flow.metadata["lark_filter_bulletin"] = True
+            flow.metadata["lark_bulletin_host"] = orig_host
 
         if should_redirect(orig_host, req_path):
             orig_url = without_query(flow.request.pretty_url)
@@ -287,13 +313,27 @@ class LocalArknightsRedirector:
             ctx.log.warn(f"[LocalArknights] blocked direct request to {without_query(flow.request.pretty_url)}")
             flow.response = http.Response.make(403, b"blocked by LocalArknights proxy", {"Content-Type": "text/plain"})
 
-    def response(self, flow: http.HTTPFlow) -> None:
+    def own_bulletins(self, orig_host: str) -> bytes:
+        req = urllib.request.Request(
+            f"{self.scheme}://{self.host}:{self.port}/api/game/bulletinList",
+            headers={"X-Lark-Host": orig_host, "User-Agent": "LocalArknights-proxy"},
+        )
+        # no system proxy: that is this proxy
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=5) as r:
+            return r.read()
+
+    async def response(self, flow: http.HTTPFlow) -> None:
         if not flow.metadata.get("lark_filter_bulletin") or flow.response is None:
             return
         if flow.response.status_code != 200 or not flow.response.content:
             return
         filtered = filter_bulletin_list_payload(flow.response.content)
         if filtered is not None:
+            try:
+                ours = await asyncio.to_thread(self.own_bulletins, flow.metadata["lark_bulletin_host"])
+                filtered = merge_bulletins(filtered, ours)
+            except OSError as e:
+                ctx.log.warn(f"[LocalArknights] server notices not added: {e}")
             flow.response.content = filtered
             flow.response.headers.pop("ETag", None)
             flow.response.headers.pop("Last-Modified", None)
