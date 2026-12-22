@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Join</title>
+<!-- Font: Fira Sans, SIL Open Font License (data/web/OFL-FiraSans.txt). Pictures are drawn here. -->
+<style>
+  @font-face { font-family:"Lark Sans"; src:url("/join/font/400.woff") format("woff"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Lark Sans"; src:url("/join/font/600.woff") format("woff"); font-weight:600; font-display:swap; }
+  :root { --bg:#121212; --panel:#1a1a1a; --field:#0f0f0f; --line:#333; --text:#eee; --soft:#c4c4c4; --cap:#9a9a9a;
+          --yellow:#fffa00; --ink:#121212; --bad:#ff8084; --ease:cubic-bezier(.16,1,.3,1); }
+  * { box-sizing:border-box; border-radius:0; }
+  html, body { margin:0; background:var(--bg); color:var(--text); overflow-x:hidden; }
+  body { font:400 18px/1.5 "Lark Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; min-height:100vh; }
+  .hidden { display:none !important; }
+  .wrap { max-width:1040px; margin:0 auto; padding:16px; display:flex; flex-direction:column; min-height:100vh; gap:16px; }
+  header { display:flex; align-items:center; gap:16px; }
+  #steps { flex:1; display:flex; gap:4px; }
+  #steps i { flex:1; height:4px; background:var(--line); transition:background .3s; }
+  #steps i.on { background:var(--yellow); }
+  #count { font-size:14px; color:var(--cap); min-width:40px; text-align:right; font-variant-numeric:tabular-nums; }
+  button, .btn, input { font:inherit; }
+  button, .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--text); font-weight:600; text-align:center; text-decoration:none;
+    transition:background .2s, border-color .2s, color .2s; }
+  button:hover, .btn:hover { border-color:var(--yellow); }
+  button:focus-visible, .btn:focus-visible, input:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; }
+  .primary { background:var(--yellow); border-color:var(--yellow); color:var(--ink); }
+  .primary:hover { background:#e6e100; }
+  button:disabled { opacity:.35; cursor:default; }
+  #lang { min-height:32px; height:32px; padding:0 12px; font-size:14px; }
+
+  main { flex:1; display:flex; align-items:center; }
+  section { display:grid; grid-template-columns:1fr 1fr; gap:32px; width:100%; align-items:center; }
+  section.enter { animation:enter .5s var(--ease); }
+  @keyframes enter { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
+  .art { position:relative; background:var(--panel); border:1px solid var(--line); aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; }
+  .art::before { content:""; position:absolute; left:-1px; top:-1px; width:40px; height:3px; background:var(--yellow); }
+  .art svg { width:86%; height:86%; }
+  .body { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  h1 { margin:0; font-size:24px; font-weight:600; line-height:1.3; }
+  p { margin:0; color:var(--soft); }
+  .small { font-size:14px; color:var(--cap); }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .actions .primary { flex:1 1 220px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .two .btn, .two button { flex-direction:column; padding:8px; line-height:1.35; min-height:72px; }
+  .two small { font-weight:400; font-size:14px; color:var(--cap); word-break:break-all; }
+  ol { margin:0; padding-left:24px; color:var(--soft); }
+  li + li { margin-top:8px; }
+  label { display:block; font-size:14px; color:var(--cap); margin-bottom:4px; }
+  input { width:100%; height:48px; background:var(--field); border:1px solid var(--line); color:var(--text); padding:0 16px; }
+  .hint { font-size:14px; color:var(--cap); margin-top:4px; }
+  .error { border-left:3px solid var(--bad); padding:8px 16px; color:var(--text); background:var(--panel); }
+  .card { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--yellow); }
+  .card div { padding:12px 16px; border-bottom:1px solid var(--line); }
+  .card div:last-child { border-bottom:0; }
+  .card b { display:block; font-weight:600; font-size:18px; word-break:break-all; user-select:all; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { border:0; border-bottom:2px solid transparent; min-height:40px; flex:1; color:var(--cap); }
+  .tabs button.on { border-bottom-color:var(--yellow); color:var(--text); }
+  #pic { max-width:100%; border:1px solid var(--line); }
+  footer { border:1px solid var(--line); padding:12px 16px; display:flex; gap:12px; align-items:center; }
+  footer svg { flex:none; width:24px; height:24px; }
+  footer p { font-size:14px; color:var(--text); }
+
+  @media (max-width:760px) {
+    body { font-size:16px; }
+    section { grid-template-columns:1fr; gap:16px; }
+    .art { aspect-ratio:16/10; }
+    main { align-items:flex-start; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div id="steps"><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="count"></span>
+    <button id="lang" type="button">中文</button>
+  </header>
+
+  <main>
+    <section id="s0" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <path d="M112 96H92a24 24 0 0 0 0 48h40a24 24 0 0 0 23-17"/><path d="M208 144h20a24 24 0 0 0 0-48h-40a24 24 0 0 0-23 17"/>
+        <path d="M146 68l8 20M178 66l-6 20M142 174l8-18M180 176l-8-20" stroke="#fffa00"/></svg></div>
+      <div class="body">
+        <h1 id="stopTitle"></h1>
+        <p id="stopText"></p>
+        <div class="actions"><button type="button" class="primary" data-t="retry" id="retry"></button></div>
+      </div>
+    </section>
+
+    <section id="s1" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <rect x="28" y="48" width="180" height="116"/><path d="M92 196h52M118 164v32"/>
+        <rect x="226" y="88" width="66" height="112"/><path d="M248 186h22"/>
+        <path d="M118 72v56M94 108l24 24 24-24" stroke="#fffa00" stroke-width="6"/><path d="M88 146h60" stroke="#fffa00" stroke-width="6"/></svg></div>
+      <div class="body">
+        <h1 data-t="s1h"></h1>
+        <p data-t="s1p"></p>
+        <div class="two">
+          <a class="btn" href="https://www.arknights.global/" target="_blank" rel="noopener noreferrer"><span data-t="global"></span><small>arknights.global</small></a>
+          <a class="btn" href="https://ak.hypergryph.com/" target="_blank" rel="noopener noreferrer"><span data-t="china"></span><small>ak.hypergryph.com</small></a>
+        </div>
+        <div class="actions"><button type="button" class="primary" data-t="s1go" data-go="2"></button></div>
+      </div>
+    </section>
+
+    <section id="s2" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <rect x="36" y="34" width="248" height="172"/><path d="M36 64h248"/>
+        <path d="M256 40l18 18M274 40l-18 18" stroke="#fffa00" stroke-width="5"/>
+        <rect x="100" y="96" width="120" height="24"/><rect x="100" y="130" width="120" height="24"/><rect x="128" y="166" width="64" height="20"/>
+        <circle cx="160" cy="141" r="52" stroke="#fffa00" stroke-width="7"/><path d="M123 104l74 74" stroke="#fffa00" stroke-width="7"/></svg></div>
+      <div class="body">
+        <h1 data-t="s2h"></h1>
+        <ol><li data-t="s2a"></li><li data-t="s2b"></li><li data-t="s2c"></li></ol>
+        <p class="small" data-t="s2n"></p>
+        <p class="small extra hidden"></p>
+        <div class="actions"><button type="button" data-t="back" data-go="1"></button><button type="button" class="primary" data-t="s2go" data-go="3"></button></div>
+      </div>
+    </section>
+
+    <section id="s3" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <rect x="40" y="48" width="240" height="144"/><rect x="62" y="74" width="56" height="56"/>
+        <circle cx="90" cy="94" r="11"/><path d="M70 130c4-18 36-18 40 0"/><path d="M140 84h112M140 108h80"/>
+        <g fill="#fffa00" stroke="none"><rect x="58" y="154" width="20" height="20"/><rect x="96" y="154" width="20" height="20"/><rect x="134" y="154" width="20" height="20"/><rect x="172" y="154" width="20" height="20"/><rect x="210" y="154" width="20" height="20"/><rect x="248" y="154" width="20" height="20"/></g></svg></div>
+      <form class="body" id="form" autocomplete="off" novalidate>
+        <h1 data-t="s3h"></h1>
+        <div>
+          <label for="name" data-t="name"></label>
+          <input id="name" name="lark-name" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false">
+          <div class="hint" data-t="nameHint"></div>
+        </div>
+        <div>
+          <label for="pin" data-t="pin"></label>
+          <input id="pin" name="lark-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+        </div>
+        <div>
+          <label for="pin2" data-t="pin2"></label>
+          <input id="pin2" name="lark-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+          <div class="hint" data-t="pinHint"></div>
+        </div>
+        <div class="error hidden" id="formError" role="alert"></div>
+        <div class="actions"><button type="button" data-t="back" data-go="2"></button><button type="submit" class="primary" data-t="make" id="make"></button></div>
+      </form>
+    </section>
+
+    <section id="s4" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <rect x="36" y="40" width="200" height="128"/><path d="M60 76h152M60 102h112M60 128h132"/>
+        <rect x="176" y="132" width="108" height="80" fill="#1a1a1a" stroke="#fffa00"/>
+        <circle cx="204" cy="154" r="8" stroke="#fffa00"/><path d="M180 208l34-34 22 20 18-16 26 30" stroke="#fffa00"/></svg></div>
+      <div class="body">
+        <h1 data-t="s4h"></h1>
+        <p data-t="s4p"></p>
+        <div class="card">
+          <div><span class="small" data-t="cEn"></span><b id="cardEmail"></b></div>
+          <div><span class="small" data-t="cCn"></span><b id="cardNumber"></b></div>
+          <div><span class="small" data-t="cPin"></span><b data-t="cPinText"></b></div>
+          <div><span class="small" data-t="cLink"></span><b id="cardLink"></b></div>
+        </div>
+        <div class="actions"><button type="button" data-t="save" id="save"></button><button type="button" class="primary" data-t="s4go" data-go="5"></button></div>
+        <p class="small hidden" id="holdHint" data-t="hold"></p>
+        <img id="pic" class="hidden" alt="">
+        <div class="actions"><button type="button" data-t="another" id="another"></button></div>
+      </div>
+    </section>
+
+    <section id="s5" class="hidden">
+      <div class="art"><svg viewBox="0 0 320 240" fill="none" stroke="#c4c4c4" stroke-width="4" aria-hidden="true">
+        <rect x="36" y="34" width="248" height="172"/><path d="M36 64h248"/><path d="M50 50h8M68 50h8"/>
+        <rect x="90" y="96" width="140" height="56" fill="#fffa00" stroke="#fffa00"/>
+        <path d="M148 110v28l26-14z" fill="#121212" stroke="none"/><path d="M96 176h128"/></svg></div>
+      <div class="body">
+        <h1 data-t="s5h"></h1>
+        <div class="tabs"><button type="button" id="tabPc" data-t="pc"></button><button type="button" id="tabPhone" data-t="phone"></button></div>
+        <div id="pcHelp" class="body">
+          <ol>
+            <li data-t="pc1"></li>
+            <li data-t="pc2"></li>
+            <li data-t="pc3"></li>
+          </ol>
+          <div class="actions"><a class="btn primary" data-t="dl" href="https://github.com/Browniii/LocalArknights/releases/latest/download/LocalArknights-Setup.exe" rel="noopener noreferrer"></a>
+            <button type="button" id="copy" data-t="copy"></button></div>
+          <p class="small" data-t="warn"></p>
+        </div>
+        <p class="small extra hidden"></p>
+        <div id="phoneHelp" class="body hidden">
+          <p data-t="phoneText"></p>
+        </div>
+        <div class="actions"><button type="button" data-t="showCard" data-go="4" id="showCard"></button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fffa00" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 17v2"/></svg>
+    <p data-t="never"></p>
+  </footer>
+</div>
+
+<script>
+const TEXT = {
+  en: {
+    title: "Join your friend", other: "中文",
+    never: "Never type your real Arknights password. Not on this page, and not in the game.",
+    back: "Back", retry: "Try again",
+    s1h: "Get the official game", s1p: "Get it from the official website. If you already have it, go on.",
+    global: "Global (English)", china: "China (Chinese)", s1go: "I have the game",
+    s2h: "Open the game one time", s2a: "Open the game. Let it download its files.", s2b: "Wait until you see the login screen.", s2c: "Do not log in. Close the game.",
+    s2n: "The first download is big and can take a long time.", s2go: "I closed the game",
+    extra: "Later the game may download a little extra (about {x}) for old events, through its own download.",
+    s3h: "Make your account", name: "Your name", nameHint: "3 to 20 letters or numbers: a to z, 0 to 9",
+    pin: "Your PIN: 6 numbers", pin2: "Type the PIN again", pinHint: "Pick new numbers, only for this server. Remember them.",
+    make: "Make my account", making: "One moment…",
+    s4h: "This is your login card", s4p: "Save it. You log in to the game with it.",
+    cEn: "Global game: e-mail", cCn: "China game: number", cPin: "Password or code, in both games", cPinText: "Your 6-number PIN", cLink: "Your friend's address",
+    save: "Save as picture", hold: "On a phone: press and hold the picture to save it.", s4go: "Next", another: "Make another account",
+    cardTitle: "My login card", cardPin: "The 6 numbers I chose", cardNote: "If the address stops working, ask your friend for the new link.",
+    s5h: "Get the app and press PLAY", pc: "Windows PC", phone: "Phone or tablet",
+    pc1: "Download the app and open it.", pc2: "Choose \"Join a friend\" and paste your friend's link.", pc3: "Press PLAY. The app does the rest.",
+    dl: "Download the app", copy: "Copy the link", copied: "Copied",
+    warn: "Windows may say it does not know this app. Press \"More info\", then \"Run anyway\".",
+    phoneText: "A phone or tablet needs a few extra steps that depend on your friend's setup. Show your friend this page and ask them to help you. Your card works there too.",
+    showCard: "Show my card",
+    stop: {
+      wrong_link: ["This link does not work", "Ask your friend to send you a new link."],
+      off: ["The door is closed", "Your friend is not taking new players now. Ask them to turn the link on."],
+      closed: ["The door is closed", "Your friend is not taking new players now. Ask them to allow new accounts."],
+      slow_down: ["Too many tries", "Wait 10 minutes, then try again."],
+      down: ["The server is asleep", "Ask your friend to turn it on. Then try again."]
+    },
+    errors: {
+      bad_name: "Use 3 to 20 letters or numbers: a to z, 0 to 9.", bad_pin: "The PIN is exactly 6 numbers.", pins: "The two PINs are not the same.",
+      taken: "Someone already uses this name. Pick another one.", limit: "Too many new accounts today. Try again tomorrow, or ask your friend.",
+      failed: "Something went wrong. Please try again.", down: "The server does not answer. Ask your friend if it is on, then try again."
+    }
+  },
+  zh: {
+    title: "加入朋友的游戏", other: "EN",
+    never: "千万不要输入你真正的明日方舟密码。本页面和游戏里都不要输入。",
+    back: "返回", retry: "再试一次",
+    s1h: "下载官方游戏", s1p: "请从官方网站下载。如果已经安装了，直接下一步。",
+    global: "国际服（英文）", china: "国服（中文）", s1go: "我已经安装好游戏",
+    s2h: "先打开一次游戏", s2a: "打开游戏，让它下载资源文件。", s2b: "等到出现登录界面。", s2c: "不要登录，直接关闭游戏。",
+    s2n: "第一次下载的文件很大，可能需要很长时间。", s2go: "我已经关闭游戏",
+    extra: "以后游戏可能会为旧活动再下载一点文件（约{x}），用游戏自带的下载完成。",
+    s3h: "注册账号", name: "你的名字", nameHint: "3到20个英文字母或数字（a到z，0到9）",
+    pin: "你的PIN：6位数字", pin2: "再输入一次PIN", pinHint: "请用只在本服务器使用的新数字，并记住它。",
+    make: "注册账号", making: "请稍等…",
+    s4h: "这是你的登录卡", s4p: "请保存它。登录游戏时要用。",
+    cEn: "国际服：邮箱", cCn: "国服：手机号", cPin: "两个游戏的密码或验证码", cPinText: "你的6位PIN", cLink: "朋友的服务器地址",
+    save: "保存为图片", hold: "手机上：长按图片即可保存。", s4go: "下一步", another: "再注册一个账号",
+    cardTitle: "我的登录卡", cardPin: "我设置的6位数字", cardNote: "如果地址打不开了，请向朋友要新的链接。",
+    s5h: "下载启动器，按 PLAY", pc: "Windows 电脑", phone: "手机或平板",
+    pc1: "下载启动器并打开。", pc2: "选择“Join a friend（加入朋友）”，粘贴朋友给你的链接。", pc3: "按 PLAY，剩下的交给启动器。",
+    dl: "下载启动器", copy: "复制链接", copied: "已复制",
+    warn: "Windows 可能提示“无法识别的应用”。请点“更多信息”，再点“仍要运行”。",
+    phoneText: "手机和平板还需要几个步骤，具体取决于朋友的设置。请把本页面给朋友看，让他帮你设置。登录卡在手机上同样可用。",
+    showCard: "查看我的登录卡",
+    stop: {
+      wrong_link: ["这个链接无效", "请让朋友给你发一个新链接。"],
+      off: ["暂时不能加入", "朋友现在没有开放加入，请让他打开邀请链接。"],
+      closed: ["暂时不能加入", "朋友现在没有开放注册，请让他允许新账号。"],
+      slow_down: ["尝试次数太多", "请等10分钟再试。"],
+      down: ["服务器正在休息", "请让朋友打开服务器，然后再试一次。"]
+    },
+    errors: {
+      bad_name: "请用3到20个英文字母或数字（a到z，0到9）。", bad_pin: "PIN必须是6位数字。", pins: "两次输入的PIN不一样。",
+      taken: "这个名字已经有人用了，请换一个。", limit: "今天注册的账号太多了，请明天再试或联系朋友。",
+      failed: "出错了，请再试一次。", down: "服务器没有回应。请问问朋友是否已开启，然后再试。"
+    }
+  }
+};
+
+const $ = id => document.getElementById(id);
+const code = location.pathname.split("/")[2] || "";
+const joinLink = location.origin + "/join/" + code;
+const CARD = "lark-card";
+let lang = localStorage.getItem("lark-lang") || (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
+let step = 0, stopKind = "", errorKind = "", busy = false, extra = "";
+let card = null;
+try { card = JSON.parse(localStorage.getItem(CARD)); } catch (e) { card = null; }
+
+function paint() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = t.title;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  $("lang").textContent = t.other;
+  document.querySelectorAll(".extra").forEach(el => {
+    el.textContent = t.extra.replace("{x}", () => extra);
+    el.classList.toggle("hidden", !extra);      // hidden until the host fills in the amount
+  });
+  if (busy) $("make").textContent = t.making;
+  if (stopKind) { $("stopTitle").textContent = t.stop[stopKind][0]; $("stopText").textContent = t.stop[stopKind][1]; }
+  $("formError").textContent = errorKind ? t.errors[errorKind] : "";
+  $("formError").classList.toggle("hidden", !errorKind);
+  if (!$("pic").classList.contains("hidden")) drawCard();
+}
+
+function go(n) {
+  step = n;
+  for (let i = 0; i <= 5; i++) $("s" + i).classList.toggle("hidden", i !== n);
+  const el = $("s" + n);
+  el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter");
+  document.querySelectorAll("#steps i").forEach((bar, i) => bar.classList.toggle("on", i < n));
+  $("count").textContent = n ? n + " / 5" : "";
+  if (n === 4 && card) {
+    $("cardEmail").textContent = card.email;
+    $("cardNumber").textContent = card.number;
+    $("cardLink").textContent = location.origin;
+  }
+  window.scrollTo(0, 0);
+}
+
+function stop(kind) { stopKind = kind; paint(); go(0); }
+
+async function ask(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+async function start() {
+  paint();
+  // somebody who already has a card here keeps it, also when the link is off by now
+  if (card && card.email) {
+    go(4);
+    ask("/join/api/check", { inviteToken: code }).then(r => { extra = r.extra || ""; paint(); }).catch(() => {});
+    return;
+  }
+  try {
+    const r = await ask("/join/api/check", { inviteToken: code });
+    if (r.code === 200) { extra = r.extra || ""; paint(); go(1); } else stop(TEXT.en.stop[r.error] ? r.error : "wrong_link");
+  } catch (e) { stop("down"); }
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  const name = $("name").value.trim().toLowerCase(), pin = $("pin").value;
+  errorKind = !/^[a-z0-9][a-z0-9._-]{2,19}$/.test(name) ? "bad_name" : !/^\d{6}$/.test(pin) ? "bad_pin" : pin !== $("pin2").value ? "pins" : "";
+  if (errorKind) { paint(); return; }
+  busy = true; $("make").disabled = true; paint();
+  try {
+    const r = await ask("/join/api/create", { inviteToken: code, name, pin });
+    if (r.code === 200) {
+      card = { email: r.email, number: r.number };
+      localStorage.setItem(CARD, JSON.stringify(card));   // never the PIN
+      $("pin").value = $("pin2").value = "";
+      $("pic").classList.add("hidden"); $("holdHint").classList.add("hidden");
+      go(4);
+    } else if (TEXT.en.stop[r.error]) {
+      stop(r.error);
+    } else {
+      errorKind = TEXT.en.errors[r.error] ? r.error : "failed";
+    }
+  } catch (e) { errorKind = "down"; }
+  busy = false; $("make").disabled = false; paint();
+});
+
+function drawCard() {
+  const t = TEXT[lang], c = document.createElement("canvas"), w = 1080, h = 720;
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const font = (weight, size) => `${weight} ${size}px "Lark Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif`;
+  g.fillStyle = "#1a1a1a"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#fffa00"; g.fillRect(0, 0, 12, h);
+  g.fillStyle = "#eeeeee"; g.font = font(600, 48); g.fillText(t.cardTitle, 72, 104);
+  let y = 196;
+  [[t.cEn, card.email], [t.cCn, card.number], [t.cPin, t.cardPin], [t.cLink, location.origin]].forEach(([label, value]) => {
+    g.fillStyle = "#9a9a9a"; g.font = font(400, 26); g.fillText(label, 72, y);
+    g.fillStyle = "#eeeeee";
+    let size = 44;
+    do { g.font = font(600, size); size -= 2; } while (g.measureText(value).width > w - 144 && size > 18);
+    g.fillText(value, 72, y + 52);
+    g.fillStyle = "#333333"; g.fillRect(72, y + 76, w - 144, 2);
+    y += 120;
+  });
+  g.fillStyle = "#9a9a9a"; g.font = font(400, 24); g.fillText(t.cardNote, 72, h - 36);
+  const url = c.toDataURL("image/png");
+  $("pic").src = url;
+  return url;
+}
+
+$("save").addEventListener("click", () => {
+  const url = drawCard();
+  $("pic").classList.remove("hidden");
+  $("holdHint").classList.remove("hidden");
+  const a = document.createElement("a");
+  a.href = url; a.download = "login-card.png";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+$("another").addEventListener("click", () => {
+  localStorage.removeItem(CARD); card = null;
+  $("name").value = "";
+  start();
+});
+
+function tab(phone) {
+  $("phoneHelp").classList.toggle("hidden", !phone);
+  $("pcHelp").classList.toggle("hidden", phone);
+  $("tabPhone").classList.toggle("on", phone);
+  $("tabPc").classList.toggle("on", !phone);
+}
+$("tabPc").addEventListener("click", () => tab(false));
+$("tabPhone").addEventListener("click", () => tab(true));
+tab(/android|iphone|ipad|mobile/i.test(navigator.userAgent));
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(joinLink); }
+  catch (e) {   // plain http on a home network has no clipboard API
+    const box = document.createElement("textarea");
+    box.value = joinLink; document.body.appendChild(box); box.select(); document.execCommand("copy"); box.remove();
+  }
+  $("copy").textContent = TEXT[lang].copied;
+  setTimeout(() => { $("copy").textContent = TEXT[lang].copy; }, 2000);
+});
+
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { errorKind = ""; paint(); go(+b.dataset.go); }));
+$("lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; localStorage.setItem("lark-lang", lang); paint(); });
+$("retry").addEventListener("click", () => { stopKind = ""; start(); });
+
+start();
+</script>
+</body>
+</html>

@@ -4,7 +4,9 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.auth.AccountLogin;
 import com.hypergryph.arknights.auth.AccountMerge;
+import com.hypergryph.arknights.auth.Invites;
 import com.hypergryph.arknights.core.function.EnCatalog;
+import com.hypergryph.arknights.core.region.RegionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +33,7 @@ public class PlayerPanelController {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Map<String, Session> SESSIONS = new ConcurrentHashMap<>();
     private static final String COOKIE = "lark_player";
+    private static final String REMOVED = "The host removed this account. Ask them to let you in again. / 服主已移除此账号，请联系服主恢复";
 
     private static final class Session {
         final long uid;
@@ -64,7 +67,7 @@ public class PlayerPanelController {
         if (token == null) return null;
         Session s = SESSIONS.get(token);
         if (s == null) return null;
-        if (s.until < System.currentTimeMillis()) {
+        if (s.until < System.currentTimeMillis() || Invites.removed(s.uid)) {
             SESSIONS.remove(token);
             return null;
         }
@@ -86,6 +89,9 @@ public class PlayerPanelController {
         AccountLogin.Result r = AccountLogin.prove(body.getString("email"), body.getString("pin"));
         if (r.error != null) {
             return msg(401, r.error);
+        }
+        if (Invites.removed(r.name.uid)) {
+            return msg(403, REMOVED);
         }
         byte[] b = new byte[24];
         RANDOM.nextBytes(b);
@@ -130,7 +136,7 @@ public class PlayerPanelController {
 
     private static boolean isGlobal(Session s) {
         // an account that is also used in the CN game may have what only CN has
-        return AccountLogin.namesOf(s.uid).stream().noneMatch(n -> com.hypergryph.arknights.core.region.RegionContext.CN.equals(n.region));
+        return AccountLogin.namesOf(s.uid).stream().noneMatch(n -> RegionContext.CN.equals(n.region));
     }
 
     @GetMapping(value = "/player/api/catalog", produces = "application/json;charset=UTF-8")
@@ -227,18 +233,29 @@ public class PlayerPanelController {
                 }
                 // the other game: a free name is linked, a used one is combined after its PIN and a look at the result
                 case "link": {
-                    String no = AccountLogin.link(uid, body.getString("name"));
+                    String name = AccountLogin.clean(body.getString("name"));
+                    String region = AccountLogin.regionOf(name);
+                    if (region == null) return why("bad_name", "Use an e-mail, or a number with 11 digits.");
+                    String no = AccountLogin.link(uid, name);
                     if (no == null) return msg(200, "Linked. Sign in to the other game with this name and the same PIN.");
-                    return "taken".equals(no) ? msg(409, "This name already has its own save. You can combine the two.") : msg(400, no);
+                    if ("taken".equals(no)) return why("taken", "This name already has its own save. You can combine the two.");
+                    return why("has_one", "This account already has " + (RegionContext.EN.equals(region) ? "an e-mail." : "a number."));
                 }
                 case "combinePreview":
                 case "combine": {
                     AccountLogin.Result other = AccountLogin.prove(body.getString("name"), body.getString("pin"));
-                    if (other.error != null) return msg(400, other.error);
-                    if (other.name.uid == uid) return msg(400, "This name is already yours");
+                    // one answer for a wrong name and a wrong PIN, so nobody learns which names exist
+                    if (other.error != null) return why("wrong_other", "That name and PIN do not fit together. After 5 wrong tries, wait 10 minutes.");
+                    if (other.name.uid == uid) return why("yours", "This name is already yours.");
+                    if (Invites.removed(other.name.uid)) return why("removed", REMOVED);
+                    if (!hasSave(uid) || !hasSave(other.name.uid)) {
+                        return why("no_save", "One of the two has never opened the game. Open the game with it once, then try again.");
+                    }
                     if ("combinePreview".equals(kind)) {
                         JSONObject out = msg(200, "ok");
-                        out.put("preview", AccountMerge.preview(uid, other.name.uid));
+                        JSONObject preview = AccountMerge.preview(uid, other.name.uid);
+                        preview.put("newOperatorNames", operatorNames(preview.getJSONArray("newOperators"), en));
+                        out.put("preview", preview);
                         return out;
                     }
                     AccountMerge.merge(uid, other.name.uid);
@@ -257,6 +274,30 @@ public class PlayerPanelController {
             ArknightsApplication.LOGGER.warn("[player] uid={} action {} failed: {}", s.uid, kind, e.toString());
             return msg(500, "failed: " + e.getMessage());
         }
+    }
+
+    /** A refusal the page can say in its own words; {@code text} is what older copies of the page show. */
+    private static JSONObject why(String error, String text) {
+        JSONObject o = msg(400, text);
+        o.put("error", error);
+        return o;
+    }
+
+    private static boolean hasSave(long uid) {
+        JSONObject user = OperatorAdminController.loadUser(uid);
+        return user != null && user.getJSONObject("troop") != null && user.getJSONObject("troop").getJSONObject("chars") != null;
+    }
+
+    private static JSONArray operatorNames(JSONArray ids, boolean en) {
+        JSONArray names = new JSONArray();
+        JSONObject chars = ArknightsApplication.characterJson;
+        for (int i = 0; ids != null && i < ids.size(); i++) {
+            String id = ids.getString(i);
+            String enName = EnCatalog.charName(id);
+            JSONObject c = chars == null ? null : chars.getJSONObject(id);
+            names.add(en && enName != null ? enName : c == null ? id : c.getString("name"));
+        }
+        return names;
     }
 
     private static JSONObject maxSet() {

@@ -1,5 +1,12 @@
 """
-Builds dist/LocalArknights-core.zip: what LocalArknights-Setup.exe downloads.
+Builds what a GitHub release holds, in dist/:
+
+    LocalArknights-core.zip          what LocalArknights-Setup.exe downloads
+    LocalArknights-core.zip.sha256   its hash: Setup and the launcher check the download against it
+    LocalArknights-Setup.exe         the one file people download
+
+Both programs are compiled here from launcher/, so they always match the sources.
+Upload all three: without the hash file, nothing installs or updates.
 
 Only files on the list below go in. Secrets are blanked in the copy of config.json
 (GM key, database login, mail login, LAN IP, public address); every install makes its own.
@@ -8,32 +15,43 @@ Never added: runtime/ (MySQL data, tunnel token, logs), backups, picture cache, 
     python tools/make_release.py
 """
 
+import hashlib
 import json
+import os
 import pathlib
+import subprocess
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRV = ROOT / "LocalArknights_rootlocation"
 OUT = ROOT / "dist" / "LocalArknights-core.zip"
+SETUP = ROOT / "dist" / "LocalArknights-Setup.exe"
+LAUNCHER = ROOT / "dist" / "LocalArknightsLauncher.exe"
+CSC = pathlib.Path(os.environ.get("SystemRoot", r"C:\Windows")) / r"Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+FORMS = ["System.Windows.Forms.dll", "System.Drawing.dll", "System.IO.Compression.dll",
+         "System.IO.Compression.FileSystem.dll", "System.Core.dll"]
 
 FILES = [
-    "LocalArknightsLauncher.exe",
     "LICENSE",
     "README.md",
     "launcher/admin_panel.py",
     "launcher/panel_home.py",
     "launcher/qr.py",
     "launcher/first_run.py",
+    "launcher/phone_bridge.py",
     "launcher/Launcher.cs",
     "launcher/Setup.cs",
+    "launcher/Update.cs",
     "launcher/app.manifest",
     "proxy/proxy_redirect.py",
+    "proxy/phone_guard.py",
     "LocalArknights_rootlocation/hypergryph-latest.jar",
     "LocalArknights_rootlocation/admin.html",
     "LocalArknights_rootlocation/login.html",
     "LocalArknights_rootlocation/operators.html",
     "LocalArknights_rootlocation/panel.html",
     "LocalArknights_rootlocation/player.html",
+    "LocalArknights_rootlocation/join.html",
     "LocalArknights_rootlocation/register.html",
     "LocalArknights_rootlocation/user-center.html",
 ]
@@ -59,8 +77,20 @@ def clean_config():
     return json.dumps(cfg, ensure_ascii=False, indent=4)
 
 
+def compile_exe(out, *sources, manifest=None):
+    cmd = [str(CSC), "-nologo", "-target:winexe", "-optimize+", "-out:" + str(out), "-win32icon:" + str(ROOT / "launcher/app.ico")]
+    cmd += ["-r:" + r for r in FORMS]
+    if manifest:
+        cmd.append("-win32manifest:" + str(manifest))
+    r = subprocess.run(cmd + [str(ROOT / s) for s in sources], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"{out.name} did not compile:\n{r.stdout}{r.stderr}")
+
+
 def main():
     OUT.parent.mkdir(exist_ok=True)
+    compile_exe(LAUNCHER, "launcher/Launcher.cs", "launcher/Update.cs", manifest=ROOT / "launcher/app.manifest")
+    compile_exe(SETUP, "launcher/Setup.cs", "launcher/Update.cs")
     tmp = OUT.with_suffix(".zip.part")
     n = 0
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -70,6 +100,8 @@ def main():
                 raise SystemExit(f"missing: {rel}")
             z.write(p, rel)
             n += 1
+        z.write(LAUNCHER, LAUNCHER.name)
+        n += 1
         for tree in TREES:
             for p in sorted((ROOT / tree).rglob("*")):
                 if p.is_file() and not any(x in p.name for x in SKIP_PARTS):
@@ -97,7 +129,10 @@ def main():
                 for s in secrets:
                     if s in data:
                         raise SystemExit(f"SECRET found in {info.filename}")
+    digest = hashlib.sha256(OUT.read_bytes()).hexdigest()
+    OUT.with_name(OUT.name + ".sha256").write_text(f"{digest}  {OUT.name}\n", encoding="ascii")
     print(f"{OUT}  {OUT.stat().st_size / 1e6:.1f} MB, {n} files, secret check passed")
+    print(f"upload: {OUT.name}, {OUT.name}.sha256, {SETUP.name} (all in {OUT.parent})")
 
 
 if __name__ == "__main__":

@@ -265,6 +265,10 @@ public final class AccountLogin {
                 if (!mayCreate) {
                     return fail("no account with this name yet: sign in from the game first");
                 }
+                if (!onHostPc) {
+                    // friends make their account on the invite page (/join/<code>), never by trying names in the game
+                    return fail("no account with this name: open your invite link to make one / 没有这个账号，请打开邀请链接注册");
+                }
                 if (!registrationOpen()) {
                     return fail("this server is not taking new accounts / 本服务器暂不接受新账号");
                 }
