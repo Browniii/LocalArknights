@@ -1,3 +1,9 @@
+> **Most people do not need this page.** To play, use [play by myself](docs/play-alone.md): the setup program installs everything for you.
+>
+> This is the original author's guide (Chinese) for running the server **by hand**, for example on Linux.
+>
+> **Warning:** step 1 below opens the database to every address. Do this only if you know why. For one PC, create the user for `localhost` only and do not open port 3306.
+
 # 操作指南
 
 ## 第一步：准备MySQL
@@ -85,5 +91,5 @@ sudo ufw allow 3306/tcp
 
 ## 最后启动服务端
 ```bash
-java -jar hypergryph-1.9.3.jar
+java -jar hypergryph-latest.jar
 ```
