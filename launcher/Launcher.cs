@@ -138,6 +138,7 @@ namespace LocalArknightsLauncher
         private readonly string firstRunScript;
         private readonly string serverLogPath;
         private readonly string proxyLogPath;
+        private readonly string phoneLogPath;
         private readonly string tunnelLogPath;
         private readonly string singboxExe;
         private readonly string singboxConfig;
@@ -155,7 +156,8 @@ namespace LocalArknightsLauncher
         private string autoLaunch = "NONE"; // CN, EN or NONE
         private bool autoUpdate = true;
 
-        private Process mysqlProc, serverProc, proxyProc, singboxProc, cloudflaredProc, adminProc;
+        private Process mysqlProc, serverProc, proxyProc, singboxProc, cloudflaredProc, adminProc;   // proxyProc: phones only
+        private Process link;                   // the game link (GameLink), the only part with administrator rights
         private bool startedMysqlOurselves;
         private volatile bool shuttingDown;
         private string publicUrl;
@@ -169,7 +171,6 @@ namespace LocalArknightsLauncher
         private bool zh = CultureInfo.CurrentUICulture.Name.StartsWith("zh");
         private Func<string> statusText;
         private volatile bool ready;            // everything PLAY needs is running
-        private bool certOk;
         private int working;                    // 1 while services are being started
 
         private bool Host { get { return mode != "JOIN"; } }
@@ -199,6 +200,7 @@ namespace LocalArknightsLauncher
             firstRunScript = Path.Combine(rootDir, @"launcher\first_run.py");
             serverLogPath = Path.Combine(rootDir, @"runtime\launcher_server.log");
             proxyLogPath = Path.Combine(rootDir, @"runtime\launcher_proxy.log");
+            phoneLogPath = Path.Combine(rootDir, @"runtime\launcher_phone_proxy.log");
             tunnelLogPath = Path.Combine(rootDir, @"runtime\launcher_tunnel.log");
             singboxExe = Path.Combine(rootDir, @"runtime\sing-box\sing-box.exe");
             singboxConfig = Path.Combine(rootDir, @"runtime\sing-box\config.json");
@@ -328,14 +330,21 @@ namespace LocalArknightsLauncher
         private void Parts()
         {
             Func<bool, string> on = up => up ? T("on", "运行中") : T("off", "未运行");
-            Process proxy = proxyProc;
-            bool proxyUp = false;
-            try { proxyUp = proxy != null && !proxy.HasExited; } catch (Exception) { }
-            string text = T("Local proxy: ", "本地代理：") + on(proxyUp);
+            string text = T("Local proxy: ", "本地代理：") + (LinkUp ? T("on", "运行中") : T("starts with PLAY", "按 PLAY 时启动"));
             if (Host)
                 text = T("MySQL database: ", "MySQL 数据库：") + on(IsPortOpen(3306)) + "   |   " + T("Game server: ", "游戏服务器：") + on(IsPortOpen(10029))
                     + "   |   " + text + "   |   Cloudflare Tunnel: " + (publicUrl != null ? T("on", "运行中") : T("off", "未运行"));
             Ui(() => lblParts.Text = text);
+            // the GM panel's "Start game" buttons ask here while no game link runs yet (a running one answers by itself)
+            string ask = Path.Combine(rootDir, GameLink.AskFile);
+            if (!ready || LinkUp || !File.Exists(ask)) return;
+            try
+            {
+                string which = File.ReadAllText(ask).Trim() == "EN" ? "EN" : "CN";
+                File.Delete(ask);
+                Ui(() => { Pick(which); Play(); });
+            }
+            catch (IOException) { }         // still being written: next time
         }
 
         private void SetReady(bool now)
@@ -404,7 +413,11 @@ namespace LocalArknightsLauncher
                 if (working == 0) Task.Run(() => StartupSequence());
                 return;
             }
-            if (Updater.GameRunning()) { Status(() => T("The game is already open.", "游戏已经打开了。")); return; }
+            if (Updater.GameRunning())
+            {
+                if (LinkUp) Status(() => T("The game is already open.", "游戏已经打开了。")); else NotLinked();
+                return;
+            }
             string which = autoLaunch == "CN" ? "CN" : "EN";
             string exe = FindGame(which);
             if (exe == null)
@@ -414,11 +427,25 @@ namespace LocalArknightsLauncher
                 return;
             }
             bool downloaded = FirstDownloadDone(exe);
-            if (!LaunchGame(which)) { Status(() => T("The game did not start. Open it yourself from the official launcher.", "游戏没有启动。请从官方启动器打开。")); return; }
+            if (!LaunchGame(which, exe)) return;
             if (downloaded) Status(() => T("Have fun. Keep this window open while you play. Closing it takes your game back to the official servers.",
                                            "玩得开心。游戏时请保持此窗口打开。关闭它，游戏就回到官方服务器。"));
             else Status(() => T("The game still has to download its files. Let it finish, then log in. Keep this window open.",
                                 "游戏还要下载文件。等它下载完再登录。请保持此窗口打开。"));
+        }
+
+        private bool LinkUp
+        {
+            get
+            {
+                Process p = link;
+                try { return p != null && !p.HasExited; } catch (Exception) { return false; }
+            }
+        }
+
+        private void NotLinked()
+        {
+            Status(() => T("The game is open, but not through LocalArknights. Close the game, then press PLAY.", "游戏已打开，但没有连接到 LocalArknights。请关闭游戏，然后按 PLAY。"));
         }
 
         /// <summary>Host: turns the tunnel on, or copies the link friends join with.</summary>
@@ -494,7 +521,8 @@ namespace LocalArknightsLauncher
 
         // ───────────── startup ─────────────
 
-        private bool EnsureCertTrusted()
+        /// <summary>Makes this PC's own proxy certificate if there is none. The game link makes Windows trust it.</summary>
+        private bool EnsureCertMade()
         {
             try
             {
@@ -505,22 +533,11 @@ namespace LocalArknightsLauncher
                     Log("Making this PC's own proxy certificate...");
                     RunHidden(pythonExe, "-c \"from mitmproxy.certs import CertStore; from pathlib import Path; p = Path.home() / '.mitmproxy'; p.mkdir(parents=True, exist_ok=True); CertStore.from_store(p, 'mitmproxy', 2048)\"", rootDir, 30000);
                 }
-                var cert = new X509Certificate2(certPath);
-                using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
-                {
-                    store.Open(OpenFlags.ReadWrite);
-                    if (store.Certificates.Find(X509FindType.FindByThumbprint, cert.Thumbprint, false).Count == 0)
-                    {
-                        store.Add(cert);
-                        Log("Installed this PC's proxy certificate (Trusted Root).");
-                    }
-                }
-                Log("Proxy HTTPS certificate trusted OK.");
-                return true;
+                return File.Exists(certPath);
             }
             catch (Exception ex)
             {
-                Log("Warning: could not trust the proxy certificate (" + ex.Message + ").");
+                Log("Warning: could not make the proxy certificate (" + ex.Message + ").");
                 return false;
             }
         }
@@ -564,13 +581,7 @@ namespace LocalArknightsLauncher
                     Status(() => T("Something is missing. Run LocalArknights-Setup.exe again. It repairs this.", "缺少文件。请再运行一次 LocalArknights-Setup.exe 来修复。"));
                     return;
                 }
-                certOk = EnsureCertTrusted();
-                if (!certOk)
-                {
-                    Status(() => T("Windows did not accept the game certificate. Close this, open it again and press Yes when Windows asks.",
-                                   "Windows 没有接受游戏证书。请关闭后重新打开，Windows 询问时按“是”。"));
-                    return;
-                }
+                if (!EnsureCertMade()) { Broken("The proxy certificate could not be made."); return; }
                 if (Host) StartHost();
                 else StartJoin();
                 Task.Run(() => Watch());
@@ -592,18 +603,7 @@ namespace LocalArknightsLauncher
                 if (shuttingDown) return;
                 Thread.Sleep(5000);
             }
-            StartJoinProxy();
             Ready();
-        }
-
-        private void StartJoinProxy()
-        {
-            KillProc(ref proxyProc);
-            proxyProc = Keep(StartBg(mitmdumpExe,
-                string.Format("--mode local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe --set rawtcp=false -s \"{0}\"", proxyScript),
-                rootDir, proxyLogPath));
-            Thread.Sleep(1500);
-            Log("Proxy active.");
         }
 
         private Thread watcher;
@@ -622,13 +622,15 @@ namespace LocalArknightsLauncher
                 {
                     bool proxyDown = proxyProc != null && proxyProc.HasExited;
                     bool serverDown = Host && ready && !IsPortOpen(10029);
+                    if (ready && Updater.GameRunning() && !LinkUp) NotLinked();
+                    if (Host && phoneProxy && proxyProc == null && PhoneRule()) StartPhoneProxy();
                     if (proxyDown || serverDown)
                     {
                         if (++repairs > 3) { Broken(proxyDown ? "The proxy keeps stopping." : "The server keeps stopping."); continue; }
                         Status(() => T("Something stopped. Starting it again...", "有组件停止了，正在重新启动……"));
                         SetReady(false);
                         if (serverDown) StartServerOnly();
-                        if (proxyDown) { if (Host) StartHostProxy(); else StartJoinProxy(); }
+                        if (proxyDown) StartPhoneProxy();
                         if (!Host || IsPortOpen(10029)) Ready(); else Broken("The server did not start again.");
                     }
                     else if (!Host)
@@ -684,8 +686,9 @@ namespace LocalArknightsLauncher
             StartServerOnly();
             if (!IsPortOpen(10029)) { Broken("The server did not start."); return; }
 
-            // 3. Proxy: this PC's game, and phones on the Wi-Fi (:8080) if enabled
-            StartHostProxy();
+            // 3. Proxy for phones on the Wi-Fi (:8080) if enabled. This PC's game gets its own with PLAY (GameLink).
+            if (phoneProxy && PhoneRule()) StartPhoneProxy();
+            else Log(phoneProxy ? "[3/4] The phone proxy starts after you press PLAY for the first time." : "[3/4] Phone proxy is off.");
 
             // 3b. Optional private VLESS-WS bridge (only if you set up runtime\sing-box yourself).
             // Only the safe copy of its settings is ever run: game addresses only, one ID per player.
@@ -716,21 +719,16 @@ namespace LocalArknightsLauncher
             Ready();
         }
 
-        private void StartHostProxy()
+        private void StartPhoneProxy()
         {
             KillProc(ref proxyProc);
-            string modes = "--mode local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe";
-            if (phoneProxy)
-            {
-                EnsureFirewallRules();
-                modes += " --mode regular@0.0.0.0:8080";
-            }
-            Log("[3/4] Starting proxy" + (phoneProxy ? " (this PC + phones on :8080)" : "") + "...");
             // phone_guard first: tunnels of the phone bridge may only reach game addresses
-            proxyProc = Keep(StartBg(mitmdumpExe, string.Format("{0} --set rawtcp=false -s \"{1}\" -s \"{2}\"", modes, Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, proxyLogPath));
-            Thread.Sleep(1500);
-            Log("[3/4] Proxy active.");
+            proxyProc = Keep(StartBg(mitmdumpExe, string.Format("--mode regular@0.0.0.0:8080 --set rawtcp=false -s \"{0}\" -s \"{1}\"", Path.Combine(rootDir, @"proxy\phone_guard.py"), proxyScript), rootDir, phoneLogPath));
+            Log("[3/4] Phone proxy active on :8080.");
         }
+
+        /// <summary>Whether Windows lets phones reach :8080. Without the rule Windows would ask in a window of its own.</summary>
+        private bool PhoneRule() { return Hidden("netsh", "advfirewall firewall show rule name=\"" + GameLink.PhoneRule + "\"", rootDir, 5000) == 0; }
 
         private void StartTunnel()
         {
@@ -800,20 +798,6 @@ namespace LocalArknightsLauncher
             }
             WriteSettings();
             Restart();
-        }
-
-        private void EnsureFirewallRules()
-        {
-            try
-            {
-                RunHidden("netsh", "advfirewall firewall delete rule name=\"LocalArknights Phone Proxy 8080\"", rootDir, 5000);
-                RunHidden("netsh", "advfirewall firewall add rule name=\"LocalArknights Phone Proxy 8080\" dir=in action=allow protocol=TCP localport=8080 profile=private", rootDir, 5000);
-                Log("Windows Firewall: port 8080 opened on private (home) networks for phones.");
-            }
-            catch (Exception ex)
-            {
-                Log("Warning: could not configure the firewall (" + ex.Message + ").");
-            }
         }
 
         private void StartServerOnly()
@@ -948,19 +932,46 @@ namespace LocalArknightsLauncher
             return path;
         }
 
-        private bool LaunchGame(string label)
+        /// <summary>
+        /// Opens the game through the game link. The game's own file demands administrator rights, so Windows asks once;
+        /// that one answer covers the link and the game. A link that already runs is only told to open the game again.
+        /// </summary>
+        private bool LaunchGame(string label, string exe)
         {
-            string exe = FindGame(label);
-            if (exe == null) return false;
+            string ask = Path.Combine(rootDir, GameLink.AskFile);
             try
             {
-                Process.Start(new ProcessStartInfo { FileName = exe, WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true });
-                Log("Launched Arknights " + label + ".");
+                if (LinkUp)
+                {
+                    File.WriteAllText(ask, label);
+                    Log("Opening Arknights " + label + "...");
+                    return true;
+                }
+                File.Delete(ask);
+                link = Process.Start(new ProcessStartInfo
+                {
+                    FileName = Application.ExecutablePath,
+                    Arguments = string.Format("--game-link {0} {1} {2}", Process.GetCurrentProcess().Id, label, Host && phoneProxy ? "PHONES" : "PC"),
+                    WorkingDirectory = rootDir,
+                    UseShellExecute = true,
+                    Verb = GameLink.Verb
+                });
+                Log("Connecting and opening Arknights " + label + "...");
+                Process started = link;
+                Task.Run(() =>
+                {
+                    started.WaitForExit();
+                    if (shuttingDown) return;
+                    Log("[ERROR] The game link stopped (code " + started.ExitCode + "). See runtime\\launcher_proxy.log.");
+                    Status(() => T("The connection to the game stopped. Close the game, then press PLAY.", "与游戏的连接已停止。请关闭游戏，然后按 PLAY。"));
+                });
                 return true;
             }
-            catch (Exception ex)
+            catch (System.ComponentModel.Win32Exception ex)
             {
-                Log("[ERROR] Failed launching Arknights " + label + ": " + ex.Message);
+                Log("[ERROR] " + ex.Message);
+                if (ex.NativeErrorCode == 1223) Status(() => T("Windows asks because the game itself needs it. Press PLAY again and choose Yes.", "是游戏本身需要管理员权限，所以 Windows 会询问。请再按一次 PLAY，然后选“是”。"));
+                else Status(() => T("The game did not start. Press PLAY to try again.", "游戏没有启动。请再按一次 PLAY。"));
                 return false;
             }
         }
@@ -1010,7 +1021,7 @@ namespace LocalArknightsLauncher
             return false;
         }
 
-        private Process StartBg(string exe, string args, string workDir, string logFile, Action<string> onLine = null)
+        public static Process StartBg(string exe, string args, string workDir, string logFile, Action<string> onLine = null)
         {
             var psi = new ProcessStartInfo
             {
@@ -1024,6 +1035,7 @@ namespace LocalArknightsLauncher
                 StandardOutputEncoding = logFile != null ? Encoding.UTF8 : null,
                 StandardErrorEncoding = logFile != null ? Encoding.UTF8 : null
             };
+            psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";     // the proxy's log lines arrive at once, not in blocks
             var p = new Process { StartInfo = psi };
             if (logFile != null)
             {
@@ -1078,13 +1090,14 @@ namespace LocalArknightsLauncher
             }
         }
 
-        private void RunHidden(string exe, string args, string workDir, int timeoutMs)
+        private void RunHidden(string exe, string args, string workDir, int timeoutMs) { Hidden(exe, args, workDir, timeoutMs); }
+
+        /// <summary>Runs a program without a window and returns its exit code, or -1 when it takes too long.</summary>
+        public static int Hidden(string exe, string args, string workDir, int timeoutMs)
         {
             var psi = new ProcessStartInfo { FileName = exe, Arguments = args, WorkingDirectory = workDir, UseShellExecute = false, CreateNoWindow = true };
             using (var p = Process.Start(psi))
-            {
-                if (p != null) p.WaitForExit(timeoutMs);
-            }
+                return p != null && p.WaitForExit(timeoutMs) ? p.ExitCode : -1;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -1164,6 +1177,92 @@ namespace LocalArknightsLauncher
         }
     }
 
+    /// <summary>
+    /// The only part with administrator rights: catches the game's traffic (Windows allows that to administrators only) and
+    /// opens the game, whose own file demands the same. No window. Ends together with the launcher that started it.
+    /// </summary>
+    static class GameLink
+    {
+        public const string PhoneRule = "LocalArknights Phone Proxy 8080";
+        public const string AskFile = @"runtime\play_request.txt";
+        // for tests without administrator rights; a program started as administrator never sees the caller's variables
+        public static readonly string Verb = Environment.GetEnvironmentVariable("LARK_LINK_VERB") ?? "runas";
+
+        public static int Run(int launcherId, string game, bool phones)
+        {
+            string root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+            Process launcher;
+            try { launcher = Process.GetProcessById(launcherId); var held = launcher.Handle; }
+            catch (Exception) { return 2; }
+            try
+            {
+                Trust();
+                if (phones && LauncherForm.Hidden("netsh", "advfirewall firewall show rule name=\"" + PhoneRule + "\"", root, 5000) != 0)
+                    LauncherForm.Hidden("netsh", "advfirewall firewall add rule name=\"" + PhoneRule + "\" dir=in action=allow protocol=TCP localport=8080 profile=private", root, 5000);
+                string py = Path.Combine(root, @"runtime\python");
+                if (!File.Exists(Path.Combine(py, "python.exe"))) py = Path.Combine(root, @"runtime\proxy_venv\Scripts");
+                string mitm = File.Exists(Path.Combine(py, "mitmdump.exe")) ? Path.Combine(py, "mitmdump.exe") : Path.Combine(py, @"Scripts\mitmdump.exe");
+                string mode = Environment.GetEnvironmentVariable("LARK_LINK_MODE") ?? "local:Arknights.exe,PlatformProcess.exe,QtWebEngineProcess.exe,msedgewebview2.exe";
+                string args = string.Format("--mode {0} --set rawtcp=false -s \"{1}\"", mode, Path.Combine(root, @"proxy\proxy_redirect.py"));
+                Func<Process> proxy = () => LauncherForm.Keep(LauncherForm.StartBg(mitm, args, root, Path.Combine(root, @"runtime\launcher_proxy.log")));
+                Process p = proxy();
+                if (p.WaitForExit(2000)) return 3;      // never open the game without its link: it would go to the official servers
+                Open(root, game);
+                int restarts = 0;
+                string ask = Path.Combine(root, AskFile);
+                while (!launcher.WaitForExit(500))
+                {
+                    if (p.HasExited)
+                    {
+                        if (++restarts > 3) return 3;
+                        p = proxy();
+                    }
+                    if (!File.Exists(ask)) continue;
+                    string which;
+                    try { which = File.ReadAllText(ask).Trim(); File.Delete(ask); }
+                    catch (IOException) { continue; }   // still being written
+                    Open(root, which);
+                }
+                try { p.Kill(); } catch (Exception) { }
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                try { File.AppendAllText(Path.Combine(root, @"runtime\launcher_proxy.log"), "\r\n[game link] " + ex.Message + "\r\n"); } catch (Exception) { }
+                return 4;
+            }
+        }
+
+        /// <summary>Opens CN or EN from the launcher's settings: nothing else can be asked for.</summary>
+        private static void Open(string root, string game)
+        {
+            string key = game == "EN" ? "EN_GAME=" : "CN_GAME=";
+            foreach (string line in File.ReadAllLines(Path.Combine(root, "launcher_settings.ini")))
+            {
+                if (!line.StartsWith(key)) continue;
+                string exe = line.Substring(key.Length).Trim();
+                Process.Start(new ProcessStartInfo { FileName = exe, WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true });
+                return;
+            }
+        }
+
+        /// <summary>Makes Windows trust this PC's own proxy certificate.</summary>
+        private static void Trust()
+        {
+            var cert = new X509Certificate2(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @".mitmproxy\mitmproxy-ca-cert.cer"));
+            using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
+            {
+                store.Open(OpenFlags.ReadOnly);
+                if (store.Certificates.Find(X509FindType.FindByThumbprint, cert.Thumbprint, false).Count > 0) return;
+            }
+            using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
+            {
+                store.Open(OpenFlags.ReadWrite);
+                store.Add(cert);
+            }
+        }
+    }
+
     static class Program
     {
         public static Mutex Single;
@@ -1175,6 +1274,7 @@ namespace LocalArknightsLauncher
             Application.SetCompatibleTextRenderingDefault(false);
             // draws the screen into pictures and quits, starting nothing: for looking at the design
             if (args.Length == 2 && args[0] == "--shots") { LauncherForm.Shots(args[1]); return; }
+            if (args.Length == 4 && args[0] == "--game-link") { Environment.ExitCode = GameLink.Run(int.Parse(args[1]), args[2], args[3] == "PHONES"); return; }
             bool first;
             Single = new Mutex(true, "Global\\LocalArknightsLauncher", out first);
             if (!first) { MessageBox.Show("LocalArknights is already open.\r\nLocalArknights 已经打开了。", "LocalArknights"); return; }

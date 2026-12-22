@@ -23,7 +23,7 @@ class Client:
 
     def sql(self, query):
         r = subprocess.run([str(self.runtime / "mysql/bin/mysql.exe"), "-u", "root", "-h", "127.0.0.1", "-P", str(self.mysql),
-                            "--default-character-set=utf8mb4", "-N", "-r", "arknights", "-e", query], capture_output=True)
+                            "--default-character-set=utf8mb4", "-N", "-r", "arknights"], input=query.encode(), capture_output=True)
         if r.returncode:
             raise RuntimeError(r.stderr.decode("utf-8", "replace"))
         return r.stdout.decode("utf-8")
@@ -51,7 +51,7 @@ class Client:
     def battle_data(self, data):
         """Encrypts battle results the way the game does."""
         from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-        login_time = str(self.save()["pushFlags"]["status"])
+        login_time = str(json.loads(self.sql(f"SELECT JSON_EXTRACT(user,'$.pushFlags.status') FROM account WHERE uid={int(self.uid)}")))
         key = hashlib.md5(("pM6Umv*^hVQuB6t&" + login_time).encode()).digest()
         raw = json.dumps(data).encode()
         pad = 16 - len(raw) % 16

@@ -222,7 +222,7 @@ def api_status():
     return jsonify({
         "mysql": mysql_up,
         "server": port_open(http_port),
-        "proxy": "mitmdump.exe" in tasks,
+        "proxy": "windows-redirector.exe" in tasks,     # the part that catches this PC's game; phones have their own
         "game": "arknights.exe" in tasks,
         "tunnel": "cloudflared.exe" in tasks,
         "httpPort": http_port,
@@ -344,9 +344,14 @@ def api_launch_game():
     path_str = clients["en"] if region == "EN" else clients["cn"]
     if not path_str or not pathlib.Path(path_str).is_file():
         return jsonify({"error": f"{region} client not configured or not found ({path_str or 'unset'}). Use the Launcher window to locate it first."}), 404
-    exe = pathlib.Path(path_str)
-    subprocess.Popen([str(exe)], cwd=str(exe.parent))
-    return jsonify({"ok": True, "region": region})
+    tasks = running_programs()
+    if "localarknightslauncher.exe" not in tasks:
+        return jsonify({"error": "Open LocalArknights first. It connects the game to your server."}), 409
+    if "arknights.exe" in [line.split('","')[0].strip('"') for line in tasks.splitlines()]:
+        return jsonify({"error": "The game is already open. Close it first."}), 409
+    # the launcher opens it: started from here the game would go to the official servers
+    (RUNTIME / "play_request.txt").write_text(region, encoding="ascii")
+    return jsonify({"success": True})
 
 
 @app.route("/api/logs")

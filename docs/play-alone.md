@@ -14,7 +14,7 @@ You need a Windows PC, about 10 GB of free space besides the game, and the inter
 
 ![Setup: install](img/setup-play.png)
 
-**5. Open LocalArknights from the desktop and press PLAY.** Windows asks for permission. Press **Yes**: the app needs it to connect the game to your own PC.
+**5. Open LocalArknights from the desktop and press PLAY.** Windows asks for permission. Press **Yes**: the game itself needs it, and so does connecting it to your own PC. LocalArknights asks for nothing else.
 
 ![The PLAY screen](img/play.png)
 

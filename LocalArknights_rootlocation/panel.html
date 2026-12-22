@@ -624,7 +624,7 @@ function drawStates() {
   if (!d || !$("states")) return;
   const state = (name, note, up, on = "On", off = "Off", calm) => el("div", {className:"stat"},
     el("small", {textContent:name}), el("b", {className:"row"}, el("i", {className:"dot " + (up ? "ok" : calm ? "" : "bad")}), up ? on : off), el("em", {textContent:note}));
-  $("states").replaceChildren(state("MySQL database", "Holds every save", d.mysql), state("Game server", "Answers the game", d.server), state("Local proxy", "Sends this PC's game to your server", d.proxy),
+  $("states").replaceChildren(state("MySQL database", "Holds every save", d.mysql), state("Game server", "Answers the game", d.server), state("Local proxy", "Sends this PC's game to your server", d.proxy, "On", "Starts with PLAY", true),
     state("Cloudflare Tunnel", "Lets friends in from outside", d.tunnel, "On", "Off", true), state("Game client", "Arknights on this PC", d.game, "Running", "Closed", true));
   const c = d.clients || {};
   const [cn, en] = $("home").querySelectorAll(".two .btn");

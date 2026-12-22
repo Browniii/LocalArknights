@@ -267,7 +267,9 @@ class LocalArknightsRedirector:
     def running(self):
         # A word only this proxy and the server on this PC know. It marks requests of a game that runs on this
         # PC itself, so the server can tell the host from friends, whose requests also arrive from this PC.
-        if self.host in ("127.0.0.1", "localhost", "::1"):
+        # Only the proxy that catches this PC's own game writes it: the one for phones runs beside it and must not replace it.
+        local = any(str(m).startswith("local") for m in ctx.options.mode)
+        if local and self.host in ("127.0.0.1", "localhost", "::1"):
             self.here = secrets.token_hex(24)
             HERE_FILE.write_text(self.here, encoding="utf-8")
         # mitmdump's own flow lines print full addresses, login tokens included; ours below don't

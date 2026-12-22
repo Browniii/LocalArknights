@@ -118,9 +118,11 @@ def home_routes(logs, read_cfg, port_open, running_programs, read_clients, load_
         add("database", "MySQL database", "ok" if db else "bad", "Running." if db else "Off. Open LocalArknights and wait for Ready.")
         up = port_open(int(server.get("http", 10029)))
         add("server", "Game server", "ok" if up else "bad", "Running." if up else "Off. Open LocalArknights and wait for Ready.")
-        helper = "mitmdump.exe" in programs
-        add("proxy", "Local proxy", "ok" if helper else "bad",
-            "Running." if helper else "Off, so the game cannot reach this server. Open LocalArknights and wait for Ready.")
+        linked = "windows-redirector.exe" in programs
+        playing = "arknights.exe" in programs
+        add("proxy", "Local proxy", "bad" if playing and not linked else "ok",
+            "Running." if linked else "The game is open without it. Close the game and press PLAY in LocalArknights." if playing
+            else "Starts when you press PLAY.")
         clients = read_clients()
         has_game = clients["cnExists"] or clients["enExists"]
         add("game", "Game on this PC", "ok" if has_game else "warn",
