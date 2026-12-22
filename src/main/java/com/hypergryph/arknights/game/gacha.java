@@ -75,6 +75,9 @@ public class gacha {
 
     @PostMapping("/normalGacha")
     public JSONObject normalGacha(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "slotId", "tagList")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /gacha/normalGacha");
         ArknightsApplication.LOGGER.info("normalG:" + jsonBody);
@@ -551,6 +554,9 @@ public class gacha {
     public JSONObject getPoolDetail(@RequestBody JSONObject jsonBody,
                                     HttpServletRequest request,
                                     HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "poolId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String poolId = jsonBody.getString("poolId");
         ArknightsApplication.LOGGER.info("getPoolD:" + jsonBody);
 

@@ -105,6 +105,9 @@ public class autoChessPerm {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject syncInfo(@RequestHeader(value = "secret", required = false)String secret, @RequestBody JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "actId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] 同步卫戍协议数据/autoChessPerm/syncInfo");
         ArknightsApplication.LOGGER.info("ACP syncInfo:" + jsonBody);
@@ -945,6 +948,9 @@ public class autoChessPerm {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject createTeam(@RequestHeader(value = "secret", required = false) String secret, @RequestBody JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "activityId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] 创建卫戍协议房间/autoChessPerm/finishGuideBattle");
         JSONObject result = new JSONObject(true);

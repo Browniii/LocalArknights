@@ -370,6 +370,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject UpgradeSkill(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charInstId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] 技能升级/charBuild/upgradeSkill");
         int charInstId = JsonBody.getIntValue("charInstId");
@@ -548,6 +551,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject BoostPotential(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charInstId", "targetRank", "itemId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "]  /charBuild/boostPotential");
         int charInstId = JsonBody.getIntValue("charInstId");
@@ -1401,6 +1407,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject unlockEquipment(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charInstId", "equipId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /charBuild/unlockEquipment");
         int charInstId = JsonBody.getIntValue("charInstId");
@@ -1516,6 +1525,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject setEquipment(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charInstId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /charBuild/setEquipment");
         int charInstId = JsonBody.getIntValue("charInstId");
@@ -1578,6 +1590,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject upgradeEquipment(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charInstId", "equipId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[" + "/" + clientIp + "] /charBuild/upgradeEquipment");
         int charInstId = JsonBody.getIntValue("charInstId");
@@ -2050,6 +2065,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject addonStoryUnlock(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charId", "storyId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /charBuild/addonStory/unlock");
         String charId = JsonBody.getString("charId");
@@ -2131,6 +2149,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject addonStageBattleStart(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "charId", "stageId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /charBuild/addonStage/battleStart");
         String charId = JsonBody.getString("charId");
@@ -2212,6 +2233,9 @@ public class charBuild {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject addonStageBattleFinish(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "data")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /charBuild/addonStage/battleFinish");
         List<Account> Accounts = userDao.queryAccountBySecret(secret);

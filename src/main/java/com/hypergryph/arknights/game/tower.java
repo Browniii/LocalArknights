@@ -983,6 +983,9 @@ public class tower {
     public JSONObject layerReward(@RequestHeader(value = "secret", required = false) String secret,
                                   @RequestBody(required = false) JSONObject body,
                                   HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(body, "tower", "layers")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         String towerId = body == null ? null : body.getString("tower");
         JSONArray layers = body == null ? null : body.getJSONArray("layers");

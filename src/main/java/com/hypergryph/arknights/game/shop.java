@@ -3941,6 +3941,9 @@ public class shop {
     public JSONObject buyFurniGood(@RequestHeader(value = "secret", required = false) String secret,
                                    @RequestBody JSONObject jsonBody,
                                    HttpServletRequest request, HttpServletResponse response) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(jsonBody, "goodId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String goodId = jsonBody.getString("goodId");
         int buyCount = Math.max(1, jsonBody.getIntValue("buyCount"));
         String costType = jsonBody.getString("costType");

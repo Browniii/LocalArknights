@@ -97,7 +97,7 @@ public final class CollabActivityHelper {
         }
         JSONObject actRoot = ensureNode(userData, "activity");
         JSONObject tshop = ensureNode(userData, "tshop");
-        boolean changed = false;
+        boolean changed = StageExtras.sync(userData);
         // the event the GM panel switched on runs even when its date is the EN one, outside the CN table's window
         JSONObject event = EventState.running();
         String running = event == null ? "" : event.getString("id");

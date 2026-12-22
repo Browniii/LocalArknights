@@ -13501,6 +13501,35 @@ public class rlv2 {
         }
     }
 
+    /** Drops the commission the player took; it no longer pays out. */
+    @PostMapping(value = {"/nodeMission/giveUp"}, produces = {"application/json;charset=UTF-8"})
+    public JSONObject nodeMissionGiveUp(@RequestHeader(value = "secret", required = false) String secret,
+                                        @RequestBody(required = false) JSONObject body) {
+        List<Account> accounts = userDao.queryAccountBySecret(secret);
+        if (accounts.size() != 1) {
+            return bad("无法查询到此账户", 2);
+        }
+        long uid = accounts.get(0).getUid();
+        synchronized (ArknightsApplication.userLock(uid)) {
+            accounts = userDao.queryAccountBySecret(secret);
+            if (accounts.size() != 1) {
+                return bad("无法查询到此账户", 2);
+            }
+            JSONObject userData = JSONObject.parseObject(accounts.get(0).getUser());
+            Rlv2Helper.ensure(userData);
+            JSONObject cur = userData.getJSONObject("rlv2").getJSONObject("current");
+            JSONObject rec = cur == null ? null : cur.getJSONObject("record");
+            if (rec == null || !rec.containsKey("pendingTaskId")) {
+                return bad("no commission to give up", 1);
+            }
+            rec.remove("pendingTaskId");
+            rec.remove("pendingTaskTier");
+            userDao.setUserData(uid, userData);
+            com.hypergryph.arknights.core.dao.RogueRunDao.save(uid, cur);
+            return delta(cur);
+        }
+    }
+
     /** 委托奖励三选一：scene_ro{N}_taskreward<tier>_enter + 随机 3 个 taskrewardN_* 选项 */
     private static JSONArray buildTaskRewardPending(JSONObject cur, String theme, int tier) {
         JSONObject details = themeDetails(theme);

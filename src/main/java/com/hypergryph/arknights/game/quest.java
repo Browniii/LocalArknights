@@ -233,6 +233,7 @@ public class quest {
                         JSONObject notRestored = com.hypergryph.arknights.core.function.StageLevelCap.takeSent(UserSyncData);
                         JSONObject loweredTroop = com.hypergryph.arknights.core.function.StageLevelCap
                                 .lowerForBattle(UserSyncData, JsonBody, stage_table);
+                        com.hypergryph.arknights.core.function.StageExtras.onBattleStart(UserSyncData, JsonBody, stageId);
                         userDao.setUserData(uid, UserSyncData);
                         result = new JSONObject(true);
                         JSONObject playerDataDelta = new JSONObject(true);
@@ -577,6 +578,8 @@ public class quest {
             JSONObject modifiedDelta = playerDataDelta.getJSONObject("modified");
             com.hypergryph.arknights.core.function.CollabActivityHelper
                     .onStageCleared(UserSyncData, stageId, completeState, modifiedDelta);
+            com.hypergryph.arknights.core.function.StageExtras
+                    .onBattleWon(UserSyncData, BattleData, stageId, completeState, modifiedDelta, result);
             MissionHelper.syncAndPutDelta(UserSyncData, modifiedDelta, missionSnap);
             // 模组任务变化项（只发变化的那几条，不推整个 equipment 节点）
             if (equipMissionDelta.containsKey("missions")) {
@@ -2533,6 +2536,9 @@ public class quest {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject SquadFormation(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "squadId", "slots")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /quest/squadFormation");
         if (!ArknightsApplication.enableServer) {
@@ -2588,6 +2594,9 @@ public class quest {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject SaveBattleReplay(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "battleReplay")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /quest/saveBattleReplay");
         JSONObject BattleData;
@@ -2645,6 +2654,9 @@ public class quest {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject GetBattleReplay(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "stageId")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /quest/getBattleReplay");
         if (!ArknightsApplication.enableServer) {
@@ -2692,6 +2704,9 @@ public class quest {
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject ChangeSquadName(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+        if (com.hypergryph.arknights.core.function.SaveCall.lacks(JsonBody, "squadId", "name")) {
+            return com.hypergryph.arknights.core.function.SaveCall.error(1, "bad request");
+        }
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] /quest/changeSquadName");
         if (!ArknightsApplication.enableServer) {

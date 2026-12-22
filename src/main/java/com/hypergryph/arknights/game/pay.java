@@ -50,7 +50,7 @@ public class pay {
      * 判定"已支付"所需的轮询次数：客户端每调一次 /pay/order/v1/state 记一次 times，
      * {@code times >= requiredTimes} 即视为支付确认完成（config.json → pay.time）。
      */
-    private static int requiredTimes() {
+    static int requiredTimes() {
         try {
             JSONObject payCfg = payConfig();
             int time = payCfg == null ? 0 : payCfg.getIntValue("time");
