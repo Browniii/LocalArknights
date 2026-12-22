@@ -657,8 +657,21 @@ namespace LocalArknightsLauncher
             StartServerOnly();
         }
 
+        private int ConfiguredClientCount()
+        {
+            int count = 0;
+            if (!string.IsNullOrWhiteSpace(gameExe) && File.Exists(gameExe)) count++;
+            if (!string.IsNullOrWhiteSpace(gameExeEn) && File.Exists(gameExeEn)) count++;
+            return count;
+        }
+
         private void AutoLaunch()
         {
+            if (ConfiguredClientCount() >= 2)
+            {
+                Log("Multiple clients configured (CN & EN) — click \"Launch CN\" or \"Launch EN (Global)\" to pick which one to start.");
+                return;
+            }
             if (autoLaunch == "EN") LaunchGame("EN");
             else if (autoLaunch == "CN") LaunchGame("CN");
         }

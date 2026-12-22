@@ -26,12 +26,16 @@ public class shop {
     public shop() {
     }
 
+    private static final String FREE_FANG_SKIN_ID = "char_123_fang@winter#1";
+
     @PostMapping(
             value = {"/getSkinGoodList"},
             produces = {"application/json;charset=UTF-8"}
     )
     public JSONObject getSkinGoodList(@RequestHeader(value = "secret", required = false) String secret,
-                                      @RequestBody JSONObject JsonBody) {
+                                      @RequestBody(required = false) JSONObject JsonBody,
+                                      HttpServletRequest request) {
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
         JSONArray goodList = new JSONArray();
         java.util.Map<String, JSONObject> fromFile = skinGoodListIndex();
         for (Map.Entry<String, Object> entry : ArknightsApplication.skinTable.entrySet()) {
@@ -40,20 +44,29 @@ public class shop {
                 continue;
             }
             JSONObject skinData = ArknightsApplication.skinTable.getJSONObject(skinId);
-            if (skinData == null || !skinData.getBooleanValue("isBuySkin")) {
+            if (skinData == null) {
+                continue;
+            }
+            if (!skinData.getBooleanValue("isBuySkin")) {
+                continue;
+            }
+            String charId = skinData.getString("charId");
+            if (isGlobal && com.hypergryph.arknights.core.function.EnCatalog.available()
+                    && charId != null && !com.hypergryph.arknights.core.function.EnCatalog.enHasChar(charId)) {
                 continue;
             }
             JSONObject displaySkin = skinData.getJSONObject("displaySkin");
             if (displaySkin == null) {
                 continue;
             }
-            // 配置里有这一件（官方在售）→ 完全沿用官方的 goodId / 价格 / 折扣 / 上下架时间
             JSONObject cfg = fromFile.get(skinId);
             JSONObject good = new JSONObject(true);
-            good.put("charId", skinData.getString("charId"));
+            good.put("charId", charId);
             good.put("skinId", skinId);
+            // Prefix goodId with SKIN_STORE_ (not SS_) so Outfit Store stays fully functional
+            // while Recommended tab SKINSHOP banners (SS_*) are cleanly suppressed.
             if (cfg != null) {
-                good.put("goodId", cfg.getString("goodId"));
+                good.put("goodId", "SKIN_STORE_" + skinId);
                 good.put("slotId", cfg.containsKey("slotId") ? cfg.getIntValue("slotId")
                         : displaySkin.getIntValue("sortId"));
                 good.put("skinName", cfg.getString("skinName") != null
@@ -68,7 +81,7 @@ public class shop {
                 if (price <= 0) {
                     price = DEFAULT_SKIN_PRICE;
                 }
-                good.put("goodId", "SS_" + skinId);
+                good.put("goodId", "SKIN_STORE_" + skinId);
                 good.put("slotId", displaySkin.getIntValue("sortId"));
                 good.put("skinName", displaySkin.getString("skinName"));
                 good.put("currencyUnit", "DIAMOND");
@@ -91,7 +104,7 @@ public class shop {
         result.put("playerDataDelta", playerDataDelta);
         result.put("goodList", goodList);
         result.put("gachaGoodList", new JSONArray());
-        ArknightsApplication.LOGGER.info("[shop] getSkinGoodList 返回 {} 个皮肤（全部标记可购买）", goodList.size());
+        ArknightsApplication.LOGGER.info("[shop] getSkinGoodList 返回 {} 个皮肤 (isGlobal={})", goodList.size(), isGlobal);
         return result;
     }
     
@@ -131,7 +144,8 @@ public class shop {
         if (goodId == null) {
             return "";
         }
-        String skinId = goodId.startsWith("SS_") ? goodId.substring(3) : goodId;
+        String skinId = goodId.startsWith("SKIN_STORE_") ? goodId.substring(11)
+                : (goodId.startsWith("SS_") ? goodId.substring(3) : goodId);
         int revIdx = skinId.lastIndexOf("_r");
         if (revIdx > 0 && revIdx + 2 < skinId.length()
                 && skinId.substring(revIdx + 2).matches("\\d+")) {
@@ -843,7 +857,7 @@ public class shop {
     private static java.util.Map<String, String> snapshotUserNodes(JSONObject userData) {
         java.util.Map<String, String> snapshot = new java.util.HashMap<>();
         for (String node : new String[]{"status", "inventory", "troop", "skin",
-                "building", "dexNav", "consumable"}) {
+                "building", "dexNav", "consumable", "crisisV2", "retro"}) {
             JSONObject obj = userData.getJSONObject(node);
             if (obj != null) {
                 snapshot.put(node, obj.toJSONString());
@@ -873,7 +887,7 @@ public class shop {
      * @param modified 可为 null（只要落库、不用下发时）
      * @return 是否发生了推进
      */
-    static boolean refreshLowShopGroup(JSONObject userData, JSONObject modified) {
+    public static boolean refreshLowShopGroup(JSONObject userData, JSONObject modified) {
         JSONObject shop = userData == null ? null : userData.getJSONObject("shop");
         if (shop == null) {
             return false;
@@ -889,6 +903,17 @@ public class shop {
             return false;
         }
         int cost = ls.getIntValue("lggCostTotal");
+        String cur = ls.getString("curGroupId");
+        // Tiers are unlocked forever: preserve prior Group_2 / Group_3 unlocks even across group ID renames
+        if (cur != null) {
+            if (cur.endsWith("_Group_3") && cost < 10) {
+                cost = 10;
+                ls.put("lggCostTotal", cost);
+            } else if (cur.endsWith("_Group_2") && cost < 5) {
+                cost = 5;
+                ls.put("lggCostTotal", cost);
+            }
+        }
         String best = null;
         int bestThreshold = Integer.MIN_VALUE;
         for (int i = 0; i < groupsInfo.size(); i++) {
@@ -909,7 +934,6 @@ public class shop {
         if (best == null) {
             return false;
         }
-        String cur = ls.getString("curGroupId");
         if (best.equals(cur)) {
             return false;
         }
@@ -932,8 +956,12 @@ public class shop {
         return true;
     }
 
-    /** 打开资质凭证区时自愈：已满足门槛却卡在旧阶段的老存档 */
     private static void healLowShopGroup(String secret) {
+        healLowShopGroup(secret, null);
+    }
+
+    /** 打开资质凭证区时自愈：已满足门槛却卡在旧阶段的老存档，并把 curGroupId 放进 modified 下发给客户端 */
+    private static void healLowShopGroup(String secret, JSONObject modifiedOut) {
         try {
             List<Account> accounts = userDao.queryAccountBySecret(secret);
             if (accounts.size() != 1) {
@@ -941,7 +969,7 @@ public class shop {
             }
             Account account = accounts.get(0);
             JSONObject userData = JSONObject.parseObject(account.getUser());
-            if (refreshLowShopGroup(userData, null)) {
+            if (refreshLowShopGroup(userData, modifiedOut)) {
                 userDao.setUserData(account.getUid(), userData);
             }
         } catch (Exception e) {
@@ -1057,8 +1085,8 @@ public class shop {
                             return dup;
                         }
 
-                        int price = skinPriceOfSkinId(skinId);
-                        if (price <= 0) {
+                        int price = FREE_FANG_SKIN_ID.equals(skinId) ? 0 : skinPriceOfSkinId(skinId);
+                        if (!FREE_FANG_SKIN_ID.equals(skinId) && price <= 0) {
                             price = DEFAULT_SKIN_PRICE;
                         }
                         JSONObject statusNode = UserSyncData.getJSONObject("status");
@@ -1143,8 +1171,55 @@ public class shop {
                                   @RequestBody JSONObject JsonBody,
                                   HttpServletResponse response, HttpServletRequest request) {
         ArknightsApplication.LOGGER.info("[" + ArknightsApplication.getIpAddr(request) + "] /shop/buyHighGood");
-        return buyShardGood(secret, JsonBody, response,
+        JSONObject res = buyShardGood(secret, JsonBody, response,
                 ArknightsApplication.HighGoodList.getJSONArray("goodList"), "hggShard", false);
+        // If a Gold Cert operator has Story Atlas linked companions (e.g., Estelle -> Earthspirit & Breeze, Aroma -> Roberta), grant them too!
+        if (res != null && res.getIntValue("result") == 0 && JsonBody != null && secret != null) {
+            String goodId = JsonBody.getString("goodId");
+            String boughtCharId = null;
+            JSONArray gl = ArknightsApplication.HighGoodList == null ? null : ArknightsApplication.HighGoodList.getJSONArray("goodList");
+            if (gl != null && goodId != null) {
+                for (int i = 0; i < gl.size(); i++) {
+                    JSONObject g = gl.getJSONObject(i);
+                    if (g != null && goodId.equals(g.getString("goodId"))) {
+                        JSONObject it = g.getJSONObject("item");
+                        if (it != null && "CHAR".equals(it.getString("type"))) {
+                            boughtCharId = it.getString("id");
+                        }
+                        break;
+                    }
+                }
+            }
+            if (boughtCharId != null) {
+                List<Account> accs = userDao.queryAccountBySecret(secret);
+                if (accs != null && accs.size() == 1) {
+                    Long uid = accs.get(0).getUid();
+                    synchronized (ArknightsApplication.userLock(uid)) {
+                        List<Account> fresh = userDao.queryAccountByUid(uid);
+                        JSONObject user = JSONObject.parseObject((fresh != null && !fresh.isEmpty() ? fresh.get(0) : accs.get(0)).getUser());
+                        JSONArray compDrops = new JSONArray();
+                        boolean isGlobalReq = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+                        List<String> compGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.grantCompanionsFor(
+                                user, uid, boughtCharId, compDrops, isGlobalReq);
+                        if (!compGot.isEmpty()) {
+                            userDao.setUserData(uid, user);
+                            JSONArray items = res.getJSONArray("items");
+                            if (items != null) {
+                                items.addAll(compDrops);
+                            }
+                            JSONObject pdd = res.getJSONObject("playerDataDelta");
+                            JSONObject mod = pdd == null ? null : pdd.getJSONObject("modified");
+                            if (mod != null) {
+                                mod.put("troop", user.getJSONObject("troop"));
+                                mod.put("dexNav", user.getJSONObject("dexNav"));
+                                mod.put("inventory", user.getJSONObject("inventory"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return res;
     }
 
     @PostMapping(
@@ -1344,7 +1419,7 @@ public class shop {
         };
     }
 
-    @RequestMapping({"/getCashGoodList"})
+    @GetMapping({"/getCashGoodList"})
     public JSONObject getCashGoodList() {
         JSONObject result = new JSONObject();
         JSONArray CashGoodList = ArknightsApplication.CashGoodList;
@@ -1356,38 +1431,62 @@ public class shop {
         return result;
     }
 
-    @RequestMapping({"/getGPGoodList"})
+    @GetMapping({"/getGPGoodList"})
     public JSONObject getGPGoodList(@RequestHeader(value = "secret", required = false) String secret) {
-        return withAvailableCounts(ArknightsApplication.GPGoodList, loadUserData(secret), goodId -> gpShopPath(goodId));
+        JSONObject gp = ArknightsApplication.GPGoodList == null
+                ? new JSONObject(true)
+                : JSONObject.parseObject(ArknightsApplication.GPGoodList.toJSONString());
+        stripLimitedTimeGPPacks(gp);
+        return withAvailableCounts(gp, loadUserData(secret), goodId -> gpShopPath(goodId));
     }
 
-    @RequestMapping({"/getLowGoodList"})
+    @GetMapping({"/getLowGoodList"})
     public JSONObject getLowGoodList(@RequestHeader(value = "secret", required = false) String secret) {
         healLowShopGroup(secret);
         return withAvailableCounts(ArknightsApplication.LowGoodList, loadUserData(secret), goodId -> new String[]{"LS"});
     }
 
-    @RequestMapping({"/getHighGoodList"})
-    public JSONObject getHighGoodList(@RequestHeader(value = "secret", required = false) String secret) {
-        return withAvailableCounts(ArknightsApplication.HighGoodList, loadUserData(secret), goodId -> new String[]{"HS"});
+    @GetMapping({"/getHighGoodList"})
+    public JSONObject getHighGoodList(@RequestHeader(value = "secret", required = false) String secret,
+                                      HttpServletRequest request) {
+        JSONObject base = ArknightsApplication.HighGoodList == null
+                ? new JSONObject(true)
+                : JSONObject.parseObject(ArknightsApplication.HighGoodList.toJSONString());
+        if (com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request)) {
+            JSONArray raw = base.getJSONArray("goodList");
+            if (raw != null) {
+                JSONArray filtered = new JSONArray();
+                for (int i = 0; i < raw.size(); i++) {
+                    JSONObject g = raw.getJSONObject(i);
+                    JSONObject it = g == null ? null : g.getJSONObject("item");
+                    if (it != null && "CHAR".equals(it.getString("type"))
+                            && !com.hypergryph.arknights.core.function.EnCatalog.allowChar(it.getString("id"))) {
+                        continue;
+                    }
+                    filtered.add(g);
+                }
+                base.put("goodList", filtered);
+            }
+        }
+        return withAvailableCounts(base, loadUserData(secret), goodId -> new String[]{"HS"});
     }
 
-    @RequestMapping({"/getExtraGoodList"})
+    @GetMapping({"/getExtraGoodList"})
     public JSONObject getExtraGoodList(@RequestHeader(value = "secret", required = false) String secret) {
         return withAvailableCounts(ArknightsApplication.ExtraGoodList, loadUserData(secret), goodId -> new String[]{"ES"});
     }
 
-    @RequestMapping({"/getLMTGSGoodList"})
+    @GetMapping({"/getLMTGSGoodList"})
     public JSONObject getLMTGSGoodList() {
         return ArknightsApplication.LMTGSGoodList;
     }
 
-    @RequestMapping({"/getEPGSGoodList"})
+    @GetMapping({"/getEPGSGoodList"})
     public JSONObject getEPGSGoodList() {
         return ArknightsApplication.EPGSGoodList;
     }
 
-    @RequestMapping({"/getRepGoodList"})
+    @GetMapping({"/getRepGoodList"})
     public JSONObject getRepGoodList() {
         return ArknightsApplication.RepGoodList;
     }
@@ -1500,7 +1599,7 @@ public class shop {
         grant.put("count", itemDef.getIntValue("count") * count);
         JSONArray items = new JSONArray();
         java.util.Map<String, String> before = snapshotUserNodes(userData);
-        userData = handleUserDataChange(grant, userData, account.getUid(), 0, items);
+        userData = handleUserDataChange(grant, userData, account.getUid(), -1, items);
         if (items.isEmpty()) {
             items.add(grant);
         }
@@ -1634,13 +1733,17 @@ public class shop {
         return true;
     }
 
-    @RequestMapping({"/getFurniGoodList"})
+    @GetMapping({"/getFurniGoodList"})
     public JSONObject getFurniGoodList() {
         return ArknightsApplication.FurniGoodList;
     }
 
-    @RequestMapping({"/getSocialGoodList"})
+    @GetMapping({"/getSocialGoodList"})
     public JSONObject getSocialGoodList(@RequestHeader(value = "secret", required = false) String secret) {
+        JSONObject data = loadShopFile("SocialGoodList");
+        if (data != null && data.getJSONArray("goodList") != null) {
+            return data;
+        }
         JSONObject userData = null;
         String uid = null;
         try {
@@ -1913,9 +2016,22 @@ public class shop {
     }
 
     private static JSONObject findSocialGood(JSONObject userData, String uid, String goodId) {
+        if (goodId == null) {
+            return null;
+        }
+        JSONObject staticSocial = loadShopFile("SocialGoodList");
+        JSONArray staticList = staticSocial == null ? null : staticSocial.getJSONArray("goodList");
+        if (staticList != null) {
+            for (int i = 0; i < staticList.size(); i++) {
+                JSONObject g = staticList.getJSONObject(i);
+                if (g != null && goodId.equals(g.getString("goodId"))) {
+                    return g;
+                }
+            }
+        }
         JSONObject list = buildSocialGoodList(userData, uid);
         JSONArray goodList = list.getJSONArray("goodList");
-        if (goodList == null || goodId == null) {
+        if (goodList == null) {
             return null;
         }
         for (int i = 0; i < goodList.size(); i++) {
@@ -1928,7 +2044,7 @@ public class shop {
     }
 
 
-    @RequestMapping({"/getClassicGoodList"})
+    @GetMapping({"/getClassicGoodList"})
     public JSONObject getClassicGoodList() {
         return ArknightsApplication.ClassicGoodList;
     }
@@ -2612,7 +2728,7 @@ public class shop {
             grant.put("count", itemDef.getIntValue("count") * count);
             JSONArray items = new JSONArray();
             java.util.Map<String, String> before = snapshotUserNodes(userData);
-            userData = handleUserDataChange(grant, userData, account.getUid(), 0, items);
+            userData = handleUserDataChange(grant, userData, account.getUid(), -1, items);
             if (items.isEmpty()) {
                 items.add(grant);
             }
@@ -2646,6 +2762,10 @@ public class shop {
             modified.remove("troop");
             modified.remove("dexNav");
             modified.remove("status");
+            JSONObject epgsStatus = diffChanged(JSONObject.parseObject(before.get("status")), userData.getJSONObject("status"));
+            if (!epgsStatus.isEmpty()) {
+                modified.put("status", epgsStatus);
+            }
             JSONObject epgsDelta = new JSONObject(true);
             JSONObject epgsOne = new JSONObject(true);
             epgsOne.put("info", info);
@@ -2791,7 +2911,7 @@ public class shop {
             grant.put("count", itemDef.getIntValue("count") * count);
             JSONArray items = new JSONArray();
             java.util.Map<String, String> before = snapshotUserNodes(userData);
-            userData = handleUserDataChange(grant, userData, account.getUid(), 0, items);
+            userData = handleUserDataChange(grant, userData, account.getUid(), -1, items);
             if (items.isEmpty()) {
                 items.add(grant);
             }
@@ -2957,7 +3077,7 @@ public class shop {
 
         JSONArray items = new JSONArray();
         java.util.Map<String, String> before = snapshotUserNodes(userData);
-        userData = handleUserDataChange(grant, userData, account.getUid(), 0, items);
+        userData = handleUserDataChange(grant, userData, account.getUid(), -1, items);
         mergeNodeDiff(modified, userData, before);
         if (items.isEmpty()) {
             items.add(grant);
@@ -3142,6 +3262,101 @@ public class shop {
         return data;
     }
 
+    /**
+     * Remove ONLY limited-time, returnee (GP_Condition_*), and newbie-promo (GP_NpOne_*, GP_Once_106/438/521/522)
+     * packs from GPGoodList while preserving permanent packs (Monthly Card, Level Packs, Monthly Packs, permanent One-Time Packs).
+     */
+    private static void stripLimitedTimeGPPacks(JSONObject data) {
+        if (data == null) {
+            return;
+        }
+        // Clear returnee / limited-time selector groups only
+        for (String clearKey : new String[]{"chooseGroup", "conditionChooseGroup", "condtionTriggerGroup"}) {
+            if (data.containsKey(clearKey)) {
+                data.put(clearKey, new JSONArray());
+            }
+        }
+        // Filter pack arrays: keep permanent packs, strip limited-time / newbie-promo / returnee packs
+        for (String arrKey : new String[]{"oneTimeGP", "monthlySub", "levelGP", "goodList"}) {
+            JSONArray arr = data.getJSONArray(arrKey);
+            if (arr == null || arr.isEmpty()) {
+                continue;
+            }
+            JSONArray kept = new JSONArray();
+            for (int i = 0; i < arr.size(); i++) {
+                JSONObject pkg = arr.getJSONObject(i);
+                if (pkg != null && keepAfterStrippingLimitTabs(pkg)) {
+                    kept.add(pkg);
+                }
+            }
+            data.put(arrKey, kept);
+        }
+        for (String grpKey : new String[]{"weeklyGroup", "monthlyGroup"}) {
+            JSONObject grp = data.getJSONObject(grpKey);
+            if (grp == null) {
+                continue;
+            }
+            Object rawPkgs = grp.get("packages");
+            if (rawPkgs instanceof JSONObject) {
+                JSONObject pkgs = (JSONObject) rawPkgs;
+                JSONObject kept = new JSONObject(true);
+                for (String k : pkgs.keySet()) {
+                    JSONObject pkg = pkgs.getJSONObject(k);
+                    if (pkg != null && keepAfterStrippingLimitTabs(pkg)) {
+                        kept.put(k, pkg);
+                    }
+                }
+                grp.put("packages", kept);
+            } else if (rawPkgs instanceof JSONArray) {
+                JSONArray pkgs = (JSONArray) rawPkgs;
+                JSONArray kept = new JSONArray();
+                for (int i = 0; i < pkgs.size(); i++) {
+                    JSONObject pkg = pkgs.getJSONObject(i);
+                    if (pkg != null && keepAfterStrippingLimitTabs(pkg)) {
+                        kept.add(pkg);
+                    }
+                }
+                grp.put("packages", kept);
+            }
+        }
+    }
+
+    private static final java.util.Set<String> SUPPRESSED_GP_IDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "GP_Once_106", "GP_Once_438", "GP_Once_521", "GP_Once_522"
+    ));
+
+    /** Suppress limited-time, returnee (GP_Condition_*), and newbie-promo (GP_NpOne_*, GP_Once_106/438/521/522) packs. */
+    private static boolean isSuppressedGPGood(String goodId) {
+        if (goodId == null || goodId.isEmpty()) {
+            return false;
+        }
+        return goodId.startsWith("GP_Condition_")
+                || goodId.startsWith("GP_NpOne_")
+                || SUPPRESSED_GP_IDS.contains(goodId);
+    }
+
+    private static boolean keepAfterStrippingLimitTabs(JSONObject pkg) {
+        if (isSuppressedGPGood(pkg.getString("goodId"))) {
+            return false;
+        }
+        JSONArray tabs = pkg.getJSONArray("tab");
+        if (tabs == null || tabs.isEmpty()) {
+            return true;
+        }
+        JSONArray keptTabs = new JSONArray();
+        for (int i = 0; i < tabs.size(); i++) {
+            String t = tabs.getString(i);
+            if (t != null && !t.toLowerCase(java.util.Locale.ROOT).startsWith("tab_limittime")) {
+                keptTabs.add(t);
+            }
+        }
+        if (keptTabs.isEmpty()) {
+            return false;
+        }
+        pkg.put("tab", keptTabs);
+        return true;
+    }
+
     private static JSONObject loadShopFile(String name) {
         String path = System.getProperty("user.dir") + "/data/shop/" + name + ".json";
         try {
@@ -3151,6 +3366,9 @@ public class shop {
             // 每次都是新解析的对象，就地过滤安全；覆盖 GET/POST 两条下发路径
             if (data != null && TIME_FILTERED_SHOPS.contains(name)) {
                 filterActiveShopGoods(data, ArknightsApplication.getTimestamp());
+            }
+            if (data != null && "GPGoodList".equals(name)) {
+                stripLimitedTimeGPPacks(data);
             }
             return data;
         } catch (Exception e) {
@@ -3186,6 +3404,32 @@ public class shop {
             } else if (catKey != null) {
                 data = withAvailableCounts(data, loadUserData(secret), goodId -> new String[]{catKey});
             }
+            // Global/EN safety: hide CN-only operators and items from cert stores on Global requests
+            if (com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request)
+                    && com.hypergryph.arknights.core.function.EnCatalog.available()
+                    && data.getJSONArray("goodList") != null) {
+                JSONArray rawGl = data.getJSONArray("goodList");
+                JSONArray filtered = new JSONArray();
+                for (int i = 0; i < rawGl.size(); i++) {
+                    JSONObject g = rawGl.getJSONObject(i);
+                    JSONObject it = g == null ? null : g.getJSONObject("item");
+                    if (it != null) {
+                        String t = it.getString("type");
+                        String id = it.getString("id");
+                        if ("CHAR".equals(t) && id != null && !com.hypergryph.arknights.core.function.EnCatalog.enHasChar(id)) {
+                            continue;
+                        }
+                        if (!"CHAR".equals(t) && !"GOLD".equals(t) && !"LGG_SHD".equals(t) && !"HGG_SHD".equals(t)
+                                && !"CLASSIC_SHD".equals(t) && !"CRS_SHOP_COIN_V2".equals(t) && !"EPGS_COIN".equals(t)
+                                && !"REP_COIN".equals(t) && !"RETRO_COIN".equals(t) && id != null
+                                && !com.hypergryph.arknights.core.function.EnCatalog.enHasItem(id)) {
+                            continue;
+                        }
+                    }
+                    filtered.add(g);
+                }
+                data.put("goodList", filtered);
+            }
         }
         JSONObject result = new JSONObject(true);
         if (data == null) {
@@ -3210,15 +3454,33 @@ public class shop {
 
     @PostMapping(value = {"/getCashGoodList"}, produces = {"application/json;charset=UTF-8"})
     public JSONObject getCashGoodList(@RequestHeader(value = "secret", required = false) String secret,
-                                      @RequestBody JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
-        return serveShopList("CashGoodList", "getCashGoodList", secret, request);
+                                      @RequestBody(required = false) JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
+        ArknightsApplication.LOGGER.info("[" + "/" + ArknightsApplication.getIpAddr(request) + "] /shop/getCashGoodList");
+        JSONObject result = new JSONObject(true);
+        result.put("goodList", ArknightsApplication.CashGoodList == null ? new JSONArray() : ArknightsApplication.CashGoodList);
+        JSONObject delta = new JSONObject(true);
+        delta.put("modified", new JSONObject(true));
+        delta.put("deleted", new JSONObject(true));
+        result.put("playerDataDelta", delta);
+        return result;
     }
 
     @PostMapping(value = {"/getLowGoodList"}, produces = {"application/json;charset=UTF-8"})
     public JSONObject getLowGoodList(@RequestHeader(value = "secret", required = false) String secret,
                                      @RequestBody JSONObject jsonBody, HttpServletRequest request, HttpServletResponse response) {
-        healLowShopGroup(secret);
-        return serveShopList("LowGoodList", "getLowGoodList", secret, request);
+        JSONObject healDelta = new JSONObject(true);
+        healLowShopGroup(secret, healDelta);
+        JSONObject res = serveShopList("LowGoodList", "getLowGoodList", secret, request);
+        if (!healDelta.isEmpty() && res != null) {
+            JSONObject pdd = res.getJSONObject("playerDataDelta");
+            if (pdd != null) {
+                JSONObject mod = pdd.getJSONObject("modified");
+                if (mod != null) {
+                    mod.putAll(healDelta);
+                }
+            }
+        }
+        return res;
     }
 
     @PostMapping(value = {"/getHighGoodList"}, produces = {"application/json;charset=UTF-8"})
@@ -3391,6 +3653,9 @@ public class shop {
                 collectBought(shopNode.getJSONObject(cat), bought);
                 for (int i = 0; i < wanted.size(); i++) {
                     String goodId = wanted.getString(i);
+                    if ("GP".equals(cat) && isSuppressedGPGood(goodId)) {
+                        continue;                     // Hide limited-time / returnee / newbie-promo packs only
+                    }
                     Integer limit = limits.get(goodId);
                     if (limit == null) {
                         continue;                     // 商品表里没有
@@ -3467,15 +3732,123 @@ public class shop {
         return null;
     }
 
+    private static JSONObject cachedFurniDefsFallback;
+
+    private static JSONObject resolveFurniDefs() {
+        if (ArknightsApplication.buildingFurnitureData != null && !ArknightsApplication.buildingFurnitureData.isEmpty()) {
+            return ArknightsApplication.buildingFurnitureData;
+        }
+        if (cachedFurniDefsFallback == null) {
+            try {
+                JSONObject bd = com.hypergryph.arknights.core.file.IOTools.ReadJsonFile(
+                        System.getProperty("user.dir") + "/data/excel/building_data.json");
+                JSONObject custom = bd == null ? null : bd.getJSONObject("customData");
+                cachedFurniDefsFallback = custom == null ? null : custom.getJSONObject("furnitures");
+            } catch (Exception ignored) {
+            }
+        }
+        return cachedFurniDefsFallback;
+    }
+
+    private static int ownedFurniCount(JSONObject userData, String furniId) {
+        if (userData == null || furniId == null) {
+            return 0;
+        }
+        JSONObject building = userData.getJSONObject("building");
+        JSONObject furni = building == null ? null : building.getJSONObject("furniture");
+        if (furni == null) {
+            return 0;
+        }
+        Object raw = furni.get(furniId);
+        if (raw instanceof JSONObject) {
+            return ((JSONObject) raw).getIntValue("count");
+        }
+        if (raw instanceof Number) {
+            return ((Number) raw).intValue();
+        }
+        return 0;
+    }
+
+    private static int furniMaxLimit(JSONObject furniDefs, String furniId) {
+        if (furniDefs == null || furniId == null) {
+            return -1;
+        }
+        JSONObject def = furniDefs.getJSONObject(furniId);
+        if (def == null || !def.containsKey("isOnly")) {
+            return -1;
+        }
+        return def.getIntValue("isOnly");
+    }
+
+    public static JSONArray filterFurniGoodsForUser(JSONObject table, JSONObject userData, JSONObject furniDefs) {
+        JSONArray rawGoods = table == null ? null : table.getJSONArray("goods");
+        JSONArray rawGroups = table == null ? null : table.getJSONArray("groups");
+        java.util.Set<String> inSet = new java.util.HashSet<>();
+        if (rawGroups != null) {
+            for (int i = 0; i < rawGroups.size(); i++) {
+                JSONObject grp = rawGroups.getJSONObject(i);
+                JSONArray gl = grp == null ? null : grp.getJSONArray("goodList");
+                if (gl != null) {
+                    for (int k = 0; k < gl.size(); k++) {
+                        JSONObject item = gl.getJSONObject(k);
+                        if (item != null && item.getString("goodId") != null) {
+                            inSet.add(item.getString("goodId"));
+                        }
+                    }
+                }
+            }
+        }
+        JSONArray nonSetGoods = new JSONArray();
+        if (rawGoods != null) {
+            for (int i = 0; i < rawGoods.size(); i++) {
+                JSONObject g = rawGoods.getJSONObject(i);
+                if (g == null) continue;
+                String gid = g.getString("goodId");
+                if (gid != null && !inSet.contains(gid)) {
+                    String fid = g.getString("furniId");
+                    int isOnly = furniMaxLimit(furniDefs, fid);
+                    int owned = ownedFurniCount(userData, fid);
+                    // Omit 1-copy / limited-copy furniture items the player already owns at max capacity
+                    if (isOnly > 0 && owned >= isOnly) {
+                        continue;
+                    }
+                    JSONObject copy = JSONObject.parseObject(g.toJSONString());
+                    copy.put("shopDisplay", 1);
+                    copy.put("priceCoin", 100);
+                    copy.put("originPriceCoin", 100);
+                    copy.put("priceDia", 0);
+                    copy.put("originPriceDia", 0);
+                    copy.put("discount", 0);
+                    copy.put("end", -1);
+                    if (isOnly > 0) {
+                        copy.put("count", isOnly - owned);
+                    }
+                    nonSetGoods.add(copy);
+                }
+            }
+        }
+        return nonSetGoods;
+    }
+
     @PostMapping(value = {"/getFurniGoodList"}, produces = {"application/json;charset=UTF-8"})
     public JSONObject getFurniGoodList(@RequestHeader(value = "secret", required = false) String secret,
-                                       @RequestBody JSONObject jsonBody,
+                                       @RequestBody(required = false) JSONObject jsonBody,
                                        HttpServletRequest request, HttpServletResponse response) {
-        ArknightsApplication.LOGGER.info("[" + "/" + ArknightsApplication.getIpAddr(request) + "] /shop/getFurniGoodList");
-        JSONObject table = furniGoodTable();
+        ArknightsApplication.LOGGER.info("[" + "/" + ArknightsApplication.getIpAddr(request) + "] /shop/getFurniGoodList (non-set 100 gears)");
+        JSONObject userData = null;
+        if (secret != null && !secret.isEmpty()) {
+            try {
+                List<Account> accounts = userDao.queryAccountBySecret(secret);
+                if (accounts != null && accounts.size() == 1 && accounts.get(0).getUser() != null) {
+                    userData = JSONObject.parseObject(accounts.get(0).getUser());
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        JSONArray nonSetGoods = filterFurniGoodsForUser(furniGoodTable(), userData, resolveFurniDefs());
         JSONObject result = new JSONObject(true);
-        result.put("goods", table.getJSONArray("goods") == null ? new JSONArray() : table.getJSONArray("goods"));
-        result.put("groups", table.getJSONArray("groups") == null ? new JSONArray() : table.getJSONArray("groups"));
+        result.put("goods", nonSetGoods);
+        result.put("groups", new JSONArray());
         JSONObject delta = new JSONObject(true);
         delta.put("modified", new JSONObject(true));
         delta.put("deleted", new JSONObject(true));
@@ -3597,8 +3970,15 @@ public class shop {
                 return result;
             }
             String furniId = good.getString("furniId");
-            int priceCoin = good.getIntValue("priceCoin");
-            int priceDia = good.getIntValue("priceDia");
+            int isOnly = furniMaxLimit(resolveFurniDefs(), furniId);
+            int owned = ownedFurniCount(userData, furniId);
+            if (isOnly > 0 && owned + buyCount > isOnly) {
+                result.put("result", 1);
+                result.put("error", "该家具已达持有上限: " + owned + "/" + isOnly);
+                return result;
+            }
+            int priceCoin = 100;
+            int priceDia = 0;
 
             JSONObject inventory = userData.getJSONObject("inventory");
             JSONObject status = userData.getJSONObject("status");

@@ -56,22 +56,9 @@ public class AdminWebController {
 
     @GetMapping(value = {"/admin/panel", "/admin.html"}, produces = "text/html;charset=UTF-8")
     public ResponseEntity<String> adminPanel() {
-        try {
-            File f = new File(System.getProperty("user.dir"), "admin.html");
-            if (!f.exists() || !f.isFile()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .contentType(MediaType.valueOf("text/plain;charset=UTF-8"))
-                        .body("admin.html not found in " + System.getProperty("user.dir"));
-            }
-            String html = Files.readString(f.toPath(), StandardCharsets.UTF_8);
-            return ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("text/html;charset=UTF-8"))
-                    .body(html);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .contentType(MediaType.valueOf("text/plain;charset=UTF-8"))
-                    .body("Failed to read admin.html: " + e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .header("Location", "http://127.0.0.1:10030/")
+                .build();
     }
 
     @GetMapping(value = {"/admin/catalog"}, produces = "application/json;charset=UTF-8")

@@ -638,10 +638,12 @@ public class processArray {
                     A.put("count", count);
                     String specialDesc = "";
                     long ts = -1;
-                    if (i >= 0 && i < ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP").size()) {
-                        JSONObject item = ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP").getJSONObject(i);
-
-                        JSONObject specialItemInfos = item.getJSONObject("specialItemInfos").getJSONObject(id);
+                    JSONArray oneTimeGp = ArknightsApplication.GPGoodList == null
+                            ? null : ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP");
+                    if (i >= 0 && oneTimeGp != null && i < oneTimeGp.size()) {
+                        JSONObject item = oneTimeGp.getJSONObject(i);
+                        JSONObject specialMap = item == null ? null : item.getJSONObject("specialItemInfos");
+                        JSONObject specialItemInfos = specialMap == null ? null : specialMap.getJSONObject(id);
                         if (specialItemInfos != null && !specialItemInfos.isEmpty()) {
                             specialDesc = specialItemInfos.getString("specialDesc");
                             ts = parseExpireTs(specialDesc);
@@ -911,10 +913,12 @@ public class processArray {
                     A.put("count", count);
                     String specialDesc = "";
                     long ts = -1;
-                    if (i >= 0 && i < ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP").size()) {
-                        JSONObject item = ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP").getJSONObject(i);
-
-                        JSONObject specialItemInfos = item.getJSONObject("specialItemInfos").getJSONObject(id);
+                    JSONArray oneTimeGp = ArknightsApplication.GPGoodList == null
+                            ? null : ArknightsApplication.GPGoodList.getJSONArray("oneTimeGP");
+                    if (i >= 0 && oneTimeGp != null && i < oneTimeGp.size()) {
+                        JSONObject item = oneTimeGp.getJSONObject(i);
+                        JSONObject specialMap = item == null ? null : item.getJSONObject("specialItemInfos");
+                        JSONObject specialItemInfos = specialMap == null ? null : specialMap.getJSONObject(id);
                         if (specialItemInfos != null && !specialItemInfos.isEmpty()) {
                             specialDesc = specialItemInfos.getString("specialDesc");
                             ts = parseExpireTs(specialDesc);
@@ -1000,9 +1004,10 @@ public class processArray {
             return user;
         }
         else if (T == 8) {
+            long nowTs = ArknightsApplication.getTimestamp();
             for (int n = 0; n < Math.max(1, count); n++) {
                 com.hypergryph.arknights.core.monthlycard.MonthlyCard
-                        .activate(user, System.currentTimeMillis() / 1000L);
+                        .activate(user, nowTs);
             }
             com.hypergryph.arknights.core.monthlycard.MonthlyCard.grantDailyBonus(user,
                     com.hypergryph.arknights.core.monthlycard.MonthlyCard.currentCardId());

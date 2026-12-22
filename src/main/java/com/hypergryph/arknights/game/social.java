@@ -212,6 +212,7 @@ public class social {
 
         JSONObject friend = loadFriend(account.getUid());
 
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
         if (idList != null) {
             for (int i = 0; i < idList.size(); i++) {
                 long uid;
@@ -223,13 +224,16 @@ public class social {
                 if (uid <= 0) {
                     continue;
                 }
-                JSONObject player = buildPlayerProfile(uid);
+                boolean isVirt = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(uid);
+                JSONObject player = isVirt
+                        ? com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildFriendDetail(uid, isGlobal)
+                        : buildPlayerProfile(uid);
                 if (player == null) {
                     continue;           // 查不到就不进结果，官方也是只回存在的
                 }
                 players.add(player);
                 resultIdList.add(String.valueOf(uid));
-                friendStatusList.add(wireFriendStatus(friend, uid));
+                friendStatusList.add(isVirt ? 2 : wireFriendStatus(friend, uid));
             }
         }
 
@@ -506,6 +510,11 @@ public class social {
                             result.add(vm);
                         }
                     }
+                }
+                boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+                for (com.hypergryph.arknights.core.social.VirtualOperatorFriends.BotProfile bot :
+                        com.hypergryph.arknights.core.social.VirtualOperatorFriends.listAll(isGlobal)) {
+                    result.add(com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildViewModel(bot));
                 }
                 JSONArray stars = friend.getJSONArray("star");
                 if (stars != null) {
@@ -1033,6 +1042,7 @@ public class social {
         }
         JSONObject friend = loadFriend(account.getUid());
 
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
         JSONArray friends = new JSONArray();
         JSONArray aliases = new JSONArray();
         JSONArray resultIdList = new JSONArray();
@@ -1041,7 +1051,9 @@ public class social {
             if (uid <= 0) {
                 continue;
             }
-            JSONObject data = buildFriendDetail(uid, true);
+            JSONObject data = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(uid)
+                    ? com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildFriendDetail(uid, isGlobal)
+                    : buildFriendDetail(uid, true);
             if (data == null) {
                 continue;
             }
@@ -1518,8 +1530,11 @@ public class social {
             return withEmptyDelta(out);
         }
         long myUid = mine.get(0).getUid();
-        JSONObject profile = com.hypergryph.arknights.core.card.NameCardBuilder
-                .buildFriendDetail(targetUid, true);
+        boolean isVirt = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(targetUid);
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+        JSONObject profile = isVirt
+                ? com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildFriendDetail(targetUid, isGlobal)
+                : com.hypergryph.arknights.core.card.NameCardBuilder.buildFriendDetail(targetUid, true);
         if (profile == null) {
             out.put("result", 1);
             out.put("error", "目标玩家不存在: " + targetUid);
@@ -1527,7 +1542,7 @@ public class social {
         }
         JSONObject friend = loadFriend(myUid);
         out.put("player", profile);
-        out.put("friendStatus", wireFriendStatus(friend, targetUid));
+        out.put("friendStatus", isVirt ? 2 : wireFriendStatus(friend, targetUid));
         out.put("result", 0);
         JSONObject playerDataDelta = new JSONObject(true);
         playerDataDelta.put("modified", new JSONObject(true));

@@ -85,6 +85,9 @@ public class depot {
         info.put("endTime", -1);
         info.put("picId", meta == null ? null : meta.getString("picId"));
         JSONArray pool = meta == null ? null : meta.getJSONArray("pool");
+        if (pool == null || pool.isEmpty()) {
+            pool = meta == null ? null : meta.getJSONArray("itemList");
+        }
         info.put("pool", pool == null ? new JSONArray() : pool);
         if (meta == null) {
             LOGGER.warn("[getMaterialVoucherDetail] 券池表里没有 " + itemId + "，返回空池");
@@ -212,11 +215,34 @@ public class depot {
 
         JSONObject consumable = UserSyncData.getJSONObject("consumable");
         JSONObject itemStack = consumable == null ? null : consumable.getJSONObject(itemId);
-        JSONObject slot = itemStack == null ? null : itemStack.getJSONObject(instId);
+        String resolvedInstId = instId;
+        JSONObject slot = (itemStack == null || resolvedInstId == null || resolvedInstId.isEmpty())
+                ? null : itemStack.getJSONObject(resolvedInstId);
+        if (slot == null && itemStack != null) {
+            for (String k : itemStack.keySet()) {
+                JSONObject cand = itemStack.getJSONObject(k);
+                if (cand != null && cand.getIntValue("count") >= count) {
+                    slot = cand;
+                    resolvedInstId = k;
+                    break;
+                }
+            }
+            if (slot == null) {
+                for (String k : itemStack.keySet()) {
+                    JSONObject cand = itemStack.getJSONObject(k);
+                    if (cand != null && cand.getIntValue("count") > 0) {
+                        slot = cand;
+                        resolvedInstId = k;
+                        break;
+                    }
+                }
+            }
+        }
         if (slot == null) {
             out.put("error", "没有这张券: " + itemId + "/" + instId);
             return out;
         }
+        instId = resolvedInstId;
         int have = slot.getIntValue("count");
         if (have < count) {
             out.put("error", "券数量不足: 有 " + have + "，要用 " + count);
@@ -322,11 +348,11 @@ public class depot {
                     modified.put("status", statusDelta);
                 }
                 statusDelta.put(currency, status.getIntValue(currency));
-            } else if ("MATERIAL".equals(type)) {
+            } else if ("MATERIAL".equals(type) || "CARD_EXP".equals(type)) {
                 int now = inventory.getIntValue(id) + g.getIntValue("count");
                 inventory.put(id, now);
                 invDelta.put(id, now);
-            } else if ("SKIN".equals(type)) {
+            } else if ("SKIN".equals(type) || "CHAR_SKIN".equals(type)) {
                 // 时装自选凭证：官服 user.skin.characterSkins 是扁平表 {skinId: 1}
                 JSONObject skin = UserSyncData.getJSONObject("skin");
                 if (skin == null) {
@@ -864,7 +890,7 @@ public class depot {
         return (type == null || type.isEmpty()) ? null : type;
     }
 
-    /** 是不是「券类」物品（VOUCHER_* / 自选券 / 材料发放券 / 月卡券） */
+    /** 是不是「券类」物品（VOUCHER_* / 自选券 / 材料发放券 / 随机时装券 / 月卡券） */
     public static boolean isVoucherItemType(String itemType) {
         if (itemType == null) {
             return false;
@@ -873,6 +899,7 @@ public class depot {
         return type.startsWith("VOUCHER")
                 || "OPTIONAL_VOUCHER_PICK".equals(type)
                 || "MATERIAL_ISSUE_VOUCHER".equals(type)
+                || "RANDOM_VOUCHER_SKIN".equals(type)
                 || "MCARD_VOUCHER".equals(type);
     }
 
@@ -975,9 +1002,20 @@ public class depot {
     }
 
     private static JSONObject pickFromPool(JSONArray pool, JSONObject userData) {
+        JSONObject ownedSkins = null;
+        if (userData != null) {
+            JSONObject skinNode = userData.getJSONObject("skin");
+            ownedSkins = skinNode == null ? null : skinNode.getJSONObject("characterSkins");
+        }
+        JSONArray unownedSkinCandidates = new JSONArray();
         JSONObject byGroup = new JSONObject(true);
         for (int i = 0; i < pool.size(); i++) {
             JSONObject e = pool.getJSONObject(i);
+            String t = e.getString("itemType");
+            if (("SKIN".equals(t) || "CHAR_SKIN".equals(t))
+                    && (ownedSkins == null || ownedSkins.getIntValue(e.getString("itemId")) == 0)) {
+                unownedSkinCandidates.add(e);
+            }
             String gid = e.getString("groupId") == null ? "1" : e.getString("groupId");
             JSONArray arr = byGroup.getJSONArray(gid);
             if (arr == null) {
@@ -985,6 +1023,9 @@ public class depot {
                 byGroup.put(gid, arr);
             }
             arr.add(e);
+        }
+        if (!unownedSkinCandidates.isEmpty()) {
+            return unownedSkinCandidates.getJSONObject(ThreadLocalRandom.current().nextInt(unownedSkinCandidates.size()));
         }
         java.util.List<String> gids = new java.util.ArrayList<>(byGroup.keySet());
         String gid = gids.get(ThreadLocalRandom.current().nextInt(gids.size()));

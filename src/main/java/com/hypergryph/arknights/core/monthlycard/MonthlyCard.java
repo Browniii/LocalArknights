@@ -172,12 +172,30 @@ public final class MonthlyCard {
         // 到期时间按 epoch 秒累加：Asia/Shanghai 无夏令时，30 * 86400 与「官服日 04:00」切日等价
         long base = Math.max(nowTs, curEnd);
         long newEnd = base + DURATION_DAYS * 86400L;
-        if (curStart <= 0) {
+        if (curStart <= 0 || curStart > nowTs) {
             status.put("monthlySubscriptionStartTime", nowTs);
         }
         status.put("monthlySubscriptionEndTime", newEnd);
         status.put("tipMonthlyCardExpireTs", newEnd);
         return newEnd;
+    }
+
+    /**
+     * When switching to a historical event timestamp, keep any already-active subscription
+     * visible and valid by ensuring startTime <= nowTs (preserving the remaining endTime).
+     */
+    public static boolean alignToServerTime(JSONObject userData, long nowTs) {
+        JSONObject status = userData == null ? null : userData.getJSONObject("status");
+        if (status == null) {
+            return false;
+        }
+        long start = status.getLongValue("monthlySubscriptionStartTime");
+        long end = status.getLongValue("monthlySubscriptionEndTime");
+        if (end > nowTs && (start <= 0 || start > nowTs)) {
+            status.put("monthlySubscriptionStartTime", nowTs);
+            return true;
+        }
+        return false;
     }
 
     /** 订阅是否生效中 */
@@ -186,8 +204,9 @@ public final class MonthlyCard {
         if (status == null) {
             return false;
         }
-        return status.getLongValue("monthlySubscriptionStartTime") > 0
-                && status.getLongValue("monthlySubscriptionEndTime") > nowTs;
+        long start = status.getLongValue("monthlySubscriptionStartTime");
+        long end = status.getLongValue("monthlySubscriptionEndTime");
+        return start > 0 && start <= nowTs && end > nowTs;
     }
 
     /**
@@ -203,7 +222,7 @@ public final class MonthlyCard {
         long curStart = status.getLongValue("monthlySubscriptionStartTime");
         long curEnd = status.getLongValue("monthlySubscriptionEndTime");
         long newEnd = Math.max(nowTs, curEnd) + DURATION_DAYS * 86400L;
-        if (curStart <= 0) {
+        if (curStart <= 0 || curStart > nowTs) {
             delta.put("monthlySubscriptionStartTime", nowTs);
         }
         delta.put("monthlySubscriptionEndTime", newEnd);
@@ -389,7 +408,7 @@ public final class MonthlyCard {
     /** 按 cardId 找月卡商品 */
     public static JSONObject findGoodByCardId(String cardId) {
         JSONObject list = ArknightsApplication.GPGoodList;
-        JSONArray subs = list == null ? null : list.getJSONArray("localMonthlySub");
+        JSONArray subs = list == null ? null : list.getJSONArray("monthlySub");
         if (subs == null) {
             return null;
         }
@@ -405,7 +424,7 @@ public final class MonthlyCard {
     /** 当前月卡商品的 cardId（默认 mCard_1） */
     public static String currentCardId() {
         JSONObject list = ArknightsApplication.GPGoodList;
-        JSONArray subs = list == null ? null : list.getJSONArray("localMonthlySub");
+        JSONArray subs = list == null ? null : list.getJSONArray("monthlySub");
         if (subs != null && !subs.isEmpty()) {
             JSONObject first = subs.getJSONObject(0);
             if (first != null && first.getString("cardId") != null) {

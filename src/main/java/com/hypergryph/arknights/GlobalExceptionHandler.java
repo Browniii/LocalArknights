@@ -94,7 +94,9 @@ public class GlobalExceptionHandler {
             "/batch_event", "/event_report", "/api/h", "/beat", "/event",
             "/error", "/syncPushMessage", "/pb/async",
             // 埋点上报：公告页会 POST /analytics/collect（真正实现见 GameBulletinController，这里兜底）
-            "/analytics/collect"
+            "/analytics/collect",
+            // WebView 前端 Sentry 错误上报（sentry.hypergryph.com/api/2/envelope/）
+            "/api/2/envelope"
     ));
 
     @ExceptionHandler(NoHandlerFoundException.class)
@@ -145,7 +147,20 @@ public class GlobalExceptionHandler {
         }
 
         String clientIp = ArknightsApplication.getIpAddr(request);
-        LOGGER.error("[/" + clientIp + "] 处理 " + request.getRequestURI() + " 时异常: " + ex.getMessage(), ex);
+        StringBuilder sb = new StringBuilder();
+        sb.append("[/").append(clientIp).append("] 处理 ").append(request.getRequestURI())
+                .append(" 时异常: ").append(ex == null ? "null" : ex.toString());
+        if (ex != null) {
+            StackTraceElement[] st = ex.getStackTrace();
+            int n = Math.min(st.length, 10);
+            for (int i = 0; i < n; i++) {
+                sb.append("\n    at ").append(st[i].toString());
+            }
+            if (ex.getCause() != null) {
+                sb.append("\n  Caused by: ").append(ex.getCause().toString());
+            }
+        }
+        LOGGER.error(sb.toString());
         response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
         JSONObject result = new JSONObject(true);
         result.put("statusCode", 500);

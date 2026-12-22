@@ -24,8 +24,18 @@ public class mission {
     @PostMapping(value = {"/**"}, produces = {"application/json;charset=UTF-8"})
     public JSONObject missionFallback(@RequestHeader(value = "secret", required = false) String secret,
                                       @RequestBody(required = false) JSONObject JsonBody,
+                                      HttpServletResponse response,
                                       HttpServletRequest request) {
-        ArknightsApplication.LOGGER.warn("[mission][未实现] {} body={}", request.getRequestURI(), JsonBody);
+        String uri = request == null || request.getRequestURI() == null ? "" : request.getRequestURI();
+        // CN & EN clients hardcode 'mission/confirmMissionList ' with a trailing space (%20);
+        // if Tomcat/Spring routes any encoded/whitespace variant here, delegate cleanly!
+        if (uri.contains("confirmMissionList")) {
+            return confirmMissionList(secret, JsonBody, response, request);
+        }
+        if (uri.contains("autoConfirmMissions")) {
+            return autoConfirmMissions(secret, JsonBody == null ? new JSONObject() : JsonBody, response, request);
+        }
+        ArknightsApplication.LOGGER.warn("[mission][未实现] {} body={}", uri, JsonBody);
         JSONObject result = new JSONObject(true);
         result.put("result", 0);
         result.put("items", new com.alibaba.fastjson.JSONArray());
@@ -380,7 +390,7 @@ public class mission {
                     if (state == 3) {
                         continue;                     // 已领取
                     }
-                    if (state != 2) {
+                    if (state != 2 && state != 1) {
                         ArknightsApplication.LOGGER.warn("[confirmMissionList] {} 未解锁（state={}）", missionId, state);
                         continue;
                     }
@@ -434,6 +444,7 @@ public class mission {
             playerDataDelta.put("modified", modified);
             playerDataDelta.put("deleted", new JSONObject(true));
 
+            result.put("result", 0);
             result.put("items", items);
             result.put("playerDataDelta", playerDataDelta);
             ArknightsApplication.LOGGER.info("[confirmMissionList] 领取 " + claimed.toJSONString()
@@ -501,19 +512,23 @@ public class mission {
                 List<String> claimable = new ArrayList<>();
                 for (String id : bucket.keySet()) {
                     JSONObject node = bucket.getJSONObject(id);
-                    if (node == null || node.getIntValue("state") != 2) {
+                    if (node == null) {
+                        continue;
+                    }
+                    int st = node.getIntValue("state");
+                    if (st == 3 || (st != 2 && st != 1)) {
                         continue;
                     }
                     JSONArray progress = node.getJSONArray("progress");
-                    if (progress == null || progress.isEmpty()) {
-                        continue;
-                    }
-                    boolean done = true;
-                    for (int i = 0; i < progress.size(); i++) {
-                        JSONObject p = progress.getJSONObject(i);
-                        if (p.getIntValue("value") < p.getIntValue("target")) {
-                            done = false;
-                            break;
+                    boolean done = progress == null || progress.isEmpty();
+                    if (progress != null && !progress.isEmpty()) {
+                        done = true;
+                        for (int i = 0; i < progress.size(); i++) {
+                            JSONObject p = progress.getJSONObject(i);
+                            if (p.getIntValue("value") < p.getIntValue("target")) {
+                                done = false;
+                                break;
+                            }
                         }
                     }
                     if (done) {
@@ -550,11 +565,15 @@ public class mission {
             putExtraNodes(modified, UserSyncData);
             modified.put("inventory", UserSyncData.getJSONObject("inventory"));
             modified.put("status", UserSyncData.getJSONObject("status"));
+            if (UserSyncData.getJSONObject("openServerV3") != null) {
+                modified.put("openServerV3", UserSyncData.getJSONObject("openServerV3"));
+            }
 
             JSONObject playerDataDelta = new JSONObject(true);
             playerDataDelta.put("modified", modified);
             playerDataDelta.put("deleted", new JSONObject(true));
 
+            result.put("result", 0);
             result.put("items", allItems);
             result.put("playerDataDelta", playerDataDelta);
             return result;
@@ -657,7 +676,7 @@ public class mission {
         if (modified == null || userData == null) {
             return;
         }
-        for (String node : new String[]{"activity", "medal", "skin", "building"}) {
+        for (String node : new String[]{"activity", "medal", "skin", "building", "consumable", "troop", "dexNav"}) {
             JSONObject v = userData.getJSONObject(node);
             if (v != null && !v.isEmpty() && !modified.containsKey(node)) {
                 modified.put(node, v);

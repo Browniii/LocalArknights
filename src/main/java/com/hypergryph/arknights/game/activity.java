@@ -1028,12 +1028,13 @@ public class activity {
     }
 
     private static long todayStartTs() {
-        return todayStartTs(System.currentTimeMillis() / 1000L);
+        return todayStartTs(ArknightsApplication.getTimestamp());
     }
 
     /** 指定时间戳所在的「官服日」起点（Asia/Shanghai 04:00 刷新） */
     private static long todayStartTs(long nowTs) {
         java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Shanghai"));
+        c.setTimeInMillis(nowTs * 1000L);
         c.set(java.util.Calendar.HOUR_OF_DAY, 4); // 官服每日 4 点刷新
         c.set(java.util.Calendar.MINUTE, 0);
         c.set(java.util.Calendar.SECOND, 0);
@@ -1254,11 +1255,21 @@ public class activity {
                     .getJSONObject("ACTIVITY");
             JSONObject medalsBefore = snapshotMedalsMap(userData);
             JSONArray allItems = new JSONArray();
+            JSONArray reqMissionIds = jsonBody == null ? null : jsonBody.getJSONArray("missionIds");
             if (bucket != null) {
                 List<String> claimable = new java.util.ArrayList<>();
-                for (String id : bucket.keySet()) {
-                    if (activityMissionClaimable(bucket.getJSONObject(id))) {
-                        claimable.add(id);
+                if (reqMissionIds != null && !reqMissionIds.isEmpty()) {
+                    for (int i = 0; i < reqMissionIds.size(); i++) {
+                        String id = reqMissionIds.getString(i);
+                        if (id != null && activityMissionClaimable(bucket.getJSONObject(id))) {
+                            claimable.add(id);
+                        }
+                    }
+                } else {
+                    for (String id : bucket.keySet()) {
+                        if (activityMissionClaimable(bucket.getJSONObject(id))) {
+                            claimable.add(id);
+                        }
                     }
                 }
                 for (String id : claimable) {

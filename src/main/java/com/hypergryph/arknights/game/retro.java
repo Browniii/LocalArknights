@@ -41,16 +41,9 @@ public class retro {
             "homeTheme", "background", "avatar", "nameCardStyle", "charRotation"
     };
 
-    /** 读 retro_table 的解锁消耗（缺省 1） */
+    /** Zero-gate Terminal: keep Side Story/Intermezzo unlocking interactive at 0 RETRO_COIN cost. */
     private static int unlockCost() {
-        try {
-            JSONObject table = ArknightsApplication.retroTable;
-            if (table != null) {
-                return Math.max(1, table.getIntValue("retroUnlockCost"));
-            }
-        } catch (Exception ignored) {
-        }
-        return 1;
+        return 0;
     }
 
     /** 读 retro_table 的初始 coin（缺省 2） */

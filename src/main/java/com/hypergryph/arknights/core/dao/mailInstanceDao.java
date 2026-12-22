@@ -58,42 +58,26 @@ public class mailInstanceDao {
                             + " UNIQUE KEY uk_survey_id (survey_mail_id)"
                             + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             schemaReady = true;
-            seedSurveys();
+            purgeAllSurveys();
+        }
+    }
+
+    /** 停用并清除历史调研问卷邮件（例如《明日方舟》七日体验问卷 sv_2） */
+    public static void purgeAllSurveys() {
+        try {
+            ArknightsApplication.jdbcTemplate.update("UPDATE mail_survey SET enabled = 0");
+            int removed = ArknightsApplication.jdbcTemplate.update(
+                    "UPDATE mail_instance SET removed = 1, state = 1 WHERE survey_mail_id IS NOT NULL AND removed = 0");
+            if (removed > 0) {
+                ArknightsApplication.LOGGER.info("[mail] 已清除 {} 条调研问卷邮件", removed);
+            }
+        } catch (Exception e) {
+            ArknightsApplication.LOGGER.warn("[mail] 清除调研邮件失败（不影响启动）: {}", e.toString());
         }
     }
 
     private static void seedSurveys() {
-        try {
-            Integer n = ArknightsApplication.jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM mail_survey", Integer.class);
-            if (n != null && n > 0) {
-                return;
-            }
-            String path = System.getProperty("user.dir") + "/data/mail/survey_table.json";
-            JSONObject table = com.hypergryph.arknights.core.file.IOTools.ReadJsonFile(path);
-            JSONArray surveys = table == null ? null : table.getJSONArray("surveys");
-            if (surveys == null || surveys.isEmpty()) {
-                return;
-            }
-            for (int i = 0; i < surveys.size(); i++) {
-                JSONObject def = surveys.getJSONObject(i);
-                if (def == null || def.getString("surveyMailId") == null) {
-                    continue;
-                }
-                ArknightsApplication.jdbcTemplate.update(
-                        "INSERT INTO mail_survey (`survey_mail_id`,`from`,subject,content,expire_days,style,enabled)"
-                                + " VALUES (?,?,?,?,?,?,1)",
-                        def.getString("surveyMailId"),
-                        def.getString("from"),
-                        def.getString("subject"),
-                        def.getString("content"),
-                        def.getIntValue("expireDays") == 0 ? 2 : def.getIntValue("expireDays"),
-                        toJsonString(def.getJSONObject("style")));
-            }
-            ArknightsApplication.LOGGER.info("[mail] 已从 survey_table.json 导入 {} 条调研邮件模板", surveys.size());
-        } catch (Exception e) {
-            ArknightsApplication.LOGGER.warn("[mail] 导入调研邮件模板失败（不影响启动）: {}", e.toString());
-        }
+        // 调研问卷邮件已关闭
     }
 
     public static JSONArray listByUid(long uid) {
@@ -123,23 +107,22 @@ public class mailInstanceDao {
         return (max == null ? 750 : max) + 1;
     }
 
-    /** 启用的调研邮件模板 */
-    public static JSONArray surveyTemplates() {
+    /**
+     * Returns every {@code def_id} ever inserted for {@code uid}, including claimed and
+     * soft-deleted ({@code removed = 1}) rows, guaranteeing strictly-once delivery.
+     */
+    public static java.util.Set<String> sentDefIds(long uid) {
         ensureSchema();
-        List<Map<String, Object>> rows = ArknightsApplication.jdbcTemplate.queryForList(
-                "SELECT * FROM mail_survey WHERE enabled = 1 ORDER BY id ASC");
-        JSONArray out = new JSONArray();
-        for (Map<String, Object> row : rows) {
-            JSONObject def = new JSONObject(true);
-            def.put("surveyMailId", str(row.get("survey_mail_id")));
-            def.put("from", str(row.get("from")) != null ? str(row.get("from")) : str(row.get("`from`")));
-            def.put("subject", str(row.get("subject")));
-            def.put("content", str(row.get("content")));
-            def.put("expireDays", num(row.get("expire_days")));
-            def.put("style", parseObject(str(row.get("style"))));
-            out.add(def);
-        }
-        return out;
+        migrateLegacyJson(uid);
+        List<String> rows = ArknightsApplication.jdbcTemplate.queryForList(
+                "SELECT def_id FROM mail_instance WHERE uid = ? AND def_id IS NOT NULL",
+                String.class, uid);
+        return new java.util.HashSet<>(rows);
+    }
+
+    /** 启用的调研邮件模板（已关闭） */
+    public static JSONArray surveyTemplates() {
+        return new JSONArray();
     }
 
     // ---------------------------------------------------------------- 写入

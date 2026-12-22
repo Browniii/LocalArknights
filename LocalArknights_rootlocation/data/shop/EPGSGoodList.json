@@ -1,708 +1,436 @@
 {
   "goodList": [
     {
-      "goodId": "good_EPGS_52",
+      "goodId": "EPGS_EXCH_GREEN",
       "goodType": "NORMAL",
-      "startTime": 1777590000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31114",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "4005",
+        "count": 10,
+        "type": "LGG_SHD"
       },
-      "price": 80,
+      "price": 10,
       "sortId": 1,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_51",
+      "goodId": "EPGS_2004",
       "goodType": "NORMAL",
-      "startTime": 1777590000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31104",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "2004",
+        "count": 10,
+        "type": "CARD_EXP"
       },
-      "price": 75,
+      "price": 10,
       "sortId": 2,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_49",
+      "goodId": "EPGS_2003",
       "goodType": "NORMAL",
-      "startTime": 1746072000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31094",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "2003",
+        "count": 10,
+        "type": "CARD_EXP"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 3,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_45",
+      "goodId": "EPGS_2002",
       "goodType": "NORMAL",
-      "startTime": 1698811200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31084",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "2002",
+        "count": 10,
+        "type": "CARD_EXP"
       },
-      "price": 80,
+      "price": 10,
       "sortId": 4,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_46",
+      "goodId": "EPGS_2001",
       "goodType": "NORMAL",
-      "startTime": 1698811200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31074",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "2001",
+        "count": 10,
+        "type": "CARD_EXP"
       },
-      "price": 75,
+      "price": 10,
       "sortId": 5,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_43",
+      "goodId": "EPGS_3303",
       "goodType": "NORMAL",
-      "startTime": 1667275200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31064",
-        "count": 1,
+        "id": "3303",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 6,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_39",
+      "goodId": "EPGS_3302",
       "goodType": "NORMAL",
-      "startTime": 1635750000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31054",
-        "count": 1,
+        "id": "3302",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 7,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_40",
+      "goodId": "EPGS_3301",
       "goodType": "NORMAL",
-      "startTime": 1635750000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31044",
-        "count": 1,
+        "id": "3301",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 8,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_37",
+      "goodId": "EPGS_CHIP_32001",
       "goodType": "NORMAL",
-      "startTime": 1604203200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31034",
-        "count": 1,
+        "id": "32001",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 90,
+      "price": 10,
       "sortId": 9,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_1",
+      "goodId": "EPGS_CHIP_3213",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "31024",
-        "count": 1,
+        "id": "3213",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 75,
+      "price": 10,
       "sortId": 10,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_2",
+      "goodId": "EPGS_CHIP_3223",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "31014",
-        "count": 1,
+        "id": "3223",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 65,
+      "price": 10,
       "sortId": 11,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_3",
+      "goodId": "EPGS_CHIP_3233",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30104",
-        "count": 1,
+        "id": "3233",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 80,
+      "price": 10,
       "sortId": 12,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_4",
+      "goodId": "EPGS_CHIP_3243",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30094",
-        "count": 1,
+        "id": "3243",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 75,
+      "price": 10,
       "sortId": 13,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_5",
+      "goodId": "EPGS_CHIP_3253",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30084",
-        "count": 1,
+        "id": "3253",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 80,
+      "price": 10,
       "sortId": 14,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_6",
+      "goodId": "EPGS_CHIP_3263",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30074",
-        "count": 1,
+        "id": "3263",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 65,
+      "price": 10,
       "sortId": 15,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_700",
+      "goodId": "EPGS_CHIP_3273",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30064",
-        "count": 1,
+        "id": "3273",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 85,
+      "price": 10,
       "sortId": 16,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_8",
+      "goodId": "EPGS_CHIP_3283",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30054",
-        "count": 1,
+        "id": "3283",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 85,
+      "price": 10,
       "sortId": 17,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_9",
+      "goodId": "EPGS_CHIP_3212",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30044",
-        "count": 1,
+        "id": "3212",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 90,
+      "price": 10,
       "sortId": 18,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_10",
+      "goodId": "EPGS_CHIP_3222",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30034",
-        "count": 1,
+        "id": "3222",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 80,
+      "price": 10,
       "sortId": 19,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_11",
+      "goodId": "EPGS_CHIP_3232",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30024",
-        "count": 1,
+        "id": "3232",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 75,
+      "price": 10,
       "sortId": 20,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_12",
+      "goodId": "EPGS_CHIP_3242",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30014",
-        "count": 1,
+        "id": "3242",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 21,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_54",
+      "goodId": "EPGS_CHIP_3252",
       "goodType": "NORMAL",
-      "startTime": 1777590000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31113",
-        "count": 2,
+        "id": "3252",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 22,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_53",
+      "goodId": "EPGS_CHIP_3262",
       "goodType": "NORMAL",
-      "startTime": 1777590000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31103",
-        "count": 2,
+        "id": "3262",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 23,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_50",
+      "goodId": "EPGS_CHIP_3272",
       "goodType": "NORMAL",
-      "startTime": 1746072000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31093",
-        "count": 2,
+        "id": "3272",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 24,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_47",
+      "goodId": "EPGS_CHIP_3282",
       "goodType": "NORMAL",
-      "startTime": 1698811200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31083",
-        "count": 2,
+        "id": "3282",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 25,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_48",
+      "goodId": "EPGS_CHIP_3211",
       "goodType": "NORMAL",
-      "startTime": 1698811200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31073",
-        "count": 2,
+        "id": "3211",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 26,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_44",
+      "goodId": "EPGS_CHIP_3221",
       "goodType": "NORMAL",
-      "startTime": 1667275200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31063",
-        "count": 2,
+        "id": "3221",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 27,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_41",
+      "goodId": "EPGS_CHIP_3231",
       "goodType": "NORMAL",
-      "startTime": 1635750000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31053",
-        "count": 2,
+        "id": "3231",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 28,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_42",
+      "goodId": "EPGS_CHIP_3241",
       "goodType": "NORMAL",
-      "startTime": 1635750000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31043",
-        "count": 2,
+        "id": "3241",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 29,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_38",
+      "goodId": "EPGS_CHIP_3251",
       "goodType": "NORMAL",
-      "startTime": 1604203200,
+      "startTime": 1588316400,
       "item": {
-        "id": "31033",
-        "count": 2,
+        "id": "3251",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 40,
+      "price": 10,
       "sortId": 30,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_13",
+      "goodId": "EPGS_CHIP_3261",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "31023",
-        "count": 2,
+        "id": "3261",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 40,
+      "price": 10,
       "sortId": 31,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_14",
+      "goodId": "EPGS_CHIP_3271",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "31013",
-        "count": 2,
+        "id": "3271",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 32,
       "availCount": -1
     },
     {
-      "goodId": "good_EPGS_15",
+      "goodId": "EPGS_CHIP_3281",
       "goodType": "NORMAL",
       "startTime": 1588316400,
       "item": {
-        "id": "30103",
-        "count": 2,
+        "id": "3281",
+        "count": 10,
         "type": "MATERIAL"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 33,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_16",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30093",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 50,
-      "sortId": 34,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_17",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30083",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 45,
-      "sortId": 35,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_18",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30073",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 40,
-      "sortId": 36,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_19",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30063",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 60,
-      "sortId": 37,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_20",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30053",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 45,
-      "sortId": 38,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_21",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30043",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 45,
-      "sortId": 39,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_22",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30033",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 35,
-      "sortId": 40,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_23",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30023",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 35,
-      "sortId": 41,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_24",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30013",
-        "count": 2,
-        "type": "MATERIAL"
-      },
-      "price": 30,
-      "sortId": 42,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_25",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30062",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 40,
-      "sortId": 43,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_26",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30052",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 30,
-      "sortId": 44,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_27",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30042",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 30,
-      "sortId": 45,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_28",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30032",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 25,
-      "sortId": 46,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_29",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30022",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 25,
-      "sortId": 47,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_30",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30012",
-        "count": 4,
-        "type": "MATERIAL"
-      },
-      "price": 15,
-      "sortId": 48,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_31",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30061",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 40,
-      "sortId": 49,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_32",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30051",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 30,
-      "sortId": 50,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_33",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30041",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 30,
-      "sortId": 51,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_34",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30031",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 25,
-      "sortId": 52,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_35",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30021",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 25,
-      "sortId": 53,
-      "availCount": -1
-    },
-    {
-      "goodId": "good_EPGS_36",
-      "goodType": "NORMAL",
-      "startTime": 1588316400,
-      "item": {
-        "id": "30011",
-        "count": 8,
-        "type": "MATERIAL"
-      },
-      "price": 15,
-      "sortId": 54,
       "availCount": -1
     }
   ],
+  "newFlag": [],
   "playerDataDelta": {
     "modified": {},
     "deleted": {}

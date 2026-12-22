@@ -72,14 +72,27 @@ public class building {
                 JSONObject deleted = new JSONObject();
                 result.put("ts", ts);
                 JSONObject building = new JSONObject();
-                if (canCheckIn(userData.getJSONObject("event").getLong("building"), ArknightsApplication.getTimestamp())) {
-                    userData.getJSONObject("event").put("building", getTomorrow4Am());
+                JSONObject eventNode = userData.getJSONObject("event");
+                if (eventNode == null) {
+                    eventNode = new JSONObject(true);
+                    userData.put("event", eventNode);
+                }
+                if (canCheckIn(eventNode.getLong("building"), ts)) {
+                    long nextBuildingReset = getTomorrow4Am();
+                    eventNode.put("building", nextBuildingReset);
+                    JSONObject eventDelta = new JSONObject();
+                    eventDelta.put("building", nextBuildingReset);
+                    modified.put("event", eventDelta);
                     JSONObject rlv2 = userData.getJSONObject("rlv2");
                     JSONObject mission = userData.getJSONObject("mission");
                     JSONObject openServer = userData.getJSONObject("openServer");
-                    JSONObject gachaNew = userData.getJSONObject("gacha").getJSONObject("newbee");
-                    JSONObject gacha = new JSONObject();
-                    gacha.put("gacha", gachaNew);
+                    JSONObject gachaRoot = userData.getJSONObject("gacha");
+                    JSONObject gachaNew = gachaRoot == null ? null : gachaRoot.getJSONObject("newbee");
+                    if (gachaNew != null) {
+                        JSONObject gachaDelta = new JSONObject();
+                        gachaDelta.put("newbee", gachaNew);
+                        modified.put("gacha", gachaDelta);
+                    }
                     JSONObject social = userData.getJSONObject("social");
                     JSONObject retro = userData.getJSONObject("retro");
                     JSONObject crisisV2 = userData.getJSONObject("crisisV2");
@@ -89,17 +102,15 @@ public class building {
                     JSONObject mainline = userData.getJSONObject("mainline");
                     JSONObject shop = userData.getJSONObject("shop");
                     JSONObject nameCardStyle = userData.getJSONObject("nameCardStyle");
-                    building =userData.getJSONObject("building");
-                    JSONObject buildingRoom = new JSONObject();
-                    buildingRoom = userData.getJSONObject("building").getJSONObject("rooms");
+                    building = userData.getJSONObject("building");
+                    JSONObject buildingRoom = userData.getJSONObject("building").getJSONObject("rooms");
                     building.put("rooms", buildingRoom);
                     playerDataDelta.put("deleted", deleted);
                     modified.put("rlv2", rlv2);
                     modified.put("mission", mission);
-                    modified.put("gacha", gacha);
                     modified.put("social", social);
                     modified.put("openServer", openServer);
-                    modified.put("campaigns", campaignsV2);
+                    modified.put("campaignsV2", campaignsV2);
                     modified.put("sandboxPerm", sandboxPerm);
                     modified.put("dungeon", dungeon);
                     modified.put("mainline", mainline);
@@ -326,30 +337,15 @@ public class building {
             int max = labor.getIntValue("maxValue");
             int value = labor.getIntValue("value");
             long last = labor.getLongValue("lastUpdateTime");
-            if (last <= 0 || last > now) {
+            if (max > 0) {
+                if (value != max || labor.getLongValue("processPoint") != 0 || last != now) {
+                    labor.put("value", max);
+                    labor.put("processPoint", 0L);
+                    labor.put("lastUpdateTime", now);
+                    dirty = true;
+                }
+            } else if (last <= 0 || last > now) {
                 labor.put("lastUpdateTime", now);
-                dirty = true;
-            } else if (max > 0) {
-                double buff = labor.getDoubleValue("buffSpeed");
-                double rate = 1.0 + Math.max(0, buff);          // ??
-                double pp = labor.getDoubleValue("processPoint") + (now - last) * rate;
-                boolean changed = false;
-                while (pp >= LABOR_POINT_PER_DRONE && value < max) {
-                    pp -= LABOR_POINT_PER_DRONE;
-                    value++;
-                    changed = true;
-                }
-                if (value >= max) {
-                    pp = 0;
-                } else if (pp >= LABOR_POINT_PER_DRONE) {
-                    pp = LABOR_POINT_PER_DRONE - 0.01;
-                }
-                labor.put("value", value);
-                labor.put("processPoint", (long) Math.round(pp));
-                labor.put("lastUpdateTime", now);
-                if (changed) {
-                    ArknightsApplication.LOGGER.info("[building] 无人机恢复 {}/{}（buffSpeed={}）", value, max, buff);
-                }
                 dirty = true;
             }
         }
@@ -1205,30 +1201,16 @@ public class building {
                 rate += moodPerHour * MOOD_UNITS_PER_HOUR;
             }
             int ap = c.containsKey("ap") ? c.getIntValue("ap") : CHAR_AP_MAX;
-            if (rate == 0.0) {
-                c.put("changeScale", 0);
-                c.put("lastApAddTime", now);
-                if (ap != CHAR_AP_MAX && !"DORMITORY".equals(roomType)) {
-                    // 空闲/停摆：既不消耗也不回?
-                }
-                continue;
-            }
-
-            long deltaUnits = (long) Math.abs(elapsed * rate);
-            if (deltaUnits <= 0) {
-                c.put("lastApAddTime", now);
-                continue;
-            }
-            int newAp;
-            if (rate < 0) {
-                newAp = (int) Math.max(0, ap - deltaUnits);
+            // Base operators do not lose morale when working; keep all operators at full morale.
+            if (rate < 0 && elapsed > 0) {
                 c.put("workTime", c.getLongValue("workTime") + elapsed);
-            } else {
-                newAp = (int) Math.min(CHAR_AP_MAX, ap + deltaUnits);
             }
-            c.put("changeScale", (int) Math.round(rate));
-            if (newAp != ap) {
-                c.put("ap", newAp);
+            if (ap != CHAR_AP_MAX) {
+                c.put("ap", CHAR_AP_MAX);
+                dirty = true;
+            }
+            if (c.getIntValue("changeScale") != 0) {
+                c.put("changeScale", 0);
                 dirty = true;
             }
             c.put("lastApAddTime", now);
@@ -2563,25 +2545,12 @@ public class building {
             JSONObject laborDelta = null;
             JSONObject labor = building.getJSONObject("status").getJSONObject("labor");
             if (labor != null && (costLabor > 0 || provideLabor > 0)) {
-                int have = labor.getIntValue("value");
-                int maxV = labor.getIntValue("maxValue");
-                if (have < costLabor) {
-                    if (!lenient) {
-                        result.put("result", 1);
-                        result.put("error", "not enough drone");
-                        return result;
-                    }
-                    ArknightsApplication.LOGGER.warn("[cleanRoomSlot] 无人机不足但 debug 放行: need={} have={}", costLabor, have);
-                }
-                maxV = maxV + provideLabor;
-                int val = Math.min(have - costLabor + provideLabor, maxV);
-                if (val < 0) {
-                    val = 0;
-                }
+                int maxV = labor.getIntValue("maxValue") + provideLabor;
                 labor.put("maxValue", maxV);
-                labor.put("value", val);
+                labor.put("value", maxV);
+                labor.put("processPoint", 0L);
                 laborDelta = new JSONObject(true);
-                laborDelta.put("value", val);
+                laborDelta.put("value", maxV);
                 laborDelta.put("maxValue", maxV);
             }
 
@@ -3759,12 +3728,6 @@ public class building {
             JSONObject inventory = userData.getJSONObject("inventory");
             JSONObject status = building.getJSONObject("status");
             JSONObject labor = status == null ? null : status.getJSONObject("labor");
-            int haveLabor = labor == null ? 0 : labor.getIntValue("value");
-            if (haveLabor < laborCost) {
-                bad.put("result", 1);
-                bad.put("error", "无人机不足" + laborCost + "，只能" + haveLabor);
-                return bad;
-            }
             List<String> lack = new ArrayList<>();
             if (items != null) {
                 for (int i = 0; i < items.size(); i++) {
@@ -3791,7 +3754,8 @@ public class building {
                 }
             }
             if (labor != null) {
-                labor.put("value", haveLabor - laborCost);
+                labor.put("value", labor.getIntValue("maxValue"));
+                labor.put("processPoint", 0L);
             }
 
             long now = ArknightsApplication.getTimestamp();
@@ -4105,7 +4069,10 @@ public class building {
             long now = ArknightsApplication.getTimestamp();
             long complete = node.getLongValue("completeWorkTime");
             long newComplete = complete - (long) cost * 180L;      // 1 ?= 3 分钟
-            labor.put("value", haveLabor - cost);
+            if (labor != null) {
+                labor.put("value", labor.getIntValue("maxValue"));
+                labor.put("processPoint", 0L);
+            }
 
             int level = Math.max(1, slot.getIntValue("level"));
             JSONArray slotChars = slot.getJSONArray("charInstIds");
@@ -4341,7 +4308,8 @@ public class building {
             }
 
             if (labor != null) {
-                labor.put("value", Math.max(0, haveLabor - use));
+                labor.put("value", labor.getIntValue("maxValue"));
+                labor.put("processPoint", 0L);
             }
             node.put("saveTime", node.getDoubleValue("saveTime") + use * MANUFACT_REDUCE_TIME_UNIT);
             advanceManufacture(node, level, now);
@@ -6505,19 +6473,11 @@ public class building {
             JSONObject laborDelta = null;
             if (costLabor > 0) {
                 JSONObject labor = building.getJSONObject("status").getJSONObject("labor");
-                int have = labor.getIntValue("value");
-                if (have < costLabor) {
-                    if (!lenient) {
-                        result.put("result", 1);
-                        result.put("error", "not enough drone");
-                        return result;
-                    }
-                    ArknightsApplication.LOGGER.warn("[buildRoom] 无人机不足但 debug 放行: need={} have={}", costLabor, have);
-                }
-                int left = Math.max(0, have - costLabor);
-                labor.put("value", left);
+                int maxV = labor.getIntValue("maxValue");
+                labor.put("value", maxV);
+                labor.put("processPoint", 0L);
                 laborDelta = new JSONObject(true);
-                laborDelta.put("value", left);
+                laborDelta.put("value", maxV);
             }
 
             JSONObject inventoryDelta = new JSONObject(true);
@@ -6714,18 +6674,19 @@ public class building {
         return add;
     }
 
-    /** 给干员加信赖：troop.chars.<instId> 与 troop.charGroup.<charId> 同步，封顶 25570 */
+    /** 给干员加信赖：troop.chars.<instId> 与 troop.charGroup.<charId> 同步，封顶 25570 (10x 信赖倍率) */
     private static void addFavorPoint(JSONObject userData, String instId, String charId, int add) {
         if (add <= 0) {
             return;
         }
+        int boosted = (int) Math.min((long) FAVOR_POINT_MAX, (long) add * 10L);
         JSONObject troop = userData.getJSONObject("troop");
         JSONObject chars = troop == null ? null : troop.getJSONObject("chars");
         JSONObject charGroup = troop == null ? null : troop.getJSONObject("charGroup");
         if (chars != null) {
             JSONObject tc = chars.getJSONObject(instId);
             if (tc != null) {
-                tc.put("favorPoint", Math.min(FAVOR_POINT_MAX, tc.getIntValue("favorPoint") + add));
+                tc.put("favorPoint", Math.min(FAVOR_POINT_MAX, tc.getIntValue("favorPoint") + boosted));
             }
         }
         if (charGroup != null && charId != null) {
@@ -6734,7 +6695,7 @@ public class building {
                 g = new JSONObject(true);
                 charGroup.put(charId, g);
             }
-            g.put("favorPoint", Math.min(FAVOR_POINT_MAX, g.getIntValue("favorPoint") + add));
+            g.put("favorPoint", Math.min(FAVOR_POINT_MAX, g.getIntValue("favorPoint") + boosted));
         }
     }
 

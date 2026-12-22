@@ -33,12 +33,13 @@ public class subServer {
     public static JSONObject getEmojis(@RequestParam Map<String, String> params,HttpServletRequest request, HttpServletResponse response) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] 请求社区频道表情数据 /sub-server/communication-channel/api/emojis");
+        String assetBase = resolveAssetBase(request);
         JSONObject emojisA = ArknightsApplication.serverConfig.getJSONObject("subServerEmojis");
         JSONObject resolvedEmojiURL = new JSONObject(true);
         if (emojisA != null) {
             for (String shortcode : emojisA.keySet()) {
                 resolvedEmojiURL.put(shortcode,
-                        com.hypergryph.arknights.core.function.resolveConfig.expand(emojisA.getString(shortcode)));
+                        expandAssetUrl(emojisA.getString(shortcode), assetBase));
             }
         }
 
@@ -133,8 +134,6 @@ public class subServer {
                     java.nio.charset.StandardCharsets.UTF_8);
             com.alibaba.fastjson.JSONArray arr =
                     com.alibaba.fastjson.JSON.parseArray(text);
-            // 把 {server}/{port} 展开成真实地址
-            expandDeep(arr);
             postCache = arr;
             postCacheMtime = mtime;
             ArknightsApplication.LOGGER.info("[community] 已加载帖子 " + arr.size() + " 篇");
@@ -145,24 +144,50 @@ public class subServer {
         }
     }
 
-    private static void expandDeep(Object node) {
+    private static String resolveAssetBase(HttpServletRequest request) {
+        if (request != null) {
+            String origHost = request.getHeader("X-Lark-Host");
+            if (origHost == null || origHost.isBlank()) {
+                origHost = request.getHeader("X-Forwarded-Host");
+            }
+            if (origHost != null && !origHost.isBlank()) {
+                String clean = origHost.trim();
+                if (clean.contains("hypergryph.com") || clean.contains("arknights.global")) {
+                    return "https://" + clean;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String expandAssetUrl(String raw, String assetBase) {
+        if (raw == null || raw.isEmpty()) {
+            return raw;
+        }
+        if (assetBase != null && raw.contains("{server}:{port}")) {
+            return raw.replace("{server}:{port}", assetBase);
+        }
+        return com.hypergryph.arknights.core.function.resolveConfig.expand(raw);
+    }
+
+    private static void expandDeep(Object node, String assetBase) {
         if (node instanceof com.alibaba.fastjson.JSONObject) {
             com.alibaba.fastjson.JSONObject o = (com.alibaba.fastjson.JSONObject) node;
             for (String k : o.keySet()) {
                 Object v = o.get(k);
                 if (v instanceof String) {
                     String s = (String) v;
-                    String e = com.hypergryph.arknights.core.function.resolveConfig.expand(s);
+                    String e = expandAssetUrl(s, assetBase);
                     if (!e.equals(s)) {
                         o.put(k, e);
                     }
                 } else {
-                    expandDeep(v);
+                    expandDeep(v, assetBase);
                 }
             }
         } else if (node instanceof com.alibaba.fastjson.JSONArray) {
             for (Object v : (com.alibaba.fastjson.JSONArray) node) {
-                expandDeep(v);
+                expandDeep(v, assetBase);
             }
         }
     }
@@ -187,6 +212,7 @@ public class subServer {
                 ? java.util.Collections.emptySet()
                 : com.hypergryph.arknights.core.dao.communityDao.likePostSet(uid);
 
+        String assetBase = resolveAssetBase(request);
         com.alibaba.fastjson.JSONArray all = loadPosts();
         com.alibaba.fastjson.JSONArray out = new com.alibaba.fastjson.JSONArray();
         boolean onlyFav = "favorites".equalsIgnoreCase(category);
@@ -200,9 +226,10 @@ public class subServer {
             if (onlyFav && !fav) {
                 continue;
             }
-            // 每篇单独拷一份，只改 isFavorited，避免污染缓存
+            // 每篇单独拷一份，按当前请求域名展开资源链接并写入 isFavorited，避免污染缓存
             com.alibaba.fastjson.JSONObject copy =
                     com.alibaba.fastjson.JSON.parseObject(p.toJSONString());
+            expandDeep(copy, assetBase);
             copy.put("isFavorited", fav);
             out.add(copy);
             if (out.size() >= limit) {

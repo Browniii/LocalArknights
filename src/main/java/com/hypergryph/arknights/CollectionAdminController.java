@@ -160,6 +160,51 @@ public class CollectionAdminController {
         return r;
     }
 
+    /**
+     * Auto-unlock all Album Stickers (STICKER), Album Pages (MAGAZINE_LEAF),
+     * and Stronghold Themes (AUTOCHESS_SKIN) for an account.
+     */
+    public static boolean unlockAllAlbumAndStronghold(JSONObject user, Long uid) {
+        if (user == null) {
+            return false;
+        }
+        String[][] autoKinds = {
+                {"sticker", "STICKER"},
+                {"leaf", "MAGAZINE_LEAF"},
+                {"stronghold", "AUTOCHESS_SKIN"},
+        };
+        boolean changed = false;
+        try {
+            Map<String, JSONArray> cat = catalog();
+            for (String[] k : autoKinds) {
+                JSONArray items = cat.get(k[0]);
+                if (items == null || items.isEmpty()) {
+                    continue;
+                }
+                JSONArray owned = ownedIds(user, k[0]);
+                java.util.Set<String> have = new java.util.HashSet<>();
+                for (int i = 0; i < owned.size(); i++) {
+                    have.add(owned.getString(i));
+                }
+                JSONArray missing = new JSONArray();
+                for (int i = 0; i < items.size(); i++) {
+                    JSONObject it = items.getJSONObject(i);
+                    String id = it == null ? null : it.getString("id");
+                    if (id != null && !have.contains(id)) {
+                        missing.add(reward(k[1], id, 1));
+                    }
+                }
+                if (!missing.isEmpty()) {
+                    ArknightsApplication.grantRewardList(user, uid == null ? 0L : uid, missing);
+                    changed = true;
+                }
+            }
+        } catch (Exception e) {
+            ArknightsApplication.LOGGER.warn("[collection] auto-unlock album/stronghold failed: {}", e.toString());
+        }
+        return changed;
+    }
+
     // ───────────────────────── what an account has ─────────────────────────
 
     private static JSONArray ownedIds(JSONObject user, String kind) throws IOException {

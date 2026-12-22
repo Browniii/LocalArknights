@@ -220,6 +220,9 @@ public class quest {
                             ArknightsApplication.LOGGER.info("[battleStart] 扣理智 {} → {}（关卡 {} 消耗 {}）",
                                     apLeft + apCostNow, Math.max(0, apLeft), stageId, apCostNow);
                         }
+                        // Restore any stale cap from an abandoned battle, then apply per-stage level cap if enabled
+                        restoreStageLevelCap(UserSyncData);
+                        JSONObject downscaledChars = applyStageLevelCap(UserSyncData, JsonBody, stage_table);
                         userDao.setUserData(uid, UserSyncData);
                         result = new JSONObject(true);
                         JSONObject playerDataDelta = new JSONObject(true);
@@ -230,6 +233,11 @@ public class quest {
                         dungeon.put("stages", stages);
                         modified.put("dungeon", dungeon);
                         modified.put("status", UserSyncData.getJSONObject("status"));
+                        if (downscaledChars != null && !downscaledChars.isEmpty()) {
+                            JSONObject troopMod = new JSONObject(true);
+                            troopMod.put("chars", downscaledChars);
+                            modified.put("troop", troopMod);
+                        }
                         playerDataDelta.put("deleted", new JSONObject(true));
                         playerDataDelta.put("modified", modified);
                         result.put("playerDataDelta", playerDataDelta);
@@ -474,8 +482,31 @@ public class quest {
             // 12. 发放奖励
             JSONObject rewards = calculateRewards(UserSyncData, stage_table, completeState, FirstClear, DropRate, firstReward);
 
-            // 13. 更新干员好感度
+            // 13. 更新干员好感度 & 恢复关卡自动降级前的真实干员等级
             updateOperatorFavor(UserSyncData, BattleData, stage_table, completeState);
+            restoreStageLevelCap(UserSyncData);
+
+            // 13.5 Story Atlas progression drop (non-practice, 2★/3★ clear -> real CHAR drop + full troop/dexNav/building delta)
+            List<String> atlasGranted = java.util.Collections.emptyList();
+            if (completeState >= 2) {
+                // Prevent double-granting if vanilla first-clear reward just granted the exact same operator
+                if (charGet != null && charGet.getString("charId") != null) {
+                    com.hypergryph.arknights.core.function.StoryAtlasHelper.markClaimed(
+                            UserSyncData, charGet.getString("charId"));
+                }
+                JSONArray atlasDrops = new JSONArray();
+                boolean isGlobalReq = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+                atlasGranted = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStageCleared(
+                        UserSyncData, uid, stageId, atlasDrops, isGlobalReq);
+                if (!atlasDrops.isEmpty()) {
+                    JSONArray rList = rewards.getJSONArray("firstRewards");
+                    if (rList == null) {
+                        rList = new JSONArray();
+                        rewards.put("firstRewards", rList);
+                    }
+                    rList.addAll(atlasDrops);
+                }
+            }
 
             // 14. 构建返回结果
             result.put("result", 0);
@@ -493,10 +524,22 @@ public class quest {
             // 14.1 活动代币（ACTIVITY_ITEM）→ modified.activity
             JSONObject activityRewardDelta = buildActivityRewardDelta(UserSyncData, result);
             JSONObject playerDataDelta = buildPlayerDataDelta(UserSyncData, unlockStagesObject, stageId, troop);
-            playerDataDelta.getJSONObject("modified").put("recruit", recruit);
-            if (stageId.equals("main_00-10")) {
-                playerDataDelta.getJSONObject("modified").put("checkIn", UserSyncData.getJSONObject("checkIn").getJSONObject("newbiePackage"));
+            if (!atlasGranted.isEmpty()) {
+                JSONObject modAtlas = playerDataDelta.getJSONObject("modified");
+                modAtlas.put("troop", UserSyncData.getJSONObject("troop"));
+                modAtlas.put("dexNav", UserSyncData.getJSONObject("dexNav"));
+                modAtlas.put("inventory", UserSyncData.getJSONObject("inventory"));
+                JSONObject bldAll = UserSyncData.getJSONObject("building");
+                if (bldAll != null && bldAll.getJSONObject("chars") != null) {
+                    JSONObject bMod = modAtlas.getJSONObject("building");
+                    if (bMod == null) {
+                        bMod = new JSONObject(true);
+                        modAtlas.put("building", bMod);
+                    }
+                    bMod.put("chars", bldAll.getJSONObject("chars"));
+                }
             }
+            playerDataDelta.getJSONObject("modified").put("recruit", recruit);
             if (activityRewardDelta != null) {
                 JSONObject modForAct = playerDataDelta.getJSONObject("modified");
                 JSONObject actMod = modForAct.getJSONObject("activity");
@@ -545,6 +588,200 @@ public class quest {
     }
 
     // ========== 辅助方法实现 ==========
+
+    private static final String LEVEL_CAP_KEY = "_levelCapRestore";
+    private static final int[][] RARITY_MAX_LVL = {
+            {30}, {30}, {40, 55}, {45, 60, 70}, {50, 70, 80}, {50, 80, 90}
+    };
+
+    public static boolean isStageLevelCapEnabled() {
+        try {
+            JSONObject cfg = ArknightsApplication.serverConfig;
+            JSONObject battle = cfg == null ? null : cfg.getJSONObject("battle");
+            if (battle != null && battle.containsKey("stageLevelCap")) {
+                return battle.getBooleanValue("stageLevelCap");
+            }
+        } catch (Exception ignored) {
+        }
+        return true; // default ON
+    }
+
+    /** Parse stage_table.dangerLevel (e.g. "LV.10", "精英1 LV.35", "精英2 LV.25") into {phase, level} or null. */
+    private static int[] parseDangerLevel(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        String s = raw.trim();
+        int phase = 0;
+        if (s.contains("精英2") || s.toUpperCase().contains("E2")) {
+            phase = 2;
+        } else if (s.contains("精英1") || s.toUpperCase().contains("E1")) {
+            phase = 1;
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)LV\\.?\\s*(\\d+)").matcher(s);
+        if (!m.find()) {
+            return null;
+        }
+        int lvl = Math.max(1, Integer.parseInt(m.group(1)));
+        return new int[]{phase, lvl};
+    }
+
+    /**
+     * Temporarily downscale over-leveled squad operators to the stage's dangerLevel cap.
+     * Keeps skills, mainSkillLvl, mastery, and defaultSkillIndex intact so E2 operators still keep Skill 3.
+     */
+    private static JSONObject applyStageLevelCap(JSONObject userData, JSONObject battleReq, JSONObject stageTable) {
+        if (!isStageLevelCapEnabled() || userData == null || battleReq == null || stageTable == null) {
+            return null;
+        }
+        int[] cap = parseDangerLevel(stageTable.getString("dangerLevel"));
+        if (cap == null) {
+            return null;
+        }
+        int capPhase = cap[0];
+        int capLevel = cap[1];
+        JSONObject squad = battleReq.getJSONObject("squad");
+        JSONArray slots = squad == null ? null : squad.getJSONArray("slots");
+        if (slots == null || slots.isEmpty()) {
+            return null;
+        }
+        JSONObject troop = userData.getJSONObject("troop");
+        JSONObject chars = troop == null ? null : troop.getJSONObject("chars");
+        if (chars == null) {
+            return null;
+        }
+        JSONObject backup = new JSONObject(true);
+        JSONObject changedChars = new JSONObject(true);
+        for (int i = 0; i < slots.size(); i++) {
+            JSONObject sl = slots.getJSONObject(i);
+            if (sl == null) continue;
+            String instId = String.valueOf(sl.getIntValue("charInstId"));
+            JSONObject ch = chars.getJSONObject(instId);
+            if (ch == null) continue;
+            int curPhase = ch.getIntValue("evolvePhase");
+            int curLevel = ch.getIntValue("level");
+            if (curPhase < capPhase || (curPhase == capPhase && curLevel <= capLevel)) {
+                continue;
+            }
+            // Clamp target phase/level to this operator's own rarity cap
+            int rarityIdx = 5;
+            try {
+                JSONObject cDef = ArknightsApplication.characterJson == null ? null
+                        : ArknightsApplication.characterJson.getJSONObject(ch.getString("charId"));
+                if (cDef != null) {
+                    String rStr = String.valueOf(cDef.getOrDefault("rarity", "TIER_6")).replace("TIER_", "");
+                    rarityIdx = Math.max(0, Math.min(5, Integer.parseInt(rStr) - 1));
+                }
+            } catch (Exception ignored) {
+            }
+            int[] caps = RARITY_MAX_LVL[rarityIdx];
+            int targetPhase = Math.min(capPhase, caps.length - 1);
+            int targetLevel = Math.min(capLevel, caps[targetPhase]);
+            if (curPhase < targetPhase || (curPhase == targetPhase && curLevel <= targetLevel)) {
+                continue;
+            }
+            JSONObject orig = new JSONObject(true);
+            orig.put("evolvePhase", curPhase);
+            orig.put("level", curLevel);
+            orig.put("exp", ch.getIntValue("exp"));
+            orig.put("mainSkillLvl", ch.getIntValue("mainSkillLvl"));
+            JSONArray skills = ch.getJSONArray("skills");
+            if (skills != null) {
+                JSONArray origMasteries = new JSONArray();
+                for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
+                    JSONObject sk = skills.getJSONObject(sIdx);
+                    origMasteries.add(sk == null ? 0 : sk.getIntValue("specializeLevel"));
+                }
+                orig.put("masteries", origMasteries);
+            }
+            backup.put(instId, orig);
+
+            ch.put("evolvePhase", targetPhase);
+            ch.put("level", targetLevel);
+            ch.put("exp", 0);
+            // Keep currentEquip (module) and skill unlocks/defaultSkillIndex intact!
+            // Cap mainSkillLvl & mastery based on downscaled Elite phase: E0 -> Lv4/M0, E1 -> Lv7/M0, E2 -> unchanged.
+            if (targetPhase == 0) {
+                if (ch.getIntValue("mainSkillLvl") > 4) {
+                    ch.put("mainSkillLvl", 4);
+                }
+                if (skills != null) {
+                    for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
+                        JSONObject sk = skills.getJSONObject(sIdx);
+                        if (sk != null) {
+                            sk.put("specializeLevel", 0);
+                        }
+                    }
+                }
+            } else if (targetPhase == 1) {
+                if (ch.getIntValue("mainSkillLvl") > 7) {
+                    ch.put("mainSkillLvl", 7);
+                }
+                if (skills != null) {
+                    for (int sIdx = 0; sIdx < skills.size(); sIdx++) {
+                        JSONObject sk = skills.getJSONObject(sIdx);
+                        if (sk != null) {
+                            sk.put("specializeLevel", 0);
+                        }
+                    }
+                }
+            }
+            changedChars.put(instId, ch);
+        }
+        if (!backup.isEmpty()) {
+            userData.put(LEVEL_CAP_KEY, backup);
+            ArknightsApplication.LOGGER.info("[stageLevelCap] Downscaled {} operators to E{} Lv{} for {}",
+                    backup.size(), capPhase, capLevel, stageTable.getString("stageId"));
+        }
+        return changedChars;
+    }
+
+    /** Restore any operators temporarily downscaled by applyStageLevelCap and remove the internal backup node. */
+    public static boolean restoreStageLevelCap(JSONObject userData) {
+        if (userData == null) {
+            return false;
+        }
+        JSONObject backup = userData.getJSONObject(LEVEL_CAP_KEY);
+        if (backup == null) {
+            return false;
+        }
+        userData.remove(LEVEL_CAP_KEY);
+        if (backup.isEmpty()) {
+            return false;
+        }
+        JSONObject troop = userData.getJSONObject("troop");
+        JSONObject chars = troop == null ? null : troop.getJSONObject("chars");
+        if (chars == null) {
+            return true;
+        }
+        for (String instId : backup.keySet()) {
+            JSONObject orig = backup.getJSONObject(instId);
+            JSONObject ch = chars.getJSONObject(instId);
+            if (orig == null || ch == null) continue;
+            ch.put("evolvePhase", orig.getIntValue("evolvePhase"));
+            ch.put("level", orig.getIntValue("level"));
+            ch.put("exp", orig.getIntValue("exp"));
+            if (orig.containsKey("mainSkillLvl")) {
+                ch.put("mainSkillLvl", orig.getIntValue("mainSkillLvl"));
+            }
+            JSONArray origMasteries = orig.getJSONArray("masteries");
+            JSONArray skills = ch.getJSONArray("skills");
+            if (origMasteries != null && skills != null) {
+                for (int sIdx = 0; sIdx < Math.min(origMasteries.size(), skills.size()); sIdx++) {
+                    JSONObject sk = skills.getJSONObject(sIdx);
+                    if (sk != null) {
+                        sk.put("specializeLevel", origMasteries.getIntValue(sIdx));
+                    }
+                }
+            }
+            if (orig.containsKey("currentEquip")) {
+                ch.put("currentEquip", orig.getString("currentEquip"));
+            }
+        }
+        ArknightsApplication.LOGGER.info("[stageLevelCap] Restored {} operators to original levels", backup.size());
+        return true;
+    }
+
     private JSONObject handleNormalGachaUnlock(JSONObject UserSyncData,long uid) {
         UserSyncData.getJSONObject("recruit").getJSONObject("normal").getJSONObject("slots").getJSONObject("0").put("state", 1);
         UserSyncData.getJSONObject("recruit").getJSONObject("normal").getJSONObject("slots").getJSONObject("1").put("state", 1);
@@ -1187,11 +1424,6 @@ public class quest {
                 UserSyncData.getJSONObject("status").put("mainStageProgress", nextStageId);
             }
         }
-        if (stageId.equals("main_00-10")) {
-            UserSyncData.getJSONObject("checkIn").getJSONObject("newbiePackage").put("open", true);
-            UserSyncData.getJSONObject("checkIn").getJSONObject("newbiePackage").put("finish", ArknightsApplication.getTimestamp() + 1209600);
-            UserSyncData.getJSONObject("checkIn").getJSONObject("newbiePackage").put("stopSale", ArknightsApplication.getTimestamp() + 1209600);
-        }
 
         // ========== 2. 解锁支线关卡 ==========
         if (subStageId != null) {
@@ -1502,6 +1734,7 @@ public class quest {
         }
         int unlocked = unlockByConditionsCascade(UserSyncData, null, null);
         unlocked += unlockRetroStages(UserSyncData, null, null);
+        unlocked += applyActivityUnlocks(UserSyncData);
         return new int[]{companion, unlocked};
     }
 
@@ -1770,8 +2003,14 @@ public class quest {
             if (cfg == null) {
                 continue;
             }
+            String stType = cfg.getString("stageType");
             JSONArray conds = cfg.getJSONArray("unlockCondition");
             if (conds == null || conds.isEmpty()) {
+                if (!"ACTIVITY".equals(stType)) {
+                    continue;
+                }
+                stages.put(id, createActivityStageEntry(id));
+                added++;
                 continue;
             }
             boolean ok = true;
@@ -2408,21 +2647,14 @@ public class quest {
             JSONObject charData = UserSyncData.getJSONObject("troop").getJSONObject("chars").getJSONObject(charInstId);
             String charId = charData.getString("charId");
             int currentFavor = charData.getIntValue("favorPoint");
+            int baseGain = (completeState != 3 && completeState != 4) ? passFavor : completeFavor;
+            int boostedGain = baseGain * 10;
+            int nextFavor = Math.min(25570, currentFavor + boostedGain);
 
-            if (completeState != 3 && completeState != 4) {
-                // 非三星通关
-                charData.put("favorPoint", currentFavor + passFavor);
-                if (UserSyncData.getJSONObject("troop").getJSONObject("charGroup").containsKey(charId)) {
-                    UserSyncData.getJSONObject("troop").getJSONObject("charGroup").getJSONObject(charId)
-                            .put("favorPoint", currentFavor + passFavor);
-                }
-            } else {
-                // 三星通关
-                charData.put("favorPoint", currentFavor + completeFavor);
-                if (UserSyncData.getJSONObject("troop").getJSONObject("charGroup").containsKey(charId)) {
-                    UserSyncData.getJSONObject("troop").getJSONObject("charGroup").getJSONObject(charId)
-                            .put("favorPoint", currentFavor + completeFavor);
-                }
+            charData.put("favorPoint", nextFavor);
+            if (UserSyncData.getJSONObject("troop").getJSONObject("charGroup").containsKey(charId)) {
+                UserSyncData.getJSONObject("troop").getJSONObject("charGroup").getJSONObject(charId)
+                        .put("favorPoint", nextFavor);
             }
         }
     }
@@ -2901,7 +3133,47 @@ public class quest {
                     }
                 }
 
-                // ② 路人的助战（凑到 9 个）
+                // ② Virtual Operator Friends (starred ones first, then shuffled class pool up to 6 total)
+                boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+                JSONObject friendJson = JSONObject.parseObject(((Account) Accounts.get(0)).getFriend());
+                JSONArray starArr = friendJson == null ? null : friendJson.getJSONArray("star");
+                if (starArr != null) {
+                    for (int i = 0; i < starArr.size() && assistList.size() < 6; i++) {
+                        long starUid = 0L;
+                        try {
+                            starUid = Long.parseLong(String.valueOf(starArr.get(i)).trim());
+                        } catch (Exception ignored) {
+                        }
+                        if (!com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(starUid)) {
+                            continue;
+                        }
+                        com.hypergryph.arknights.core.social.VirtualOperatorFriends.BotProfile bot =
+                                com.hypergryph.arknights.core.social.VirtualOperatorFriends.getByUid(starUid);
+                        if (bot != null) {
+                            JSONObject entry = com.hypergryph.arknights.core.social.VirtualOperatorFriends
+                                    .buildAssistEntry(bot, profession, isGlobal, usedCharIds);
+                            if (entry != null) {
+                                assistList.add(entry);
+                                starFriendAssistList.add(entry);
+                            }
+                        }
+                    }
+                }
+                if (assistList.size() < 6) {
+                    List<com.hypergryph.arknights.core.social.VirtualOperatorFriends.BotProfile> botPool =
+                            com.hypergryph.arknights.core.social.VirtualOperatorFriends.listByProfession(profession, isGlobal);
+                    Collections.shuffle(botPool);
+                    for (int i = 0; i < botPool.size() && assistList.size() < 6; i++) {
+                        com.hypergryph.arknights.core.social.VirtualOperatorFriends.BotProfile bot = botPool.get(i);
+                        JSONObject entry = com.hypergryph.arknights.core.social.VirtualOperatorFriends
+                                .buildAssistEntry(bot, profession, isGlobal, usedCharIds);
+                        if (entry != null) {
+                            assistList.add(entry);
+                        }
+                    }
+                }
+
+                // ③ 路人的助战（凑到 6 个）
                 List<SearchAssistCharList> searchAssist = userDao.SearchAssistCharList("$." + profession);
                 ArknightsApplication.LOGGER.info("[quest] getAssistList prof={} 好友={} 搜索命中={} 已凑={}",
                         profession, FriendList.size(), searchAssist == null ? -1 : searchAssist.size(),
@@ -2996,8 +3268,13 @@ public class quest {
                         JSONObject storyCfg = ArknightsApplication.stageTable == null ? null
                                 : ArknightsApplication.stageTable.getJSONObject(stageId);
                         JSONObject storyStages = UserSyncData.getJSONObject("dungeon").getJSONObject("stages");
-                        if (storyCfg != null && storyStages != null && storyStages.containsKey(stageId)
-                                && "MAIN".equals(storyCfg.getString("stageType"))) {
+                        String storyType = storyCfg == null ? null : storyCfg.getString("stageType");
+                        if (storyCfg != null && storyStages != null
+                                && ("MAIN".equals(storyType) && storyStages.containsKey(stageId)
+                                        || "ACTIVITY".equals(storyType))) {
+                            if (!storyStages.containsKey(stageId)) {
+                                storyStages.put(stageId, createActivityStageEntry(stageId));
+                            }
                             ArknightsApplication.LOGGER.info(
                                     "[finishStoryStage] {} 不在手写链，按 stage_table 条件结算", stageId);
                             stageClear = new JSONObject(true);
@@ -3116,10 +3393,18 @@ public class quest {
                                 "[finishStoryStage] 条件表解锁 " + storyByCond + " 张（看完 " + stageId + "）");
                     }
                     unlockRetroStages(UserSyncData, unlockStages, unlockStagesObject);
+                    boolean isGlobalStory = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+                    List<String> storyAtlasGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStageCleared(
+                            UserSyncData, uid, stageId, rewards, isGlobalStory);
 
                     reward = new JSONObject(true);
                     hard_unlockStage = new JSONObject(true);
                     JSONObject modified = new JSONObject(true);
+                    if (!storyAtlasGot.isEmpty()) {
+                        modified.put("troop", UserSyncData.getJSONObject("troop"));
+                        modified.put("dexNav", UserSyncData.getJSONObject("dexNav"));
+                        modified.put("inventory", UserSyncData.getJSONObject("inventory"));
+                    }
                     JSONObject status = new JSONObject(true);
                     status.put("androidDiamond", UserSyncData.getJSONObject("status").getIntValue("androidDiamond"));
                     status.put("iosDiamond", UserSyncData.getJSONObject("status").getIntValue("iosDiamond"));

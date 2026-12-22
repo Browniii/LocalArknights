@@ -136,7 +136,7 @@ public final class GPGoodGrant {
             }
         }
 
-        long nowTs = System.currentTimeMillis() / 1000L;
+        long nowTs = ArknightsApplication.getTimestamp();
 
         // ③ 月卡本体（带 cardId 的）：订阅字段 + 当天每日奖励；delta 全部交给末尾快照差异
         if (MonthlyCard.isMonthlyCard(good)) {

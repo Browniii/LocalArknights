@@ -132,6 +132,20 @@ public class crisisV2 {
         }
     }
 
+    /** True only when config.json explicitly activates a CC Battleplan season (crisisV2.season). */
+    public static boolean hasExplicitSeason() {
+        try {
+            JSONObject cfg = ArknightsApplication.serverConfig;
+            JSONObject c2 = cfg == null ? null : cfg.getJSONObject("crisisV2");
+            if (c2 != null) {
+                String s = c2.getString("season");
+                return s != null && !s.trim().isEmpty();
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
     public static String activeSeasonKey() {
         try {
             JSONObject cfg = ArknightsApplication.serverConfig;
@@ -216,8 +230,9 @@ public class crisisV2 {
             userData.put("crisisV2", c2);
             changed = true;
         }
-        if (!seasonId.equals(c2.getString("current"))) {
-            c2.put("current", seasonId);
+        String targetCurrent = hasExplicitSeason() ? seasonId : "";
+        if (!targetCurrent.equals(c2.getString("current"))) {
+            c2.put("current", targetCurrent);
             changed = true;
         }
         if (!c2.containsKey("nst")) {
@@ -1585,97 +1600,83 @@ public class crisisV2 {
         if (currentShopSeasonId == null || currentShopSeasonId.isEmpty()) {
             currentShopSeasonId = DEFAULT_SEASON;
         }
-        // 常驻特设兑换所：9 款复刻皮肤
-        String[][] skins = {
-                {"good_cs_0_0_skin1", "char_274_astesi@epoque#23", "980"},
-                {"good_cs_0_0_skin2", "char_366_acdrop@whirlwind#4", "980"},
-                {"good_cs_0_0_skin3", "char_356_broca@marthe#4", "980"},
-                {"good_cs_0_0_skin4", "char_378_asbest@whirlwind#3", "980"},
-                {"good_cs_0_0_skin5", "char_225_haak@nian#5", "980"},
-                {"good_cs_0_0_skin6", "char_171_bldsk@summer#7", "980"},
-                {"good_cs_0_0_skin7", "char_129_bluep@marthe#3", "980"},
-                {"good_cs_0_0_skin8", "char_222_bpipe@race#1", "980"},
-                {"good_cs_0_0_skin9", "char_215_mantic@epoque#4", "980"}
-        };
-        for (int i = 0; i < skins.length; i++) {
-            String[] sk = skins[i];
+        // 1. Reciprocal exchange: 10 Green Certs (LGG_SHD / 4005) for 10 Crystal Contract Bounty
+        int slot2 = 200;
+        {
             JSONObject g = new JSONObject(true);
-            g.put("goodId", sk[0]);
+            g.put("goodId", "good_cs_exch_green");
             g.put("seasonId", currentShopSeasonId);
             JSONObject item = new JSONObject(true);
-            item.put("id", sk[1]);
-            item.put("count", 1);
-            item.put("type", "CHAR_SKIN");
+            item.put("id", "4005");
+            item.put("count", 10);
+            item.put("type", "LGG_SHD");
+            g.put("item", item);
+            g.put("progressGoodId", null);
+            g.put("title", "None");
+            g.put("itemSupplyTime", -1);
+            g.put("goodType", "NORMAL");
+            g.put("slotId1", 20);
+            g.put("slotId2", slot2--);
+            g.put("price", 10);
+            perm.add(g);
+        }
+        // 2. All EXP (CARD_EXP) & Skill Summary (MATERIAL) materials — 10 for 10 each
+        String[][] expAndSkills = {
+                {"good_cs_exp_2004", "2004", "CARD_EXP"},
+                {"good_cs_exp_2003", "2003", "CARD_EXP"},
+                {"good_cs_exp_2002", "2002", "CARD_EXP"},
+                {"good_cs_exp_2001", "2001", "CARD_EXP"},
+                {"good_cs_skl_3303", "3303", "MATERIAL"},
+                {"good_cs_skl_3302", "3302", "MATERIAL"},
+                {"good_cs_skl_3301", "3301", "MATERIAL"}
+        };
+        for (String[] es : expAndSkills) {
+            JSONObject g = new JSONObject(true);
+            g.put("goodId", es[0]);
+            g.put("seasonId", currentShopSeasonId);
+            JSONObject item = new JSONObject(true);
+            item.put("id", es[1]);
+            item.put("count", 10);
+            item.put("type", es[2]);
             g.put("item", item);
             g.put("progressGoodId", null);
             g.put("title", "None");
             g.put("itemSupplyTime", -1);
             g.put("goodType", "NORMAL");
             g.put("slotId1", 15);
-            g.put("slotId2", skins.length - i);
-            g.put("price", Integer.parseInt(sk[2]));
+            g.put("slotId2", slot2--);
+            g.put("price", 10);
             perm.add(g);
         }
-        // 常驻特设兑换所：14 档职业印记材料
-        String[][] materials = {
-                {"good_cs_0_0_material1", "tier6_pioneer", "750", "13", "6"},
-                {"good_cs_0_0_material2", "tier6_guard", "750", "13", "5"},
-                {"good_cs_0_0_material3", "tier6_sniper", "750", "13", "4"},
-                {"good_cs_0_0_material4", "tier6_caster", "750", "13", "3"},
-                {"good_cs_0_0_material5", "tier6_supporter", "750", "13", "2"},
-                {"good_cs_0_0_material6", "tier6_special", "750", "13", "1"},
-                {"good_cs_0_0_material7", "tier5_pioneer", "200", "11", "8"},
-                {"good_cs_0_0_material8", "tier5_guard", "200", "11", "7"},
-                {"good_cs_0_0_material9", "tier5_tank", "200", "11", "6"},
-                {"good_cs_0_0_material10", "tier5_sniper", "200", "11", "5"},
-                {"good_cs_0_0_material11", "tier5_caster", "200", "11", "4"},
-                {"good_cs_0_0_material12", "tier5_medic", "200", "11", "3"},
-                {"good_cs_0_0_material13", "tier5_supporter", "200", "11", "2"},
-                {"good_cs_0_0_material14", "tier5_special", "200", "11", "1"}
+        // 3. All Chip materials (Chip Catalyst + all 8 classes x Chip / Chip Pack / Dualchip) — 10 for 10 each
+        String[] chipIds = {
+                "32001",
+                "3213", "3223", "3233", "3243", "3253", "3263", "3273", "3283",
+                "3212", "3222", "3232", "3242", "3252", "3262", "3272", "3282",
+                "3211", "3221", "3231", "3241", "3251", "3261", "3271", "3281"
         };
-        for (String[] mat : materials) {
+        for (String cid : chipIds) {
             JSONObject g = new JSONObject(true);
-            g.put("goodId", mat[0]);
+            g.put("goodId", "good_cs_chip_" + cid);
             g.put("seasonId", currentShopSeasonId);
             JSONObject item = new JSONObject(true);
-            item.put("id", mat[1]);
-            item.put("count", 1);
+            item.put("id", cid);
+            item.put("count", 10);
             item.put("type", "MATERIAL");
             g.put("item", item);
             g.put("progressGoodId", null);
             g.put("title", "None");
             g.put("itemSupplyTime", -1);
             g.put("goodType", "NORMAL");
-            g.put("slotId1", Integer.parseInt(mat[3]));
-            g.put("slotId2", Integer.parseInt(mat[4]));
-            g.put("price", Integer.parseInt(mat[2]));
-            perm.add(g);
-        }
-        // 4 位合约干员进度商店入口
-        String[][] progEntries = {
-                {"good_cs_0_0_erato", "char_erato_progress", "4"},
-                {"good_cs_0_0_tuye", "char_tuye_progress", "3"},
-                {"good_cs_0_0_folivo", "char_folivo_progress", "2"},
-                {"good_cs_0_0_bibeak", "char_bibeak_progress", "1"}
-        };
-        for (String[] pe : progEntries) {
-            JSONObject g = new JSONObject(true);
-            g.put("goodId", pe[0]);
-            g.put("seasonId", currentShopSeasonId);
-            g.put("item", null);
-            g.put("progressGoodId", pe[1]);
-            g.put("title", "None");
-            g.put("itemSupplyTime", -1);
-            g.put("goodType", "PROGRESS");
-            g.put("slotId1", 20);
-            g.put("slotId2", Integer.parseInt(pe[2]));
-            g.put("price", 0);
+            g.put("slotId1", 13);
+            g.put("slotId2", slot2--);
+            g.put("price", 10);
             perm.add(g);
         }
 
         out.put("permanent", perm);
-        out.put("season", buildActiveSeasonGoods());
-        out.put("progressGoodList", buildDefaultProgressGoodList());
+        out.put("season", hasExplicitSeason() ? buildActiveSeasonGoods() : new JSONArray());
+        out.put("progressGoodList", new JSONObject(true));
         return out;
     }
 

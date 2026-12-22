@@ -88,54 +88,208 @@ public class users {
     }
 
     @PostMapping(
-            value = {"/rebindNickName"},
+            value = {"/rebindNickName", "/useRenameCard"},
             produces = {"application/json;charset=UTF-8"}
     )
-    public JSONObject reBindNickName(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+    public JSONObject reBindNickName(@RequestHeader(value = "secret", required = false) String secret,
+                                     @RequestBody JSONObject JsonBody,
+                                     HttpServletResponse response,
+                                     HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
-        LOGGER.info("[/" + clientIp + "] /user/rebindNickName");
-        if (checkAccount(secret)) {
-            String nickName = JsonBody.getString("nickName");
-            List<Account> Accounts = userDao.queryAccountBySecret(secret);
-            Long uid = ((Account) Accounts.get(0)).getUid();
-            JSONObject UserSyncData = JSONObject.parseObject(((Account) Accounts.get(0)).getUser());
-            UserSyncData.getJSONObject("status").put("nickName", nickName);
-            UserSyncData.getJSONObject("inventory").put("renamingCard", UserSyncData.getJSONObject("inventory").getIntValue("renamingCard") - 1);
-            userDao.setUserData(uid, UserSyncData);
-            JSONObject result = new JSONObject(true);
-            JSONObject playerDataDelta = new JSONObject(true);
-            playerDataDelta.put("deleted", new JSONObject(true));
-            JSONObject modified = new JSONObject(true);
-            JSONObject status = new JSONObject(true);
-            JSONObject inventory = new JSONObject(true);
-            inventory.put("renamingCard", UserSyncData.getJSONObject("inventory").getIntValue("renamingCard"));
-            status.put("nickName", nickName);
-            modified.put("status", status);
-            modified.put("inventory", inventory);
-            playerDataDelta.put("modified", modified);
-            result.put("playerDataDelta", playerDataDelta);
-            return result;
-        }
-        else {
+        LOGGER.info("[/" + clientIp + "] " + request.getRequestURI());
+        if (!checkAccount(secret)) {
             createError(secret, response);
+            return null;
         }
-        return null;
+        String nickName = JsonBody == null ? null : JsonBody.getString("nickName");
+        String itemId = JsonBody == null ? null : JsonBody.getString("itemId");
+        String instId = JsonBody == null ? null : JsonBody.getString("instId");
+        if (nickName == null || nickName.isEmpty() || nickName.length() > 16) {
+            JSONObject err = new JSONObject(true);
+            err.put("result", 1);
+            err.put("error", "昵称长度不合法");
+            return err;
+        }
+        if (nickName.indexOf('/') != -1) {
+            JSONObject err = new JSONObject(true);
+            err.put("result", 2);
+            err.put("error", "昵称包含非法字符");
+            return err;
+        }
+        List<Account> seed = userDao.queryAccountBySecret(secret);
+        if (seed == null || seed.size() != 1) {
+            createError(secret, response);
+            return null;
+        }
+        Long uid = seed.get(0).getUid();
+        synchronized (ArknightsApplication.userLock(uid)) {
+            List<Account> fresh = userDao.queryAccountBySecret(secret);
+            if (fresh == null || fresh.size() != 1) {
+                createError(secret, response);
+                return null;
+            }
+            JSONObject UserSyncData = JSONObject.parseObject(fresh.get(0).getUser());
+            JSONObject applied = applyRenameCard(UserSyncData, itemId, instId, nickName);
+            if (applied.getIntValue("result") != 0) {
+                return applied;
+            }
+            userDao.setUserData(uid, UserSyncData);
+            return applied;
+        }
+    }
+
+    public static JSONObject applyRenameCard(JSONObject UserSyncData, String reqItemId, String reqInstId, String nickName) {
+        JSONObject modified = new JSONObject(true);
+        JSONObject consumable = UserSyncData.getJSONObject("consumable");
+        String cardId = (reqItemId != null && !reqItemId.isEmpty()) ? reqItemId : "renamingCard";
+        boolean consumedFromConsumable = false;
+        if (consumable != null) {
+            JSONObject stack = consumable.getJSONObject(cardId);
+            if (stack == null) {
+                for (String k : consumable.keySet()) {
+                    if (k != null && k.startsWith("renamingCard")) {
+                        JSONObject candStack = consumable.getJSONObject(k);
+                        if (candStack != null) {
+                            for (String sk : candStack.keySet()) {
+                                JSONObject slot = candStack.getJSONObject(sk);
+                                if (slot != null && slot.getIntValue("count") > 0) {
+                                    cardId = k;
+                                    stack = candStack;
+                                    break;
+                                }
+                            }
+                        }
+                        if (stack != null) break;
+                    }
+                }
+            }
+            if (stack != null) {
+                JSONObject slot = (reqInstId != null && !reqInstId.isEmpty()) ? stack.getJSONObject(reqInstId) : null;
+                if (slot == null || slot.getIntValue("count") <= 0) {
+                    for (String sk : stack.keySet()) {
+                        JSONObject cand = stack.getJSONObject(sk);
+                        if (cand != null && cand.getIntValue("count") > 0) {
+                            slot = cand;
+                            break;
+                        }
+                    }
+                }
+                if (slot != null && slot.getIntValue("count") > 0) {
+                    slot.put("count", slot.getIntValue("count") - 1);
+                    JSONObject consDelta = new JSONObject(true);
+                    consDelta.put(cardId, stack);
+                    modified.put("consumable", consDelta);
+                    consumedFromConsumable = true;
+                }
+            }
+        }
+        if (!consumedFromConsumable) {
+            JSONObject inv = UserSyncData.getJSONObject("inventory");
+            if (inv == null || inv.getIntValue("renamingCard") <= 0) {
+                JSONObject err = new JSONObject(true);
+                err.put("result", 1);
+                err.put("error", "没有可用的ID信息更新卡");
+                return err;
+            }
+            int left = inv.getIntValue("renamingCard") - 1;
+            inv.put("renamingCard", left);
+            JSONObject invDelta = new JSONObject(true);
+            invDelta.put("renamingCard", left);
+            modified.put("inventory", invDelta);
+        }
+
+        JSONObject status = UserSyncData.getJSONObject("status");
+        if (status == null) {
+            status = new JSONObject(true);
+            UserSyncData.put("status", status);
+        }
+        status.put("nickName", nickName);
+        JSONObject statusDelta = new JSONObject(true);
+        statusDelta.put("nickName", nickName);
+        modified.put("status", statusDelta);
+
+        JSONObject playerDataDelta = new JSONObject(true);
+        playerDataDelta.put("deleted", new JSONObject(true));
+        playerDataDelta.put("modified", modified);
+        JSONObject result = new JSONObject(true);
+        result.put("result", 0);
+        result.put("playerDataDelta", playerDataDelta);
+        return result;
     }
 
     @PostMapping(
             value = {"/bindBirthday"},
             produces = {"application/json;charset=UTF-8"}
     )
-    public JSONObject bindBirthday(@RequestHeader(value = "secret", required = false)String secret,@RequestBody JSONObject JsonBody, HttpServletResponse response, HttpServletRequest request) {
+    public JSONObject bindBirthday(@RequestHeader(value = "secret", required = false) String secret,
+                                   @RequestBody JSONObject JsonBody,
+                                   HttpServletResponse response,
+                                   HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[/" + clientIp + "] /user/bindBirthday");
-        if (checkAccount(secret)) {
-            LOGGER.info(JsonBody);
-        }
-        else {
+        if (!checkAccount(secret)) {
             createError(secret, response);
+            return null;
         }
-        return null;
+        int month = JsonBody == null ? 0 : JsonBody.getIntValue("month");
+        int day = JsonBody == null ? 0 : JsonBody.getIntValue("day");
+        if (!isValidBirthday(month, day)) {
+            JSONObject err = new JSONObject(true);
+            err.put("result", 1);
+            err.put("error", "无效的生日日期");
+            return err;
+        }
+        List<Account> seed = userDao.queryAccountBySecret(secret);
+        if (seed == null || seed.size() != 1) {
+            createError(secret, response);
+            return null;
+        }
+        Long uid = seed.get(0).getUid();
+        synchronized (ArknightsApplication.userLock(uid)) {
+            List<Account> fresh = userDao.queryAccountBySecret(secret);
+            if (fresh == null || fresh.size() != 1) {
+                createError(secret, response);
+                return null;
+            }
+            JSONObject UserSyncData = JSONObject.parseObject(fresh.get(0).getUser());
+            JSONObject applied = applyBindBirthday(UserSyncData, month, day);
+            userDao.setUserData(uid, UserSyncData);
+            LOGGER.info("[/user/bindBirthday] uid={} 已保存生日 {}-{}", uid, month, day);
+            return applied;
+        }
+    }
+
+    public static boolean isValidBirthday(int month, int day) {
+        if (month < 1 || month > 12 || day < 1) {
+            return false;
+        }
+        int[] maxDays = {0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        return day <= maxDays[month];
+    }
+
+    public static JSONObject applyBindBirthday(JSONObject userData, int month, int day) {
+        JSONObject status = userData.getJSONObject("status");
+        if (status == null) {
+            status = new JSONObject(true);
+            userData.put("status", status);
+        }
+        JSONObject birthday = new JSONObject(true);
+        birthday.put("month", month);
+        birthday.put("day", day);
+        status.put("birthday", birthday);
+
+        JSONObject statusDelta = new JSONObject(true);
+        statusDelta.put("birthday", birthday);
+        JSONObject modified = new JSONObject(true);
+        modified.put("status", statusDelta);
+        JSONObject playerDataDelta = new JSONObject(true);
+        playerDataDelta.put("modified", modified);
+        playerDataDelta.put("deleted", new JSONObject(true));
+
+        JSONObject result = new JSONObject(true);
+        result.put("result", 0);
+        result.put("playerDataDelta", playerDataDelta);
+        return result;
     }
 
     @PostMapping(

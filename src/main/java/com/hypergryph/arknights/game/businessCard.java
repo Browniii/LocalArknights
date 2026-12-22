@@ -179,7 +179,11 @@ public class businessCard {
             return errorResponse(5525, "unknown server error", "invalid uid to show name card");
         }
 
-        JSONObject card = NameCardBuilder.buildFriendDetail(targetUid, false);
+        boolean isVirt = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(targetUid);
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+        JSONObject card = isVirt
+                ? com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildFriendDetail(targetUid, isGlobal)
+                : NameCardBuilder.buildFriendDetail(targetUid, false);
         if (card == null) {
             response.setStatus(400);
             ArknightsApplication.LOGGER.info("[businessCard] 查不到 uid={} 的名片", targetUid);

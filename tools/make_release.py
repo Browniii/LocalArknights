@@ -30,6 +30,7 @@ FILES = [
     "LocalArknights_rootlocation/admin.html",
     "LocalArknights_rootlocation/login.html",
     "LocalArknights_rootlocation/operators.html",
+    "LocalArknights_rootlocation/panel.html",
     "LocalArknights_rootlocation/player.html",
     "LocalArknights_rootlocation/register.html",
     "LocalArknights_rootlocation/user-center.html",

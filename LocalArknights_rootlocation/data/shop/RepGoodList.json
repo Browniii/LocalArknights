@@ -1,316 +1,550 @@
 {
   "goodList": [
     {
-      "goodId": "good_REP_1",
+      "goodId": "REP_EXCH_GREEN",
       "goodType": "NORMAL",
-      "startTime": 1597132800,
+      "startTime": 1588316400,
       "item": {
-        "id": "4003",
-        "count": 100,
-        "type": "DIAMOND_SHD"
+        "id": "4005",
+        "count": 10,
+        "type": "LGG_SHD"
       },
-      "price": 20,
+      "price": 10,
       "sortId": 1,
-      "availCount": 880
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_11",
+      "goodId": "REP_V_voucher_elite_II_6",
       "goodType": "NORMAL",
-      "startTime": 1597132800,
+      "startTime": 1588316400,
       "item": {
-        "id": "30064",
+        "id": "voucher_elite_II_6",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_ELITE_II_6"
       },
-      "price": 85,
+      "price": 10,
+      "sortId": 2,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_elite_II_5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_elite_II_5",
+        "count": 1,
+        "type": "VOUCHER_ELITE_II_5"
+      },
+      "price": 10,
+      "sortId": 3,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_elite_II_4",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_elite_II_4",
+        "count": 1,
+        "type": "VOUCHER_ELITE_II_4"
+      },
+      "price": 10,
+      "sortId": 4,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_levelmax_6",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_levelmax_6",
+        "count": 1,
+        "type": "VOUCHER_LEVELMAX_6"
+      },
+      "price": 10,
+      "sortId": 5,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_levelmax_5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_levelmax_5",
+        "count": 1,
+        "type": "VOUCHER_LEVELMAX_5"
+      },
+      "price": 10,
+      "sortId": 6,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_levelmax_4",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_levelmax_4",
+        "count": 1,
+        "type": "VOUCHER_LEVELMAX_4"
+      },
+      "price": 10,
+      "sortId": 7,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_skill_specialLevelMax_6",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_skill_specialLevelMax_6",
+        "count": 1,
+        "type": "VOUCHER_SKILL_SPECIALLEVELMAX_6"
+      },
+      "price": 10,
+      "sortId": 8,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_skill_specialLevelMax_5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_skill_specialLevelMax_5",
+        "count": 1,
+        "type": "VOUCHER_SKILL_SPECIALLEVELMAX_5"
+      },
+      "price": 10,
+      "sortId": 9,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_skill_specialLevelMax_4",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_skill_specialLevelMax_4",
+        "count": 1,
+        "type": "VOUCHER_SKILL_SPECIALLEVELMAX_4"
+      },
+      "price": 10,
+      "sortId": 10,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_voucher_skin",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "voucher_skin",
+        "count": 1,
+        "type": "VOUCHER_SKIN"
+      },
+      "price": 10,
       "sortId": 11,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_12",
+      "goodId": "REP_V_voucher_skin_2",
       "goodType": "NORMAL",
-      "startTime": 1597132800,
+      "startTime": 1588316400,
       "item": {
-        "id": "30014",
+        "id": "voucher_skin_2",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_SKIN_V2"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 12,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_101",
+      "goodId": "REP_V_EXTERMINATION_AGENT",
       "goodType": "NORMAL",
-      "startTime": 1597132800,
+      "startTime": 1588316400,
       "item": {
-        "id": "4001",
-        "count": 2000,
-        "type": "GOLD"
-      },
-      "price": 15,
-      "sortId": 101,
-      "availCount": 660
-    },
-    {
-      "goodId": "good_REP_102",
-      "goodType": "NORMAL",
-      "startTime": 1597132800,
-      "item": {
-        "id": "2004",
+        "id": "EXTERMINATION_AGENT",
         "count": 1,
-        "type": "CARD_EXP"
+        "type": "EXTERMINATION_AGENT"
       },
-      "price": 15,
-      "sortId": 102,
-      "availCount": 880
-    },
-    {
-      "goodId": "good_REP_103",
-      "goodType": "NORMAL",
-      "startTime": 1597132800,
-      "item": {
-        "id": "3303",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "price": 20,
-      "sortId": 103,
-      "availCount": 880
-    },
-    {
-      "goodId": "good_REP_13",
-      "goodType": "NORMAL",
-      "startTime": 1601539200,
-      "item": {
-        "id": "30054",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "price": 65,
+      "price": 10,
       "sortId": 13,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_14",
+      "goodId": "REP_V_mcardVoucher",
       "goodType": "NORMAL",
-      "startTime": 1601539200,
+      "startTime": 1588316400,
       "item": {
-        "id": "30024",
+        "id": "mcardVoucher",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "MCARD_VOUCHER"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 14,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_15",
+      "goodId": "REP_V_renamingCard",
       "goodType": "NORMAL",
-      "startTime": 1606809600,
+      "startTime": 1588316400,
       "item": {
-        "id": "30044",
+        "id": "renamingCard",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "RENAMING_CARD"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 15,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_16",
+      "goodId": "REP_V_precious_material_voucher_perm",
       "goodType": "NORMAL",
-      "startTime": 1606809600,
+      "startTime": 1588316400,
       "item": {
-        "id": "30034",
+        "id": "precious_material_voucher_perm",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "MATERIAL_ISSUE_VOUCHER"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 16,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_17",
+      "goodId": "REP_V_premium_material_voucher_perm",
       "goodType": "NORMAL",
-      "startTime": 1617091200,
+      "startTime": 1588316400,
       "item": {
-        "id": "30094",
+        "id": "premium_material_voucher_perm",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "MATERIAL_ISSUE_VOUCHER"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 17,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_18",
+      "goodId": "REP_V_advanced_material_voucher_perm",
       "goodType": "NORMAL",
-      "startTime": 1617091200,
+      "startTime": 1588316400,
       "item": {
-        "id": "30084",
+        "id": "advanced_material_voucher_perm",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "MATERIAL_ISSUE_VOUCHER"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 18,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_19",
+      "goodId": "REP_V_randomDiamondShd_1",
       "goodType": "NORMAL",
-      "startTime": 1623916800,
+      "startTime": 1588316400,
       "item": {
-        "id": "31024",
+        "id": "randomDiamondShd_1",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 19,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_20",
+      "goodId": "REP_V_randomDiamondShd_2",
       "goodType": "NORMAL",
-      "startTime": 1623916800,
+      "startTime": 1588316400,
       "item": {
-        "id": "31014",
+        "id": "randomDiamondShd_2",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 20,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_21",
+      "goodId": "REP_V_itempack_gold_1",
       "goodType": "NORMAL",
-      "startTime": 1626768000,
+      "startTime": 1588316400,
       "item": {
-        "id": "30104",
+        "id": "itempack_gold_1",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "ITEM_PACK"
       },
-      "price": 65,
+      "price": 10,
       "sortId": 21,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_22",
+      "goodId": "REP_V_itempack_gold_2",
       "goodType": "NORMAL",
-      "startTime": 1626768000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31034",
+        "id": "itempack_gold_2",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "ITEM_PACK"
       },
-      "price": 70,
+      "price": 10,
       "sortId": 22,
-      "availCount": 16
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_23",
+      "goodId": "REP_V_randomMaterial_message1",
       "goodType": "NORMAL",
-      "startTime": 1633075200,
+      "startTime": 1588316400,
       "item": {
-        "id": "30074",
+        "id": "randomMaterial_message1",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 50,
+      "price": 10,
       "sortId": 23,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_24",
+      "goodId": "REP_V_randomMaterial_message2",
       "goodType": "NORMAL",
-      "startTime": 1638864000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31044",
+        "id": "randomMaterial_message2",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 24,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_25",
+      "goodId": "REP_V_randomMaterial_message3",
       "goodType": "NORMAL",
-      "startTime": 1638864000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31054",
+        "id": "randomMaterial_message3",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 25,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_26",
+      "goodId": "REP_V_randomMaterial_message4",
       "goodType": "NORMAL",
-      "startTime": 1676966400,
+      "startTime": 1588316400,
       "item": {
-        "id": "31064",
+        "id": "randomMaterial_message4",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 26,
-      "availCount": 20
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_27",
+      "goodId": "REP_V_randomMaterial_message5",
       "goodType": "NORMAL",
-      "startTime": 1711008000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31074",
+        "id": "randomMaterial_message5",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 60,
+      "price": 10,
       "sortId": 27,
-      "availCount": 12
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_28",
+      "goodId": "REP_V_randomMaterial_2",
       "goodType": "NORMAL",
-      "startTime": 1711008000,
+      "startTime": 1588316400,
       "item": {
-        "id": "31084",
+        "id": "randomMaterial_2",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 65,
+      "price": 10,
       "sortId": 28,
-      "availCount": 12
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_29",
+      "goodId": "REP_V_randomMaterial_3",
       "goodType": "NORMAL",
-      "startTime": 1758268800,
+      "startTime": 1588316400,
       "item": {
-        "id": "31094",
+        "id": "randomMaterial_3",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 29,
-      "availCount": 8
+      "availCount": -1
     },
     {
-      "goodId": "good_REP_30",
+      "goodId": "REP_V_randomMaterial_4",
       "goodType": "NORMAL",
-      "startTime": 1787342400,
+      "startTime": 1588316400,
       "item": {
-        "id": "31104",
+        "id": "randomMaterial_4",
         "count": 1,
-        "type": "MATERIAL"
+        "type": "VOUCHER_MGACHA"
       },
-      "price": 55,
+      "price": 10,
       "sortId": 30,
-      "availCount": 4
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_5d5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_5d5",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 31,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_6d5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_6d5",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 32,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_7d5",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_7d5",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 33,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_amiya",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_amiya",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 34,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_rhine2",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_rhine2",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 35,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_siesta2",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_siesta2",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 36,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_act38side",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_act38side",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 37,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_leith2",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_leith2",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 38,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_act42side",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_act42side",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 39,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_act46side",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_act46side",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 40,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_act53side",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_act53side",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 41,
+      "availCount": -1
+    },
+    {
+      "goodId": "REP_V_randomMaterial_act55side",
+      "goodType": "NORMAL",
+      "startTime": 1588316400,
+      "item": {
+        "id": "randomMaterial_act55side",
+        "count": 1,
+        "type": "VOUCHER_MGACHA"
+      },
+      "price": 10,
+      "sortId": 42,
+      "availCount": -1
     }
   ],
   "newFlag": [],

@@ -1075,24 +1075,15 @@ public static boolean ensureGuideV3(JSONObject user) {
         JSONObject checkIn = v3.getJSONObject("checkIn");
         if (checkIn == null) {
             checkIn = new JSONObject(true);
-            checkIn.put("groupId", "new_login_g_1");
+            checkIn.put("groupId", "");
             checkIn.put("history", new JSONArray());
             v3.put("checkIn", checkIn);
-            changed = true;
-        }
-        if (checkIn.getString("groupId") == null || checkIn.getString("groupId").isEmpty()) {
-            checkIn.put("groupId", "new_login_g_1");
             changed = true;
         }
         JSONArray historyArr = checkIn.getJSONArray("history");
         if (historyArr == null) {
             historyArr = new JSONArray();
             checkIn.put("history", historyArr);
-            changed = true;
-        }
-        // 补齐时给「第 1 天可领」的初始状态（history: 0=已领, 1=未领）
-        if (historyArr.isEmpty()) {
-            historyArr.add(1);
             changed = true;
         }
         if (v3.getJSONObject("fullOpen") == null) {

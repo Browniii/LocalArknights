@@ -106,11 +106,20 @@ public class story {
                 kitGranted = com.hypergryph.arknights.game.building.grantTutorialKit(UserSyncData);
             } catch (Exception ignored) {
             }
+            JSONArray storyAtlasDrops = new JSONArray();
+            boolean isGlobalStory = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+            List<String> storyGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStoryRead(
+                    UserSyncData, uid, storyId, storyAtlasDrops, isGlobalStory);
             JSONObject result = new JSONObject(true);
             result.put("result", 0);
-            result.put("items", new JSONArray());
+            result.put("items", storyAtlasDrops);
             JSONObject playerDataDelta = new JSONObject(true);
             JSONObject modified = new JSONObject(true);
+            if (!storyGot.isEmpty()) {
+                modified.put("troop", UserSyncData.getJSONObject("troop"));
+                modified.put("dexNav", UserSyncData.getJSONObject("dexNav"));
+                modified.put("inventory", UserSyncData.getJSONObject("inventory"));
+            }
             status.put("flags", flags);
             modified.put("status", status);
             if (UserSyncData.getJSONObject("mission") != null) {

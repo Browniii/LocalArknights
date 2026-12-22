@@ -38,29 +38,36 @@ public class mail {
             return errorResult();
         }
         long uid = account.getUid();
-        long now = ArknightsApplication.getTimestamp();
+        long now = System.currentTimeMillis() / 1000L;
+        boolean isGlobal = com.hypergryph.arknights.core.function.ArchiveMailHelper.isGlobalRequest(request);
+        try {
+            JSONObject userData = account.getUser() == null ? null : JSON.parseObject(account.getUser());
+            if (userData != null) {
+                int synced = com.hypergryph.arknights.core.function.ArchiveMailHelper.syncForUser(uid, userData, isGlobal);
+                if (synced > 0) {
+                    userDao.setUserData(uid, userData);
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[mail] getMetaInfoList 补发干员邮件失败: {}", e.toString());
+        }
         JSONArray mails = mailInstanceDao.listByUid(uid);
-        ensureSurveyMails(mails, uid, now);
 
         JSONArray result = new JSONArray();
         for (int i = 0; i < mails.size(); i++) {
             JSONObject m = mails.getJSONObject(i);
-            if (m == null || isRemoved(m) || isExpired(m, now)) {
+            if (m == null || isSurvey(m) || isRemoved(m) || isExpired(m, now)) {
+                continue;
+            }
+            if (isGlobal && !com.hypergryph.arknights.core.function.ArchiveMailHelper.isMailSafeForGlobal(m)) {
                 continue;
             }
             JSONObject meta = new JSONObject(true);
-            if (isSurvey(m)) {
-                meta.put("mailId", -1);
-                meta.put("surveyMailId", m.getString("surveyMailId"));
-            } else {
-                meta.put("mailId", m.getIntValue("mailId"));
-            }
+            meta.put("mailId", m.getIntValue("mailId"));
             meta.put("createAt", m.getLongValue("createAt"));
             meta.put("state", m.getIntValue("state"));
-            meta.put("hasItem", isSurvey(m) ? 0 : m.getIntValue("hasItem"));
-            if (!isSurvey(m)) {
-                meta.put("collectionId", m.get("collectionId"));
-            }
+            meta.put("hasItem", m.getIntValue("hasItem"));
+            meta.put("collectionId", m.get("collectionId"));
             meta.put("type", m.getIntValue("type"));
             result.add(meta);
         }
@@ -82,31 +89,28 @@ public class mail {
             return errorResult();
         }
         long uid = account.getUid();
-        long now = ArknightsApplication.getTimestamp();
+        long now = System.currentTimeMillis() / 1000L;
+        boolean isGlobal = com.hypergryph.arknights.core.function.ArchiveMailHelper.isGlobalRequest(request);
         JSONArray mails = mailInstanceDao.listByUid(uid);
-        ensureSurveyMails(mails, uid, now);
 
         // 官服请求体：{"sysMailIdList":[],"surveyMailIdList":["sv_2"],"mailIdList":[]}
         java.util.Set<Integer> wantNormal = new java.util.HashSet<>();
-        java.util.Set<String> wantSurvey = new java.util.HashSet<>();
         if (JsonBody != null) {
             collectMailIds(JsonBody.getJSONArray("sysMailIdList"), wantNormal);
             collectMailIds(JsonBody.getJSONArray("mailIdList"), wantNormal);
-            collectSurveyIds(JsonBody.getJSONArray("surveyMailIdList"), wantSurvey);
         }
 
         JSONArray mailList = new JSONArray();
         JSONArray surveyMailList = new JSONArray();
         for (int i = 0; i < mails.size(); i++) {
             JSONObject m = mails.getJSONObject(i);
-            if (m == null || isRemoved(m) || isExpired(m, now)) {
+            if (m == null || isSurvey(m) || isRemoved(m) || isExpired(m, now)) {
                 continue;
             }
-            if (isSurvey(m)) {
-                if (wantSurvey.contains(m.getString("surveyMailId"))) {
-                    surveyMailList.add(m);
-                }
-            } else if (wantNormal.contains(m.getIntValue("mailId"))) {
+            if (isGlobal && !com.hypergryph.arknights.core.function.ArchiveMailHelper.isMailSafeForGlobal(m)) {
+                continue;
+            }
+            if (wantNormal.contains(m.getIntValue("mailId"))) {
                 mailList.add(m);
             }
         }
@@ -142,7 +146,7 @@ public class mail {
             // 邮件附件可能推进任务，领奖前后拍快照并回传任务增量（mail 也接入）
             String mailMissionSnap =
                     com.hypergryph.arknights.core.function.MissionHelper.snapshotMission(UserSyncData);
-            JSONObject applied = applyReceiveMail(mails, UserSyncData, mailId);
+            JSONObject applied = applyReceiveMail(mails, UserSyncData, mailId, uid);
             if (applied.getString("error") != null) {
                 JSONObject bad = new JSONObject(true);
                 bad.put("result", 1);
@@ -257,13 +261,24 @@ public class mail {
             List<Account> fresh = userDao.queryAccountBySecret(secret);
             Account latest = (fresh != null && fresh.size() == 1) ? fresh.get(0) : account;
             JSONObject UserSyncData = JSON.parseObject(latest.getUser());
+            long now = System.currentTimeMillis() / 1000L;
             // 锁内重读邮件列表（并发领取同一封邮件时防重复发奖）
             JSONArray mails = mailInstanceDao.listByUid(uid);
+            // If client sent empty id list (or {}), claim all unreceived mails with attachments
+            if (ids.isEmpty() && mails != null) {
+                for (int i = 0; i < mails.size(); i++) {
+                    JSONObject m = mails.getJSONObject(i);
+                    if (m != null && !isSurvey(m) && !isRemoved(m) && !isExpired(m, now)
+                            && m.getIntValue("state") == 0 && m.getIntValue("hasItem") == 1) {
+                        ids.add(m.getIntValue("mailId"));
+                    }
+                }
+            }
             JSONArray granted = new JSONArray();
             JSONObject merged = new JSONObject(true);
             int received = 0;
             for (Integer mailId : ids) {
-                JSONObject applied = applyReceiveMail(mails, UserSyncData, mailId);
+                JSONObject applied = applyReceiveMail(mails, UserSyncData, mailId, uid);
                 if (applied.getString("error") != null) {
                     LOGGER.info("[mail] receiveAllMail 跳过 mailId={}：{}", mailId, applied.getString("error"));
                     continue;
@@ -280,10 +295,10 @@ public class mail {
 
             if (!merged.containsKey("pushFlags")) {
                 JSONObject pushFlags = new JSONObject(true);
-                pushFlags.put("hasGifts", hasUnreceived(mails) ? 1 : 0);
+                pushFlags.put("hasGifts", hasUnreceived(mails, now) ? 1 : 0);
                 merged.put("pushFlags", pushFlags);
             } else {
-                merged.getJSONObject("pushFlags").put("hasGifts", hasUnreceived(mails) ? 1 : 0);
+                merged.getJSONObject("pushFlags").put("hasGifts", hasUnreceived(mails, now) ? 1 : 0);
             }
             LOGGER.info("[mail] receiveAllMail 领取 {} 封，共 {} 件附件", received, granted.size());
 
@@ -307,15 +322,49 @@ public class mail {
             Object value = source.get(key);
             Object exist = target.get(key);
             if (value instanceof JSONObject && exist instanceof JSONObject) {
-                JSONObject dst = (JSONObject) exist;
-                dst.putAll((JSONObject) value);
+                mergeInto((JSONObject) exist, (JSONObject) value);
             } else {
                 target.put(key, value);
             }
         }
     }
 
+    private static final String[] MAIL_REWARD_NODES = {
+            "status", "inventory", "consumable", "building", "skin",
+            "background", "homeTheme", "avatar", "nameCardStyle",
+            "troop", "dexNav", "gallery", "medal", "retro",
+            "crisis", "crisisV2", "limitedBuff", "openServerV3"
+    };
+
+    private static JSONObject cachedItemPackInfos;
+
+    private static JSONObject resolveItemPackInfos() {
+        if (ArknightsApplication.itemTableFull != null) {
+            JSONObject p = ArknightsApplication.itemTableFull.getJSONObject("itemPackInfos");
+            if (p != null) {
+                return p;
+            }
+        }
+        if (cachedItemPackInfos == null) {
+            try {
+                JSONObject tbl = com.hypergryph.arknights.core.file.IOTools.ReadJsonFile(
+                        System.getProperty("user.dir") + "/data/excel/item_table.json");
+                cachedItemPackInfos = tbl == null ? new JSONObject() : tbl.getJSONObject("itemPackInfos");
+                if (cachedItemPackInfos == null) {
+                    cachedItemPackInfos = new JSONObject();
+                }
+            } catch (Exception ignored) {
+                cachedItemPackInfos = new JSONObject();
+            }
+        }
+        return cachedItemPackInfos;
+    }
+
     public static JSONObject applyReceiveMail(JSONArray mails, JSONObject UserSyncData, int mailId) {
+        return applyReceiveMail(mails, UserSyncData, mailId, 0L);
+    }
+
+    public static JSONObject applyReceiveMail(JSONArray mails, JSONObject UserSyncData, int mailId, long uid) {
         JSONObject out = new JSONObject(true);
         JSONObject m = findMail(mails, mailId);
         if (m == null) {
@@ -327,39 +376,62 @@ public class mail {
             return out;
         }
 
-        JSONObject statusBefore = new JSONObject(true);
-        copyInto(UserSyncData.getJSONObject("status"), statusBefore);
-        JSONObject invBefore = new JSONObject(true);
-        copyInto(UserSyncData.getJSONObject("inventory"), invBefore);
+        java.util.Map<String, String> snap = ArknightsApplication.snapshotNodes(UserSyncData, MAIL_REWARD_NODES);
 
         JSONArray items = m.getJSONArray("items");
         JSONArray granted = new JSONArray();
         if (items != null) {
+            JSONObject packInfos = resolveItemPackInfos();
             for (int i = 0; i < items.size(); i++) {
                 JSONObject it = items.getJSONObject(i);
+                if (it == null) {
+                    continue;
+                }
+                String itemId = it.getString("id");
+                String itemType = it.getString("type");
+                int itemCount = it.getIntValue("count") == 0 ? 1 : it.getIntValue("count");
+
+                // Auto-expand ITEM_PACK mail rewards (e.g. itempack_gold_1 -> 30,000 LMD)
+                if ("ITEM_PACK".equalsIgnoreCase(itemType) && packInfos != null && packInfos.containsKey(itemId)) {
+                    JSONObject packDef = packInfos.getJSONObject(itemId);
+                    JSONArray content = packDef == null ? null : packDef.getJSONArray("content");
+                    if (content != null && !content.isEmpty()) {
+                        for (int k = 0; k < content.size(); k++) {
+                            JSONObject sub = content.getJSONObject(k);
+                            if (sub == null) {
+                                continue;
+                            }
+                            int subCount = Math.max(1, sub.getIntValue("count")) * itemCount;
+                            JSONObject subGrant = new JSONObject(true);
+                            subGrant.put("id", sub.getString("id"));
+                            subGrant.put("type", sub.getString("type"));
+                            subGrant.put("count", subCount);
+                            processArray.handleUserDataChange(subGrant, UserSyncData, uid, -1, null);
+                            JSONObject echo = new JSONObject(true);
+                            echo.put("type", sub.getString("type"));
+                            echo.put("id", sub.getString("id"));
+                            echo.put("count", subCount);
+                            granted.add(echo);
+                        }
+                        continue;
+                    }
+                }
+
                 JSONObject grant = new JSONObject(true);
-                grant.put("id", it.getString("id"));
-                grant.put("type", it.getString("type"));
-                grant.put("count", it.getIntValue("count") == 0 ? 1 : it.getIntValue("count"));
-                processArray.handleUserDataChange(grant, UserSyncData, 0L, -1, null);
+                grant.put("id", itemId);
+                grant.put("type", itemType);
+                grant.put("count", itemCount);
+                processArray.handleUserDataChange(grant, UserSyncData, uid, -1, null);
                 JSONObject echo = new JSONObject(true);
-                echo.put("type", it.getString("type"));
-                echo.put("id", it.getString("id"));
-                echo.put("count", it.getIntValue("count") == 0 ? 1 : it.getIntValue("count"));
+                echo.put("type", itemType);
+                echo.put("id", itemId);
+                echo.put("count", itemCount);
                 granted.add(echo);
             }
         }
         m.put("state", 1);
 
-        JSONObject modified = new JSONObject(true);
-        JSONObject statusDelta = diff(UserSyncData.getJSONObject("status"), statusBefore);
-        if (!statusDelta.isEmpty()) {
-            modified.put("status", statusDelta);
-        }
-        JSONObject invDelta = diff(UserSyncData.getJSONObject("inventory"), invBefore);
-        if (!invDelta.isEmpty()) {
-            modified.put("inventory", invDelta);
-        }
+        JSONObject modified = ArknightsApplication.diffNodes(UserSyncData, snap, MAIL_REWARD_NODES);
         JSONObject pushFlags = new JSONObject(true);
         pushFlags.put("hasGifts", hasUnreceived(mails) ? 1 : 0);
         modified.put("pushFlags", pushFlags);
@@ -370,7 +442,7 @@ public class mail {
     }
 
     public static JSONObject buildMail(JSONObject def, int mailId, String uid, JSONArray existingMails) {
-        long now = ArknightsApplication.getTimestamp();
+        long now = System.currentTimeMillis() / 1000L;
         if (mailId <= 0) {
             mailId = existingMails == null ? FIRST_MAIL_ID : nextMailId(existingMails);
         }
@@ -523,9 +595,14 @@ public class mail {
     }
 
     private static boolean hasUnreceived(JSONArray mails) {
+        return hasUnreceived(mails, System.currentTimeMillis() / 1000L);
+    }
+
+    private static boolean hasUnreceived(JSONArray mails, long now) {
         for (int i = 0; i < mails.size(); i++) {
             JSONObject m = mails.getJSONObject(i);
-            if (m != null && !isSurvey(m) && m.getIntValue("state") == 0 && m.getIntValue("hasItem") == 1) {
+            if (m != null && !isSurvey(m) && !isRemoved(m) && !isExpired(m, now)
+                    && m.getIntValue("state") == 0 && m.getIntValue("hasItem") == 1) {
                 return true;
             }
         }

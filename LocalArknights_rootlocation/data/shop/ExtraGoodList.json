@@ -1,441 +1,1098 @@
 {
   "goodList": [
     {
-      "goodId": "ES_xShdShopnumber2_1",
-      "displayName": "伊桑",
-      "originPrice": 150,
-      "price": 150,
+      "goodId": "ES_EXCH_GREEN",
+      "displayName": "资质凭证",
+      "originPrice": 10,
+      "price": 10,
       "discount": 0,
-      "slotId": 19,
-      "availCount": 6,
-      "item": {
-        "id": "char_355_ethan",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": -1,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopnumber2_2",
-      "displayName": "微风",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 20,
-      "availCount": 6,
-      "item": {
-        "id": "char_275_breeze",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": -1,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm1_3",
-      "displayName": "芯片助剂",
-      "originPrice": 90,
-      "price": 90,
-      "discount": 0,
-      "slotId": 100,
+      "slotId": 1,
       "availCount": -1,
       "item": {
-        "id": "32001",
-        "count": 1,
-        "type": "MATERIAL"
+        "id": "4005",
+        "count": 10,
+        "type": "LGG_SHD"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
       "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopPerm2_1",
-      "displayName": "事相碎片",
-      "originPrice": 20,
-      "price": 20,
-      "discount": 0,
-      "slotId": 101,
-      "availCount": -1,
-      "item": {
-        "id": "STORY_REVIEW_COIN",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "newFlagTimeStamp": 1634284800,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm3_1",
-      "displayName": "布丁",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 17,
-      "availCount": 6,
-      "item": {
-        "id": "char_4004_pudd",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1635753600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm3_2",
-      "displayName": "蜜莓",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 18,
-      "availCount": 6,
-      "item": {
-        "id": "char_449_glider",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1635753600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm4_1",
-      "displayName": "石英",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 15,
-      "availCount": 6,
-      "item": {
-        "id": "char_4063_quartz",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1667289600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm4_2",
-      "displayName": "雪绒",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 16,
-      "availCount": 6,
-      "item": {
-        "id": "char_466_qanik",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1667289600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm5_1",
-      "displayName": "跃跃",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 13,
-      "availCount": 6,
-      "item": {
-        "id": "char_4100_caper",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1698825600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm5_2",
-      "displayName": "折光",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 14,
-      "availCount": 6,
-      "item": {
-        "id": "char_499_kaitou",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1698825600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm6_1",
-      "displayName": "云迹",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 11,
-      "availCount": 6,
-      "item": {
-        "id": "char_4165_ctrail",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1730433600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm6_2",
-      "displayName": "菲莱",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 12,
-      "availCount": 6,
-      "item": {
-        "id": "char_4148_philae",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1730433600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm7_1",
-      "displayName": "协律",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 9,
-      "availCount": 6,
-      "item": {
-        "id": "char_4051_akkord",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1761951600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm7_2",
-      "displayName": "哈蒂娅",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 10,
-      "availCount": 6,
-      "item": {
-        "id": "char_394_hadiya",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1761951600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm8_1",
-      "displayName": "行铃",
-      "originPrice": 150,
-      "price": 150,
-      "discount": 0,
-      "slotId": 7,
-      "availCount": 6,
-      "item": {
-        "id": "char_4170_hdbell",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1793487600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopPerm8_2",
-      "displayName": "镜匠",
-      "originPrice": 600,
-      "price": 600,
-      "discount": 0,
-      "slotId": 8,
-      "availCount": 6,
-      "item": {
-        "id": "char_4169_caledo",
-        "count": 1,
-        "type": "CHAR"
-      },
-      "newFlagTimeStamp": 1793487600,
-      "goodEndTime": -1,
-      "shopType": 1
-    },
-    {
-      "goodId": "ES_xShdShopMonth63_1",
+      "goodId": "ES_MAT_mod_unlock_token",
       "displayName": "模组数据块",
-      "originPrice": 120,
-      "price": 120,
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
-      "slotId": 63,
-      "availCount": 4,
+      "slotId": 2,
+      "availCount": -1,
       "item": {
         "id": "mod_unlock_token",
-        "count": 1,
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
-      "goodEndTime": 1798747199,
-      "shopType": 2
+      "goodEndTime": -1,
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_1",
-      "displayName": "先锋传承信物",
-      "originPrice": 45,
-      "price": 45,
+      "goodId": "ES_MAT_mod_update_token_2",
+      "displayName": "数据增补仪",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 3,
+      "availCount": -1,
+      "item": {
+        "id": "mod_update_token_2",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_mod_update_token_1",
+      "displayName": "数据增补条",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 4,
+      "availCount": -1,
+      "item": {
+        "id": "mod_update_token_1",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30165",
+      "displayName": "重相位对映体",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 5,
+      "availCount": -1,
+      "item": {
+        "id": "30165",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30155",
+      "displayName": "烧结核凝晶",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 6,
+      "availCount": -1,
+      "item": {
+        "id": "30155",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30145",
+      "displayName": "晶体电子单元",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 7,
+      "availCount": -1,
+      "item": {
+        "id": "30145",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30135",
+      "displayName": "D32钢",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 8,
+      "availCount": -1,
+      "item": {
+        "id": "30135",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30125",
+      "displayName": "双极纳米片",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 9,
+      "availCount": -1,
+      "item": {
+        "id": "30125",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30115",
+      "displayName": "聚合剂",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 10,
+      "availCount": -1,
+      "item": {
+        "id": "30115",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31114",
+      "displayName": "聚能动力单元",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 11,
+      "availCount": -1,
+      "item": {
+        "id": "31114",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31113",
+      "displayName": "电极单元",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 12,
+      "availCount": -1,
+      "item": {
+        "id": "31113",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31104",
+      "displayName": "液化醚吸聚体",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 13,
+      "availCount": -1,
+      "item": {
+        "id": "31104",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31103",
+      "displayName": "液化高能气体",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 14,
+      "availCount": -1,
+      "item": {
+        "id": "31103",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31094",
+      "displayName": "手性屈光体",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 15,
+      "availCount": -1,
+      "item": {
+        "id": "31094",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31093",
+      "displayName": "类凝结核",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 16,
+      "availCount": -1,
+      "item": {
+        "id": "31093",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31084",
+      "displayName": "环烃预制体",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 17,
+      "availCount": -1,
+      "item": {
+        "id": "31084",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31083",
+      "displayName": "环烃聚质",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 18,
+      "availCount": -1,
+      "item": {
+        "id": "31083",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31074",
+      "displayName": "固化纤维板",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 19,
+      "availCount": -1,
+      "item": {
+        "id": "31074",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31073",
+      "displayName": "褐素纤维",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 20,
+      "availCount": -1,
+      "item": {
+        "id": "31073",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31064",
+      "displayName": "转质盐聚块",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 21,
+      "availCount": -1,
+      "item": {
+        "id": "31064",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31063",
+      "displayName": "转质盐组",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 22,
+      "availCount": -1,
+      "item": {
+        "id": "31063",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31054",
+      "displayName": "切削原液",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 23,
+      "availCount": -1,
+      "item": {
+        "id": "31054",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31053",
+      "displayName": "化合切削液",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 24,
+      "availCount": -1,
+      "item": {
+        "id": "31053",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31044",
+      "displayName": "精炼溶剂",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 25,
+      "availCount": -1,
+      "item": {
+        "id": "31044",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31043",
+      "displayName": "半自然溶剂",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 26,
+      "availCount": -1,
+      "item": {
+        "id": "31043",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31034",
+      "displayName": "晶体电路",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 27,
+      "availCount": -1,
+      "item": {
+        "id": "31034",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31033",
+      "displayName": "晶体元件",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 28,
+      "availCount": -1,
+      "item": {
+        "id": "31033",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31024",
+      "displayName": "炽合金块",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 29,
+      "availCount": -1,
+      "item": {
+        "id": "31024",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31023",
+      "displayName": "炽合金",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 30,
+      "availCount": -1,
+      "item": {
+        "id": "31023",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31014",
+      "displayName": "聚合凝胶",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 31,
+      "availCount": -1,
+      "item": {
+        "id": "31014",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_31013",
+      "displayName": "凝胶",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 32,
+      "availCount": -1,
+      "item": {
+        "id": "31013",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30074",
+      "displayName": "白马醇",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 33,
+      "availCount": -1,
+      "item": {
+        "id": "30074",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30073",
+      "displayName": "扭转醇",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 34,
+      "availCount": -1,
+      "item": {
+        "id": "30073",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30084",
+      "displayName": "三水锰矿",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 35,
+      "availCount": -1,
+      "item": {
+        "id": "30084",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30083",
+      "displayName": "轻锰矿",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 36,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier4_pioneer",
-        "count": 1,
+        "id": "30083",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_2",
-      "displayName": "近卫传承信物",
-      "originPrice": 45,
-      "price": 45,
+      "goodId": "ES_MAT_30094",
+      "displayName": "五水研磨石",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 37,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier4_guard",
-        "count": 1,
+        "id": "30094",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_3",
-      "displayName": "辅助传承信物",
-      "originPrice": 45,
-      "price": 45,
+      "goodId": "ES_MAT_30093",
+      "displayName": "研磨石",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 38,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier4_supporter",
-        "count": 1,
+        "id": "30093",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_4",
-      "displayName": "特种传承信物",
-      "originPrice": 45,
-      "price": 45,
+      "goodId": "ES_MAT_30104",
+      "displayName": "RMA70-24",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 39,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier4_special",
-        "count": 1,
+        "id": "30104",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_5",
-      "displayName": "术师遗产信物",
-      "originPrice": 180,
-      "price": 180,
+      "goodId": "ES_MAT_30103",
+      "displayName": "RMA70-12",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 40,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier5_caster",
-        "count": 1,
+        "id": "30103",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_6",
-      "displayName": "医疗遗产信物",
-      "originPrice": 180,
-      "price": 180,
+      "goodId": "ES_MAT_30014",
+      "displayName": "提纯源岩",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 41,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier5_medic",
-        "count": 1,
+        "id": "30014",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_7",
-      "displayName": "狙击皇家信物",
-      "originPrice": 720,
-      "price": 720,
+      "goodId": "ES_MAT_30013",
+      "displayName": "固源岩组",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 42,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier6_sniper",
-        "count": 1,
+        "id": "30013",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
     },
     {
-      "goodId": "ES_xShdShopTemp4_8",
-      "displayName": "重装皇家信物",
-      "originPrice": 720,
-      "price": 720,
+      "goodId": "ES_MAT_30012",
+      "displayName": "固源岩",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 43,
-      "availCount": 4,
+      "availCount": -1,
       "item": {
-        "id": "tier6_tank",
-        "count": 1,
+        "id": "30012",
+        "count": 10,
         "type": "MATERIAL"
       },
       "newFlagTimeStamp": -1,
       "goodEndTime": -1,
-      "shopType": 0
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30011",
+      "displayName": "源岩",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 44,
+      "availCount": -1,
+      "item": {
+        "id": "30011",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30064",
+      "displayName": "改量装置",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 45,
+      "availCount": -1,
+      "item": {
+        "id": "30064",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30063",
+      "displayName": "全新装置",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 46,
+      "availCount": -1,
+      "item": {
+        "id": "30063",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30062",
+      "displayName": "装置",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 47,
+      "availCount": -1,
+      "item": {
+        "id": "30062",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30061",
+      "displayName": "破损装置",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 48,
+      "availCount": -1,
+      "item": {
+        "id": "30061",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30034",
+      "displayName": "聚酸酯块",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 49,
+      "availCount": -1,
+      "item": {
+        "id": "30034",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30033",
+      "displayName": "聚酸酯组",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 50,
+      "availCount": -1,
+      "item": {
+        "id": "30033",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30032",
+      "displayName": "聚酸酯",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 51,
+      "availCount": -1,
+      "item": {
+        "id": "30032",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30031",
+      "displayName": "酯原料",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 52,
+      "availCount": -1,
+      "item": {
+        "id": "30031",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30024",
+      "displayName": "糖聚块",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 53,
+      "availCount": -1,
+      "item": {
+        "id": "30024",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30023",
+      "displayName": "糖组",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 54,
+      "availCount": -1,
+      "item": {
+        "id": "30023",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30022",
+      "displayName": "糖",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 55,
+      "availCount": -1,
+      "item": {
+        "id": "30022",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30021",
+      "displayName": "代糖",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 56,
+      "availCount": -1,
+      "item": {
+        "id": "30021",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30044",
+      "displayName": "异铁块",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 57,
+      "availCount": -1,
+      "item": {
+        "id": "30044",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30043",
+      "displayName": "异铁组",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 58,
+      "availCount": -1,
+      "item": {
+        "id": "30043",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30042",
+      "displayName": "异铁",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 59,
+      "availCount": -1,
+      "item": {
+        "id": "30042",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30041",
+      "displayName": "异铁碎片",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 60,
+      "availCount": -1,
+      "item": {
+        "id": "30041",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30054",
+      "displayName": "酮阵列",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 61,
+      "availCount": -1,
+      "item": {
+        "id": "30054",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30053",
+      "displayName": "酮凝集组",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 62,
+      "availCount": -1,
+      "item": {
+        "id": "30053",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30052",
+      "displayName": "酮凝集",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 63,
+      "availCount": -1,
+      "item": {
+        "id": "30052",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
+    },
+    {
+      "goodId": "ES_MAT_30051",
+      "displayName": "双酮",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 64,
+      "availCount": -1,
+      "item": {
+        "id": "30051",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "newFlagTimeStamp": -1,
+      "goodEndTime": -1,
+      "shopType": 1
     }
   ],
   "newFlag": [],
-  "lastClick": 1796289959,
+  "lastClick": 0,
   "playerDataDelta": {
-    "modified": {
-      "shop": {
-        "ES": {
-          "lastClick": 1793942765
-        }
-      }
-    },
+    "modified": {},
     "deleted": {}
   }
 }

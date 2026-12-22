@@ -50,7 +50,11 @@ public final class NameCardBuilder {
         return skin;
     }
 
-    public static JSONObject buildFriendDetail(long uid, boolean withRecentVisited) {        String json = userDao.queryUserJsonByUid(uid);
+    public static JSONObject buildFriendDetail(long uid, boolean withRecentVisited) {
+        if (com.hypergryph.arknights.core.social.VirtualOperatorFriends.isVirtualUid(uid)) {
+            return com.hypergryph.arknights.core.social.VirtualOperatorFriends.buildFriendDetail(uid, false);
+        }
+        String json = userDao.queryUserJsonByUid(uid);
         if (json == null) {
             return null;
         }

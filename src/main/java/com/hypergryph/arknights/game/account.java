@@ -69,33 +69,22 @@ public class account {
         JSONObject result = new JSONObject(true);
         if (checkAccount(secret)) {
             Long uid = ((Account) Accounts.get(0)).getUid();
-            // clientVersion / assetsVersion 缺字段时原实现直接 .equals() NPE，
-            // 统一走 sameVersion（null 视为不匹配 → 返回 2/4 提示更新，而不是 500）
+            // 本地私服场景下，客户端可能已更新至官服最新热更/版本，而 config.json 尚未同步；
+            // 无论国服还是国际服，版本不一致都只记日志并照常放行，避免客户端卡在"数据文件已过期，请重新登录"(result=4)死循环。
             JSONObject versionCfg = ArknightsApplication.serverConfig.getJSONObject("version");
-            if (!isGlobal) {
-                if (!sameVersion(clientVersion, versionCfg.getJSONObject("Windows").getString("clientVersion"))) {
-                    result.put("result", 2);
-                    result.put("error", "客户端版本需要更新");
-                    return result;
-                } else if (platform == 2 && !sameVersion(assetsVersion, versionCfg.getJSONObject("Windows").getString("resVersion"))) {
-                    result.put("result", 4);
-                    result.put("error", "资源需要更新");
-                    return result;
-                } else if (platform == 1 && !sameVersion(assetsVersion, versionCfg.getJSONObject("Android").getString("resVersion"))) {
-                    result.put("result", 4);
-                    result.put("error", "资源需要更新");
-                    return result;
+            if (versionCfg != null) {
+                String cfgKey;
+                if (isGlobal) {
+                    cfgKey = platform == 2 ? "global_Windows" : "global_Android";
+                } else {
+                    cfgKey = platform == 2 ? "Windows" : (platform == 1 ? "Android" : "ios");
                 }
-            } else {
-                // 国际服的资源直接从 YoStar CDN 下载（代理不改 ak-conf / 资源域名），版本由官方决定，
-                // 本地服务端没法让客户端"更新"到配置里的版本。版本不一致只记日志、照常放行，
-                // 否则每次官方更新客户端都会卡在"客户端版本过旧"。
-                String cfgKey = platform == 2 ? "global_Windows" : "global_Android";
-                JSONObject gv = versionCfg.getJSONObject(cfgKey);
-                if (gv != null && (!sameVersion(clientVersion, gv.getString("clientVersion"))
-                        || !sameVersion(assetsVersion, gv.getString("resVersion")))) {
-                    LOGGER.info("[login] 国际服版本与 config.version.{} 不一致（放行）: client={} res={} (config {} / {})",
-                            cfgKey, clientVersion, assetsVersion, gv.getString("clientVersion"), gv.getString("resVersion"));
+                JSONObject v = versionCfg.getJSONObject(cfgKey);
+                if (v != null && (!sameVersion(clientVersion, v.getString("clientVersion"))
+                        || !sameVersion(assetsVersion, v.getString("resVersion")))) {
+                    LOGGER.info("[login] {}版本与 config.version.{} 不一致（放行）: client={} res={} (config {} / {})",
+                            isGlobal ? "国际服" : "国服", cfgKey, clientVersion, assetsVersion,
+                            v.getString("clientVersion"), v.getString("resVersion"));
                 }
             }
 
@@ -198,60 +187,135 @@ public class account {
         if (status.getIntValue("buyApRemainTimes") < 10) {
             status.put("buyApRemainTimes", 10);
         }
-        JSONObject openServerNode = userData.getJSONObject("openServer");
-        JSONObject chainLoginNode = openServerNode == null ? null : openServerNode.getJSONObject("chainLogin");
-        if (chainLoginNode != null && chainLoginNode.getBooleanValue("isAvailable")) {
-            // 原 getInteger 返回 Integer，缺失 nowIndex 时拆箱 NPE
-            int index = chainLoginNode.getIntValue("nowIndex");
-            JSONArray history = chainLoginNode.getJSONArray("history");
-            if (history == null) {
-                history = new JSONArray();
-                chainLoginNode.put("history", history);
-            }
-            if (needAddIndex(resetBase, index, history)) {
-                chainLoginNode.put("nowIndex", index + 1);
-                history.add(1);
-            } else if (history.isEmpty()) {
-                history.add(1);
-            }
-            if (needResetIndex(resetBase)) {
-                chainLoginNode.put("nowIndex", 0);
-            }
-        }
-        JSONObject openServerCheckIn = openServerNode == null ? null : openServerNode.getJSONObject("checkIn");
-        if (openServerCheckIn != null && openServerCheckIn.getBooleanValue("isAvailable")) {
-            JSONArray history = openServerCheckIn.getJSONArray("history");
-            if (history == null) {
-                history = new JSONArray();
-                openServerCheckIn.put("history", history);
-            }
-            boolean hasOne = false;
-            for (int i = 0; i < history.size(); i++) {
-                Integer v = history.getInteger(i);
-                if (v != null && v == 1) {
-                    hasOne = true;
-                    break;
-                }
-            }
-            if (!hasOne) {
-                history.add(1);
-            }
-        }
+        // Daily logins / openServer / openServerV3 check-in progression is disabled
         // 活动签到：history 里没有 1（未签到）就补一个 1
         try {
             com.hypergryph.arknights.game.activity.refreshCheckInActivities(userData);
         } catch (Exception e) {
             LOGGER.warn("[account] 活动签到补齐失败: " + e.toString());
         }
-        try {
-            if (com.hypergryph.arknights.core.function.MissionHelper.dailyCheckInV3(userData)) {
-                LOGGER.info("[account] V3 每日签到任务已解锁");
-            }
-        } catch (Exception e) {
-            LOGGER.warn("[account] V3 签到解锁失败: " + e.toString());
-        }
         // 不再写额外标记字段：syncData / syncStatus 随后会把官服字段 lastRefreshTs 置为 now
         return true;
+    }
+
+    /**
+     * Permanently suppress monthly check-in popups, 7/14-day new-player login events (openServer / openServerV3),
+     * beginner/pinboard guide missions (GUIDE / GUIDE_V3 / newguide_g_1), and home-screen newbie pack banners.
+     * Normal DAILY / WEEKLY / MAIN / SUB missions and the regular shop remain intact.
+     */
+    public static void suppressDailyAndNewbieSystems(JSONObject userData) {
+        if (userData == null) {
+            return;
+        }
+        // 1. Monthly daily check-in & home-screen newbie packs
+        JSONObject checkIn = userData.getJSONObject("checkIn");
+        if (checkIn != null) {
+            checkIn.put("canCheckIn", 0);
+            JSONObject newbiePkg = checkIn.getJSONObject("newbiePackage");
+            if (newbiePkg != null) {
+                newbiePkg.put("open", false);
+                newbiePkg.put("finish", 0L);
+                newbiePkg.put("stopSale", 0L);
+            }
+            checkIn.put("newbieChooseGP", new JSONObject(true));
+        }
+        JSONObject stNode = userData.getJSONObject("status");
+        if (stNode != null) {
+            stNode.put("lastCheckInTs", ArknightsApplication.getTimestamp());
+        }
+
+        // 2. Legacy 7/14-day new-player login events (openServer)
+        JSONObject openServer = userData.getJSONObject("openServer");
+        if (openServer != null) {
+            JSONObject osCheckIn = openServer.getJSONObject("checkIn");
+            if (osCheckIn != null) {
+                osCheckIn.put("isAvailable", false);
+                osCheckIn.put("history", new JSONArray());
+            }
+            JSONObject chainLogin = openServer.getJSONObject("chainLogin");
+            if (chainLogin != null) {
+                chainLogin.put("isAvailable", false);
+                chainLogin.put("history", new JSONArray());
+                chainLogin.put("finalReward", 0);
+            }
+            JSONObject fullOpen = openServer.getJSONObject("fullOpen");
+            if (fullOpen != null) {
+                fullOpen.put("isAvailable", false);
+                fullOpen.put("remain", 0);
+            }
+        }
+
+        // 3. V3 new-player login & beginner pinboard milestone (openServerV3)
+        JSONObject openServerV3 = userData.getJSONObject("openServerV3");
+        if (openServerV3 != null) {
+            JSONObject v3CheckIn = openServerV3.getJSONObject("checkIn");
+            if (v3CheckIn != null) {
+                v3CheckIn.put("groupId", "");
+                v3CheckIn.put("history", new JSONArray());
+            }
+            JSONObject v3Mission = openServerV3.getJSONObject("mission");
+            if (v3Mission != null) {
+                JSONObject milestone = v3Mission.getJSONObject("milestone");
+                if (milestone != null) {
+                    milestone.put("groupId", "");
+                    milestone.put("point", 0);
+                    milestone.put("got", new JSONArray());
+                }
+            }
+            JSONObject v3FullOpen = openServerV3.getJSONObject("fullOpen");
+            if (v3FullOpen != null) {
+                v3FullOpen.put("today", false);
+                v3FullOpen.put("remain", 0);
+            }
+        }
+
+        // 4. Beginner / Pinboard missions (keep DAILY, WEEKLY, MAIN, SUB intact)
+        JSONObject mission = userData.getJSONObject("mission");
+        if (mission != null) {
+            JSONObject missionGroups = mission.getJSONObject("missionGroups");
+            if (missionGroups != null) {
+                for (String k : new ArrayList<>(missionGroups.keySet())) {
+                    String lower = k.toLowerCase();
+                    if (lower.contains("newguide") || lower.startsWith("guide") || lower.contains("openserver")) {
+                        missionGroups.remove(k);
+                    }
+                }
+            }
+            JSONObject missions = mission.getJSONObject("missions");
+            if (missions != null) {
+                if (missions.containsKey("GUIDE")) {
+                    missions.put("GUIDE", new JSONObject(true));
+                }
+                if (missions.containsKey("GUIDE_V3")) {
+                    missions.put("GUIDE_V3", new JSONObject(true));
+                }
+                if (missions.containsKey("OPENSERVER")) {
+                    missions.put("OPENSERVER", new JSONObject(true));
+                }
+            }
+        }
+
+        // 5. Home-screen newbie starter pack conditionChoose banner + hide Newbie/Returnee gacha banners
+        JSONObject shop = userData.getJSONObject("shop");
+        JSONObject gp = shop == null ? null : shop.getJSONObject("GP");
+        JSONObject condChoose = gp == null ? null : gp.getJSONObject("conditionChoose");
+        if (condChoose != null) {
+            condChoose.put("valid", new JSONArray());
+        }
+        JSONObject gachaNode = userData.getJSONObject("gacha");
+        if (gachaNode != null) {
+            JSONObject newbee = gachaNode.getJSONObject("newbee");
+            if (newbee != null) {
+                newbee.put("openFlag", 1);
+                if (newbee.getIntValue("cnt") < 21) {
+                    newbee.put("cnt", 21);
+                }
+            }
+        }
+        JSONObject backflow = userData.getJSONObject("backflow");
+        if (backflow != null) {
+            backflow.put("open", false);
+        }
     }
 
     /**
@@ -472,19 +536,9 @@ public class account {
                                 .repairMissionGroups(UserSyncData) > 0) { }
                     } catch (Exception ignored) {
                     }
-                    if (com.hypergryph.arknights.core.function.MissionHelper.ensureGuideV3(UserSyncData)) {
-                        boolean friendFlagChanged = calibrateFriendRequestFlag(UserSyncData, uid);
-                        boolean retroChanged = false;
-                        try {
-                            retroChanged = com.hypergryph.arknights.game.retro.syncRetroWeekly(UserSyncData);
-                        } catch (Exception e) {
-                            ArknightsApplication.LOGGER.warn("[account] retro 周补给同步失败: {}", e.toString());
-                        }
-                        userDao.setUserData(uid, UserSyncData);
-                        LOGGER.info("[syncData] 已补齐 V3 见习任务 / 里程碑节点");
-                    }
+                    // Beginner/Pinboard Guide V3 missions are intentionally suppressed.
                 } catch (Exception e) {
-                    LOGGER.warn("[syncData] V3 节点自愈失败: " + e.toString());
+                    LOGGER.warn("[syncData] 任务自愈失败: " + e.toString());
                 }
                 try {
                     // 集成战略（RL v2）：补齐 rlv2 存档节点（outer 六主题 + 空 current）
@@ -578,15 +632,15 @@ public class account {
                 } catch (Exception e) {
                     LOGGER.warn("[syncData] 跨日重置失败: " + e.toString());
                 }
-                if (canCheckIn(lastCKTs, ts)) {
-                    UserSyncData.getJSONObject("checkIn").put("canCheckIn", 1);
-                }
-                // 签到组已由 syncMonthlyCheckInGroup 按 checkin_table 真实时间窗
-                // （signStartTime/signEndTime）切换过，这里只做幂等兜底，不再按组 ID 尾部数字硬推。
-                String activeGroup = com.hypergryph.arknights.core.work.checkNeedChangeGroup
-                        .resolveActiveGroup(ts);
-                if (activeGroup != null && !activeGroup.isEmpty()) {
-                    UserSyncData.getJSONObject("checkIn").put("checkInGroupId", activeGroup);
+                // Suppress daily logins, beginner missions, and newbie packs; unlock full enemy database & album/stronghold; restore any mid-battle level cap
+                suppressDailyAndNewbieSystems(UserSyncData);
+                com.hypergryph.arknights.game.shop.refreshLowShopGroup(UserSyncData, null);
+                ArknightsApplication.unlockAllEnemies(UserSyncData);
+                com.hypergryph.arknights.CollectionAdminController.unlockAllAlbumAndStronghold(UserSyncData, uid);
+                com.hypergryph.arknights.game.quest.restoreStageLevelCap(UserSyncData);
+                JSONObject stObj = UserSyncData.getJSONObject("status");
+                if (stObj != null && stObj.getIntValue("friendNumLimit") < 500) {
+                    stObj.put("friendNumLimit", 500);
                 }
                 UserSyncData.getJSONObject("status").put("lastOnlineTs", ts);
                 UserSyncData.getJSONObject("status").put("lastRefreshTs", ts);
@@ -667,6 +721,36 @@ public class account {
                     LOGGER.warn("[MedalHelper] syncData 回溯同步失败: {}", e.toString());
                 }
 
+                try {
+                    int unlockedCosmetics = com.hypergryph.arknights.core.function.CosmeticUnlockHelper.syncUser(UserSyncData, uid);
+                    if (unlockedCosmetics > 0) {
+                        LOGGER.info("[CosmeticUnlock] syncData uid={} granted {} missing cosmetics/furnitures", uid, unlockedCosmetics);
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[CosmeticUnlock] syncData sync failed: {}", e.toString());
+                }
+
+                try {
+                    boolean mailIsGlobal = com.hypergryph.arknights.core.function.ArchiveMailHelper.isGlobalRequest(request);
+                    int archiveMails = com.hypergryph.arknights.core.function.ArchiveMailHelper.syncForUser(uid, UserSyncData, mailIsGlobal);
+                    if (archiveMails > 0) {
+                        LOGGER.info("[ArchiveMail] syncData uid={} delivered {} recovered operator/special mails", uid, archiveMails);
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[ArchiveMail] syncData sync failed: {}", e.toString());
+                }
+
+                try {
+                    long mcardNow = ArknightsApplication.getTimestamp();
+                    com.hypergryph.arknights.core.monthlycard.MonthlyCard.alignToServerTime(UserSyncData, mcardNow);
+                    if (com.hypergryph.arknights.core.monthlycard.MonthlyCard.isActive(UserSyncData, mcardNow)) {
+                        com.hypergryph.arknights.core.monthlycard.MonthlyCard.grantDailyBonus(
+                                UserSyncData, com.hypergryph.arknights.core.monthlycard.MonthlyCard.currentCardId());
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[MonthlyCard] syncData sync failed: {}", e.toString());
+                }
+
                 // 自愈 status.uid 为字符串，避免早期绑定昵称写入数值类型
                 JSONObject stNodeForUid = UserSyncData.getJSONObject("status");
                 if (stNodeForUid != null) {
@@ -675,6 +759,22 @@ public class account {
                     if (!(curUidObj instanceof String) || ((String) curUidObj).isEmpty()) {
                         stNodeForUid.put("uid", uidStr);
                     }
+                }
+
+                // Keep STORY_REVIEW_COIN & retro.coin topped up so Archives & Terminal unlocking are never time-gated
+                JSONObject invObj = UserSyncData.getJSONObject("inventory");
+                if (invObj != null && invObj.getIntValue("STORY_REVIEW_COIN") < 99) {
+                    invObj.put("STORY_REVIEW_COIN", 99);
+                }
+                JSONObject retroObj = UserSyncData.getJSONObject("retro");
+                if (retroObj != null && retroObj.getIntValue("coin") < 3) {
+                    retroObj.put("coin", 3);
+                }
+                // Ensure both SANDBOX_V2 and SANDBOX_V3 templates exist for Reclamation Algorithm
+                try {
+                    sandboxPerm.ensureSandboxPerm(UserSyncData);
+                } catch (Exception e) {
+                    LOGGER.warn("[account] ensureSandboxPerm failed: {}", e.toString());
                 }
 
                 try {
@@ -696,6 +796,8 @@ public class account {
                 outboundUser.putAll(UserSyncData);
                 outboundUser.remove("_medalMeta");
                 outboundUser.remove("_crisisV2Snapshots");
+                outboundUser.remove("_storyAtlasClaimed");
+                outboundUser.remove("_levelCapRestore");
 
                 JSONObject result = new JSONObject(true);
                 JSONObject playerDataDelta = new JSONObject(true);
@@ -973,32 +1075,211 @@ public class account {
         boolean changed = false;
         for (String actId : basic.keySet()) {
             JSONObject info = basic.getJSONObject(actId);
-            if (info == null || !"TYPE_ACT9D0".equals(info.getString("type"))) {
+            if (info == null) {
                 continue;
             }
-            long endTs = info.getLongValue("endTime");
-            if (endTs > 0 && nowSec > endTs) {
-                continue; // 已结束的不补
+            String type = info.getString("type");
+            if (type == null || type.isEmpty()) {
+                continue;
             }
-            if (actGroup.getJSONObject(actId) == null) {
-                JSONObject st = new JSONObject(true);
-                st.put("coin", 0);
-                st.put("favorList", new JSONArray());
-                st.put("news", new JSONObject(true));
-                actGroup.put(actId, st);
-                changed = true;
-                LOGGER.info("[account] 补齐活动节点 TYPE_ACT9D0.{}", actId);
+            long startTs = info.getLongValue("startTime");
+            long endTs = Math.max(info.getLongValue("endTime"), info.getLongValue("rewardEndTime"));
+
+            if ("TYPE_ACT9D0".equals(type)) {
+                if (endTs > 0 && nowSec > endTs) {
+                    continue;
+                }
+                if (actGroup.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    st.put("coin", 0);
+                    st.put("favorList", new JSONArray());
+                    st.put("news", new JSONObject(true));
+                    actGroup.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐活动节点 TYPE_ACT9D0.{}", actId);
+                }
+                String shopId = info.getString("templateShopId");
+                if (shopId == null || shopId.isEmpty()) {
+                    shopId = "shop_" + actId;
+                }
+                if (tshop.getJSONObject(shopId) == null) {
+                    JSONObject shop = new JSONObject(true);
+                    shop.put("coin", 0);
+                    shop.put("info", new JSONArray());
+                    shop.put("progressInfo", new JSONObject(true));
+                    tshop.put(shopId, shop);
+                    changed = true;
+                    LOGGER.info("[account] 补齐模板商店节点 tshop.{}", shopId);
+                }
+                continue;
             }
-            String shopId = "shop_" + actId;
-            if (tshop.getJSONObject(shopId) == null) {
-                JSONObject shop = new JSONObject(true);
-                shop.put("coin", 0);
-                shop.put("info", new JSONArray());
-                shop.put("progressInfo", new JSONObject(true));
-                tshop.put(shopId, shop);
-                changed = true;
-                LOGGER.info("[account] 补齐模板商店节点 tshop.{}", shopId);
+
+            // General active-window initialization for non-TYPE_ACT9D0 playable events & special modes
+            boolean inWindow = (startTs <= 0 || nowSec >= startTs - 86400L) && (endTs <= 0 || nowSec <= endTs + 86400L);
+            if (!inWindow) {
+                continue;
             }
+            if ("MINISTORY".equals(type) || "TYPE_ACT4D0".equals(type)
+                    || "TYPE_ACT53SIDE".equals(type) || "TYPE_ACT55SIDE".equals(type)) {
+                JSONObject bucket = activity.getJSONObject(type);
+                if (bucket == null) {
+                    bucket = new JSONObject(true);
+                    activity.put(type, bucket);
+                }
+                if (bucket.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    st.put("coin", 0);
+                    st.put("favorList", new JSONArray());
+                    st.put("news", new JSONObject(true));
+                    bucket.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐活动节点 {}.{}", type, actId);
+                }
+                String shopId = info.getString("templateShopId");
+                if (shopId == null || shopId.isEmpty()) {
+                    shopId = "shop_" + actId;
+                }
+                if (tshop.getJSONObject(shopId) == null) {
+                    JSONObject shop = new JSONObject(true);
+                    shop.put("coin", 0);
+                    shop.put("info", new JSONArray());
+                    shop.put("progressInfo", new JSONObject(true));
+                    tshop.put(shopId, shop);
+                    changed = true;
+                }
+            } else if ("APRIL_FOOL".equals(type)) {
+                JSONObject bucket = activity.getJSONObject("APRIL_FOOL");
+                if (bucket == null) {
+                    bucket = new JSONObject(true);
+                    activity.put("APRIL_FOOL", bucket);
+                }
+                if (bucket.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    st.put("stages", new JSONObject(true));
+                    st.put("rewards", new JSONArray());
+                    bucket.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐愚人节活动节点 APRIL_FOOL.{}", actId);
+                }
+            } else if ("BOSS_RUSH".equals(type)) {
+                JSONObject bucket = activity.getJSONObject("BOSS_RUSH");
+                if (bucket == null) {
+                    bucket = new JSONObject(true);
+                    activity.put("BOSS_RUSH", bucket);
+                }
+                if (bucket.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    st.put("stage", new JSONObject(true));
+                    JSONObject relic = new JSONObject(true);
+                    relic.put("select", "");
+                    relic.put("unlock", new JSONArray());
+                    st.put("relic", relic);
+                    JSONObject ms = new JSONObject(true);
+                    ms.put("point", 0);
+                    ms.put("got", new JSONArray());
+                    st.put("milestone", ms);
+                    bucket.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐引航者试炼节点 BOSS_RUSH.{}", actId);
+                }
+            } else if ("VEC_BREAK_V2".equals(type) || "TYPE_ACT42D0".equals(type) || "INTERLOCK".equals(type)
+                    || "ARCADE".equals(type) || "ENEMY_DUEL".equals(type) || "HALFIDLE_VERIFY1".equals(type)
+                    || "ACT_FOOTBALL".equals(type) || "ARK_HUB".equals(type) || "ACT_DP".equals(type)
+                    || "MULTIPLAY".equals(type) || "MULTIPLAY_VERIFY2".equals(type) || "MULTIPLAY_V3".equals(type)) {
+                JSONObject bucket = activity.getJSONObject(type);
+                if (bucket == null) {
+                    bucket = new JSONObject(true);
+                    activity.put(type, bucket);
+                }
+                if (bucket.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    st.put("stages", new JSONObject(true));
+                    st.put("defend", new JSONObject(true));
+                    st.put("buffs", new JSONArray());
+                    JSONObject ms = new JSONObject(true);
+                    ms.put("point", 0);
+                    ms.put("got", new JSONArray());
+                    st.put("milestone", ms);
+                    bucket.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐特殊模式节点 {}.{}", type, actId);
+                }
+            } else if ("CHECKIN_ONLY".equals(type) || "CHECKIN_VIDEO".equals(type)
+                    || "LOGIN_ONLY".equals(type) || "PRAY_ONLY".equals(type)
+                    || "COLLECTION".equals(type) || "CHECKIN_ACCESS".equals(type)
+                    || "UNIQUE_ONLY".equals(type) || "CHECKIN_VS".equals(type)
+                    || "BLESS_ONLY".equals(type)) {
+                // Bring back event-specific companion logins, check-ins, lucky walls & collections active in this event window
+                JSONObject bucket = activity.getJSONObject(type);
+                if (bucket == null) {
+                    bucket = new JSONObject(true);
+                    activity.put(type, bucket);
+                }
+                if (bucket.getJSONObject(actId) == null) {
+                    JSONObject st = new JSONObject(true);
+                    if ("CHECKIN_ONLY".equals(type) || "CHECKIN_VIDEO".equals(type) || "CHECKIN_ACCESS".equals(type)) {
+                        JSONArray hist = new JSONArray();
+                        hist.add(1);
+                        st.put("history", hist);
+                        st.put("lastTs", nowSec - 86400L);
+                    } else if ("LOGIN_ONLY".equals(type)) {
+                        st.put("reward", 0);
+                    } else if ("PRAY_ONLY".equals(type)) {
+                        st.put("lastTs", 0L);
+                        st.put("praying", false);
+                        st.put("prayArray", new JSONArray());
+                        st.put("prayDaily", 2);
+                        st.put("prayMaxIndex", 0);
+                    } else if ("COLLECTION".equals(type)) {
+                        st.put("point", 0);
+                        st.put("history", new JSONObject(true));
+                    }
+                    bucket.put(actId, st);
+                    changed = true;
+                    LOGGER.info("[account] 补齐伴生活动节点 {}.{}", type, actId);
+                }
+            }
+        }
+        // Always refresh active event check-ins (works even when time-traveling backward!)
+        try {
+            com.hypergryph.arknights.game.activity.refreshCheckInActivities(userData);
+        } catch (Exception e) {
+            LOGGER.warn("[account] 活动签到刷新失败: {}", e.toString());
+        }
+        // Seed any missing ACTIVITY missions for currently active events
+        try {
+            JSONObject actTable = com.hypergryph.arknights.game.activity.activityTable();
+            JSONArray missionData = actTable == null ? null : actTable.getJSONArray("missionData");
+            JSONObject missionNode = userData.getJSONObject("mission");
+            JSONObject missions = missionNode == null ? null : missionNode.getJSONObject("missions");
+            JSONObject actMissions = missions == null ? null : missions.getJSONObject("ACTIVITY");
+            if (missionData != null && actMissions != null) {
+                for (int i = 0; i < missionData.size(); i++) {
+                    JSONObject m = missionData.getJSONObject(i);
+                    if (m == null) continue;
+                    String mId = m.getString("id");
+                    String mGrp = m.getString("missionGroup");
+                    if (mId == null || mGrp == null || actMissions.containsKey(mId)) continue;
+                    JSONObject bi = basic.getJSONObject(mGrp);
+                    if (bi == null) continue;
+                    long st = bi.getLongValue("startTime");
+                    long en = Math.max(bi.getLongValue("endTime"), bi.getLongValue("rewardEndTime"));
+                    if ((st <= 0 || nowSec >= st - 86400L) && (en <= 0 || nowSec <= en + 86400L)) {
+                        JSONObject entry = new JSONObject(true);
+                        entry.put("state", 1);
+                        JSONArray prog = new JSONArray();
+                        JSONObject p0 = new JSONObject(true);
+                        p0.put("target", 1);
+                        p0.put("value", 0);
+                        prog.add(p0);
+                        entry.put("progress", prog);
+                        actMissions.put(mId, entry);
+                        changed = true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[account] 活动任务补齐失败: {}", e.toString());
         }
         if (com.hypergryph.arknights.core.function.CollabActivityHelper.ensureCollabActivities(userData, nowSec)) {
             changed = true;
@@ -1158,11 +1439,17 @@ public class account {
                         } catch (Exception e) {
                             LOGGER.warn("[syncStatus] 签到/信用/活动/消耗品自愈失败: " + e.toString());
                         }
-                        UserSyncData.getJSONObject("status").put("lastOnlineTs", (new Date()).getTime() / 1000L);
+                        UserSyncData.getJSONObject("status").put("lastOnlineTs", ArknightsApplication.getTimestamp());
                         UserSyncData.getJSONObject("status").put("lastRefreshTs", ArknightsApplication.getTimestamp());
                         UserSyncData.getJSONObject("pushFlags").put("hasGifts", 0);
                         UserSyncData.getJSONObject("pushFlags").put("hasFriendRequest", 0);
-                        // 邮件已经落 mail_instance 表：顺手清过期、按未领取附件算 hasGifts
+                        // 邮件已经落 mail_instance 表：先按持有干员补发一次干员/纪念邮件，再清过期并按未领取附件算 hasGifts
+                        try {
+                            boolean statusIsGlobal = com.hypergryph.arknights.core.function.ArchiveMailHelper.isGlobalRequest(request);
+                            com.hypergryph.arknights.core.function.ArchiveMailHelper.syncForUser(uid, UserSyncData, statusIsGlobal);
+                        } catch (Exception e) {
+                            LOGGER.warn("[ArchiveMail] syncStatus sync failed: {}", e.toString());
+                        }
                         long mailNow = (new Date()).getTime() / 1000L;
                         mailInstanceDao.deleteExpired(uid, mailNow);
                         if (mailInstanceDao.countUnreceived(uid, mailNow) > 0) {
@@ -1177,16 +1464,14 @@ public class account {
 
                         JSONObject modified = new JSONObject(true);
 
-                        if (canCheckIn(UserSyncData.getJSONObject("status").getLong("lastCheckInTs"), ArknightsApplication.getTimestamp())) {
-                            Long ts = ArknightsApplication.getTimestamp();
-                            Long lastLogin = UserSyncData.getJSONObject("status").getLong("lastCheckInTs");
-                            boolean canCheck = canCheckIn(lastLogin, ts);
-                            if (canCheck) {
-                                UserSyncData.getJSONObject("checkIn").put("canCheckIn", 1);
-                                JSONObject checkIn = new JSONObject(true);
-                                checkIn.put("canCheckIn", 1);
-                                modified.put("checkIn", checkIn);
-                            }
+                        // Daily login check-in is intentionally disabled across all servers (CN/EN)
+                        suppressDailyAndNewbieSystems(UserSyncData);
+                        JSONObject ckNode = UserSyncData.getJSONObject("checkIn");
+                        if (ckNode != null) {
+                            ckNode.put("canCheckIn", 0);
+                            JSONObject checkIn = new JSONObject(true);
+                            checkIn.put("canCheckIn", 0);
+                            modified.put("checkIn", checkIn);
                         }
                         userDao.setUserData(uid, UserSyncData);
                         if (ckGroupChanged) {

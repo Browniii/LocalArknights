@@ -131,6 +131,69 @@ public class storyreview {
         return result;
     }
 
+    /**
+     * Send an in-game Rhodes Island mail notification when an Archive/Vignette story unlocks Story Atlas operators,
+     * since the Arknights client does not display a native operator-acquired popup on /storyreview/readStory.
+     */
+    private static void sendStoryAtlasUnlockMail(Long uid, List<String> grantedCharIds, String storyId,
+                                                 JSONObject storyWrap, JSONObject userData, JSONObject modified) {
+        if (uid == null || grantedCharIds == null || grantedCharIds.isEmpty() || ArknightsApplication.jdbcTemplate == null) {
+            return;
+        }
+        try {
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < grantedCharIds.size(); i++) {
+                String cid = grantedCharIds.get(i);
+                String label = cid;
+                JSONObject ch = ArknightsApplication.characterJson == null ? null
+                        : ArknightsApplication.characterJson.getJSONObject(cid);
+                if (ch != null) {
+                    String en = ch.getString("appellation");
+                    String cn = ch.getString("name");
+                    if (en != null && !en.isEmpty() && cn != null && !cn.isEmpty()) {
+                        label = en + " (" + cn + ")";
+                    } else if (en != null && !en.isEmpty()) {
+                        label = en;
+                    } else if (cn != null && !cn.isEmpty()) {
+                        label = cn;
+                    }
+                }
+                if (i > 0) names.append(", ");
+                names.append(label);
+            }
+            String storyName = storyId;
+            if (storyWrap != null && storyWrap.getJSONObject("def") != null) {
+                String sn = storyWrap.getJSONObject("def").getString("storyName");
+                if (sn != null && !sn.isEmpty()) {
+                    storyName = sn + " (" + storyId + ")";
+                }
+            }
+            long now = System.currentTimeMillis() / 1000L;
+            JSONObject mail = new JSONObject(true);
+            mail.put("mailId", com.hypergryph.arknights.core.dao.mailInstanceDao.nextMailId(uid));
+            mail.put("from", "Rhodes Island Archive");
+            mail.put("subject", "[Story Atlas] Unlocked: " + names);
+            mail.put("content", "You unlocked " + names + " by unlocking/reading Archive story: " + storyName
+                    + ".\n\nThey have already been added to your Operator Roster and Base.");
+            mail.put("createAt", now);
+            mail.put("expireAt", now + 30L * 86400L);
+            mail.put("state", 0);
+            mail.put("hasItem", 0);
+            mail.put("type", 1);
+            mail.put("platform", -1);
+            mail.put("items", new JSONArray());
+            com.hypergryph.arknights.core.dao.mailInstanceDao.insert(uid, mail);
+
+            JSONObject pf = ensureObj(userData, "pushFlags");
+            pf.put("hasGifts", 1);
+            JSONObject pfDelta = new JSONObject(true);
+            pfDelta.put("hasGifts", 1);
+            modified.put("pushFlags", pfDelta);
+        } catch (Exception e) {
+            ArknightsApplication.LOGGER.warn("[storyreview] Failed sending Story Atlas unlock mail: {}", e.toString());
+        }
+    }
+
     @PostMapping(value = {"/readStory"}, produces = {"application/json;charset=UTF-8"})
     public JSONObject readStory(@RequestHeader(value = "secret", required = false) String secret,
                                 @RequestBody(required = false) JSONObject jsonBody,
@@ -191,11 +254,23 @@ public class storyreview {
                     readCount = target.getIntValue("rc") + 1;
                     target.put("rc", readCount);
 
+                    JSONArray atlasDrops = new JSONArray();
+                    boolean isGlobalReq = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+                    List<String> srGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStoryRead(
+                            userData, uid, storyId, atlasDrops, isGlobalReq);
+
                     JSONObject groupsDelta = new JSONObject(true);
                     groupsDelta.put(groupId, grp);
                     JSONObject srDelta = new JSONObject(true);
                     srDelta.put("groups", groupsDelta);
                     modified.put("storyreview", srDelta);
+                    if (!srGot.isEmpty()) {
+                        modified.put("troop", userData.getJSONObject("troop"));
+                        modified.put("building", userData.getJSONObject("building"));
+                        modified.put("dexNav", userData.getJSONObject("dexNav"));
+                        modified.put("inventory", userData.getJSONObject("inventory"));
+                        sendStoryAtlasUnlockMail(uid, srGot, storyId, wrap, userData, modified);
+                    }
                     pmRead = com.hypergryph.arknights.core.function.MedalHelper
                             .syncAndPutDelta(userData, modified, null);
                     userDao.setUserData(uid, userData);
@@ -325,19 +400,23 @@ public class storyreview {
             if (costId == null || costId.isEmpty()) {
                 costId = "STORY_REVIEW_COIN";
             }
-            int costCount = Math.max(1, def.getIntValue("costItemCount"));
+            // Zero-gate Archives: keep interactive unlocking without deducting Information Fragments
             JSONObject inventory = ensureObj(userData, "inventory");
-            int have = inventory.getIntValue(costId);
-            if (have < costCount) {
-                return errorOf("记录修复结晶不足: 需要 " + costCount + " 现有 " + have);
+            if (inventory.getIntValue(costId) < 99) {
+                inventory.put(costId, 99);
             }
-            inventory.put(costId, have - costCount);
+            int costCount = 0;
             long now = ArknightsApplication.getTimestamp();
             JSONObject story = new JSONObject(true);
             story.put("id", storyIdFinal);
             story.put("uts", now);
             story.put("rc", 0);
             group.getJSONArray("stories").add(story);
+
+            JSONArray atlasDrops = new JSONArray();
+            boolean isGlobalReq = com.hypergryph.arknights.core.function.StoryAtlasHelper.isGlobalRequest(request);
+            List<String> srGot = com.hypergryph.arknights.core.function.StoryAtlasHelper.onStoryRead(
+                    userData, uid, storyIdFinal, atlasDrops, isGlobalReq);
 
             JSONObject groupDelta = new JSONObject(true);
             JSONArray storyDelta = new JSONArray();
@@ -352,12 +431,19 @@ public class storyreview {
             JSONObject modified = new JSONObject(true);
             modified.put("storyreview", srDelta);
             modified.put("inventory", inventoryDelta);
+            if (!srGot.isEmpty()) {
+                modified.put("troop", userData.getJSONObject("troop"));
+                modified.put("building", userData.getJSONObject("building"));
+                modified.put("dexNav", userData.getJSONObject("dexNav"));
+                modified.put("inventory", userData.getJSONObject("inventory"));
+                sendStoryAtlasUnlockMail(uid, srGot, storyIdFinal, wrap, userData, modified);
+            }
             JSONArray pmUnlock = com.hypergryph.arknights.core.function.MedalHelper
                     .syncAndPutDelta(userData, modified, null);
             userDao.setUserData(uid, userData);
             ArknightsApplication.LOGGER.info("[storyreview] 解锁剧情 {}（{}），消耗 {} x{}",
                     storyIdFinal, groupId, costId, costCount);
-            JSONObject out = deltaOf(modified, new JSONArray());
+            JSONObject out = deltaOf(modified, atlasDrops);
             if (pmUnlock != null && !pmUnlock.isEmpty()) {
                 out.put("pushMessage", pmUnlock);
             }

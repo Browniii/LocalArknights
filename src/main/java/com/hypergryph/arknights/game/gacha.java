@@ -474,18 +474,135 @@ public class gacha {
     }
 
     @PostMapping("/getPoolDetail")
-    public JSONObject getPoolDetail(@RequestBody JSONObject jsonBody, HttpServletResponse response) {
+    public JSONObject getPoolDetail(@RequestBody JSONObject jsonBody,
+                                    HttpServletRequest request,
+                                    HttpServletResponse response) {
         String poolId = jsonBody.getString("poolId");
         ArknightsApplication.LOGGER.info("getPoolD:" + jsonBody);
 
-        // 缺池文件时按 gachaRuleType 克隆同规则模板 + dynMeta 拼装（与抽卡侧同一入口）
-        JSONObject poolData = loadPoolData(poolId);
+        JSONObject poolData = isAllowedPermanentPool(poolId)
+                ? buildCustomStorylessPool(poolId, com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request))
+                : loadPoolData(poolId);
         if (poolData == null) {
             response.setStatus(500);
             return createErrorResponse(500, "卡池数据读取失败");
         }
 
         return poolData;
+    }
+
+    /** Only the permanent Beginner Banner (BOOT_*) is allowed. */
+    private static boolean isAllowedPermanentPool(String poolId) {
+        return poolId != null && poolId.startsWith("BOOT_");
+    }
+
+    private static final String[] CUSTOM_FIVE_STAR = {
+            "char_241_panda", "char_394_hadiya", "char_4006_melnte", "char_4169_caledo",
+            "char_4171_wulfen", "char_464_cement", "char_466_qanik", "char_493_firwhl", "char_497_ctable"
+    };
+    private static final String[] CUSTOM_FOUR_STAR = {
+            "char_110_deepcl", "char_126_shotst", "char_236_rope", "char_289_gyuki",
+            "char_4041_chnut", "char_4051_akkord", "char_4063_quartz", "char_4100_caper",
+            "char_4107_vrdant", "char_4130_luton", "char_4165_ctrail", "char_445_wscoot", "char_491_humus"
+    };
+    private static final String[] NORMAL_THREE_STAR = {
+            "char_123_fang", "char_240_wyvern", "char_192_falco", "char_208_melan",
+            "char_281_popka", "char_209_ardign", "char_122_beagle", "char_284_spot",
+            "char_124_kroos", "char_121_lava", "char_120_hibisc", "char_212_ansel",
+            "char_210_stward", "char_278_orchid", "char_282_catap", "char_283_midn"
+    };
+
+    private static JSONArray filterPoolChars(String[] ids, boolean isGlobal) {
+        JSONArray arr = new JSONArray();
+        boolean filterEn = (isGlobal || com.hypergryph.arknights.core.function.EnCatalog.enMode())
+                && com.hypergryph.arknights.core.function.EnCatalog.available();
+        for (String id : ids) {
+            if (filterEn && !com.hypergryph.arknights.core.function.EnCatalog.enHasChar(id)) {
+                continue;
+            }
+            arr.add(id);
+        }
+        return arr;
+    }
+
+    private static JSONObject gachaObj(String gachaObject, int type, String param) {
+        JSONObject o = new JSONObject(true);
+        o.put("gachaObject", gachaObject);
+        o.put("type", type);
+        o.put("imageType", 0);
+        o.put("param", param);
+        return o;
+    }
+
+    /** Equal-rate custom pool containing only the 22 Storyless 5-star and 4-star operators + normal 3-star pool. */
+    private static JSONObject buildCustomStorylessPool(String poolId) {
+        return buildCustomStorylessPool(poolId, com.hypergryph.arknights.core.function.EnCatalog.enMode());
+    }
+
+    private static JSONObject buildCustomStorylessPool(String poolId, boolean isGlobal) {
+        JSONArray five = filterPoolChars(CUSTOM_FIVE_STAR, isGlobal);
+        JSONArray four = filterPoolChars(CUSTOM_FOUR_STAR, isGlobal);
+        JSONArray three = filterPoolChars(NORMAL_THREE_STAR, isGlobal);
+
+        JSONArray perAvailList = new JSONArray();
+        JSONObject r5 = new JSONObject(true);
+        r5.put("rarityRank", 4);
+        r5.put("charIdList", five);
+        r5.put("totalPercent", 0.10);
+        perAvailList.add(r5);
+
+        JSONObject r4 = new JSONObject(true);
+        r4.put("rarityRank", 3);
+        r4.put("charIdList", four);
+        r4.put("totalPercent", 0.50);
+        perAvailList.add(r4);
+
+        JSONObject r3 = new JSONObject(true);
+        r3.put("rarityRank", 2);
+        r3.put("charIdList", three);
+        r3.put("totalPercent", 0.40);
+        perAvailList.add(r3);
+
+        JSONObject availCharInfo = new JSONObject(true);
+        availCharInfo.put("perAvailList", perAvailList);
+
+        JSONArray gachaObjList = new JSONArray();
+        if (isGlobal) {
+            gachaObjList.add(gachaObj("TEXT", 3, "Storyless Operators Headhunting"));
+            gachaObjList.add(gachaObj("TEXT", 4, "NOT a normal Starter Banner — Permanent & Unlimited Pulls"));
+            gachaObjList.add(gachaObj("TEXT", 1, "All Available Operators (Equal Rate Per Rarity)"));
+            gachaObjList.add(gachaObj("AVAIL_CHAR", 0, null));
+            gachaObjList.add(gachaObj("TEXT", 3, "Banner Rules"));
+            gachaObjList.add(gachaObj("TEXT", 5,
+                    "This permanent banner is <@ga.nbGacha>[Storyless Operators Headhunting]</> (hosted in the Starter Headhunting slot). It never closes after 21 pulls, costs 380 Orundum per pull, and contains only the 22 Storyless 5★/4★ operators plus the standard 3★ pool. Every operator within the same rarity tier has the exact same drop rate, with no rate-up."));
+        } else {
+            gachaObjList.add(gachaObj("TEXT", 3, "无剧情干员常驻寻访"));
+            gachaObjList.add(gachaObj("TEXT", 4, "非传统新手池 — 永久常驻、不限抽数"));
+            gachaObjList.add(gachaObj("TEXT", 1, "全部可能出现的干员（同星级概率均等）"));
+            gachaObjList.add(gachaObj("AVAIL_CHAR", 0, null));
+            gachaObjList.add(gachaObj("TEXT", 3, "寻访说明"));
+            gachaObjList.add(gachaObj("TEXT", 5,
+                    "本卡池为<@ga.nbGacha>【无剧情干员常驻寻访】</>（借用新人特惠寻访入口），不限21抽次数且永久开放，单抽仅需380合成玉。卡池仅包含全部22名无主线/活动剧情的5★、4★干员与常规3★干员，同星级内所有干员概率完全均等，无特定UP。"));
+        }
+
+        JSONObject detailInfo = new JSONObject(true);
+        detailInfo.put("gachaObjGroups", null);
+        detailInfo.put("availCharInfo", availCharInfo);
+        detailInfo.put("upCharInfo", null);
+        detailInfo.put("limitedChar", null);
+        detailInfo.put("weightUpCharInfoList", null);
+        detailInfo.put("gachaObjList", gachaObjList);
+
+        JSONObject delta = new JSONObject(true);
+        delta.put("modified", new JSONObject(true));
+        delta.put("deleted", new JSONObject(true));
+
+        JSONObject out = new JSONObject(true);
+        out.put("detailInfo", detailInfo);
+        out.put("gachaObjGroupType", 0);
+        out.put("hasRateUp", false);
+        out.put("playerDataDelta", delta);
+        return out;
     }
 
     @PostMapping("/advancedGacha")
@@ -512,6 +629,10 @@ public class gacha {
         }
 
         String poolId = jsonBody.getString("poolId");
+        if (!isAllowedPermanentPool(poolId)) {
+            response.setStatus(400);
+            return createErrorResponse(400, "该限时寻访已关闭");
+        }
         int useTkt = jsonBody.getIntValue("useTkt");
         int diamondCost = poolId.startsWith("BOOT") ? 380 : 600;
         String itemId = "gachaTicket";
@@ -521,7 +642,8 @@ public class gacha {
         // 每池抽卡状态（gacha.normal / gacha.limit 下的 PlayerGachaPer）统一在
         // performAdvancedGacha 内更新：本方法这里的写入会被它内部的 setUserData 覆盖（死代码），
         // 且旧的 defaultGacha 是同一个对象实例 put 到多个池，会造成别名污染。
-        return performAdvancedGacha(secret, account, poolId, itemId, diamondCost, 1, useTkt, response, new JSONArray());
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
+        return performAdvancedGacha(secret, account, poolId, itemId, diamondCost, 1, useTkt, response, new JSONArray(), isGlobal);
     }
 
     @PostMapping("/tenAdvancedGacha")
@@ -548,11 +670,16 @@ public class gacha {
         }
 
         String poolId = jsonBody.getString("poolId");
+        if (!isAllowedPermanentPool(poolId)) {
+            response.setStatus(400);
+            return createErrorResponse(400, "该限时寻访已关闭");
+        }
         int useTkt = jsonBody.getIntValue("useTkt");
         JSONArray itemList = jsonBody.getJSONArray("itemList");
         int diamondCost = poolId.startsWith("BOOT") ? 380 : 600;
+        boolean isGlobal = com.hypergryph.arknights.core.social.VirtualOperatorFriends.isGlobalRequest(request);
 
-        return performAdvancedGacha(secret, account, poolId, "tenGachaTicket", diamondCost, 10, useTkt, response, itemList);
+        return performAdvancedGacha(secret, account, poolId, "tenGachaTicket", diamondCost, 10, useTkt, response, itemList, isGlobal);
     }
 
     @GetMapping("/activity")
@@ -1221,8 +1348,15 @@ public class gacha {
      * {@code gacha_table.dynMeta} 拼装 UP/可出干员，不再直接回退 {@code DEFAULT.json} 占位池。
      */
     static JSONObject loadPoolData(String poolId) {
+        return loadPoolData(poolId, com.hypergryph.arknights.core.function.EnCatalog.enMode());
+    }
+
+    static JSONObject loadPoolData(String poolId, boolean isGlobal) {
         if (poolId == null || poolId.isEmpty()) {
             return null;
+        }
+        if (isAllowedPermanentPool(poolId)) {
+            return buildCustomStorylessPool(poolId, isGlobal);
         }
         String path = "data/gacha/" + poolId + ".json";
         if (new java.io.File(path).isFile()) {
@@ -2134,7 +2268,8 @@ public class gacha {
     private JSONObject performAdvancedGacha(String secret, Account account, String poolId,
                                             String ticketType, int diamondCost,
                                             int drawCount, int useTkt,
-                                            HttpServletResponse response, JSONArray itemList) {
+                                            HttpServletResponse response, JSONArray itemList,
+                                            boolean isGlobal) {
         Long uid = account.getUid();
         synchronized (ArknightsApplication.userLock(uid)) {
             Account latest = account;
@@ -2147,7 +2282,7 @@ public class gacha {
                 ArknightsApplication.LOGGER.warn("[gacha] 锁内重读存档失败，沿用请求早期存档: {}", e.toString());
             }
             return performAdvancedGachaLocked(latest, poolId, ticketType, diamondCost,
-                    drawCount, useTkt, response, itemList);
+                    drawCount, useTkt, response, itemList, isGlobal);
         }
     }
 
@@ -2155,7 +2290,8 @@ public class gacha {
     private JSONObject performAdvancedGachaLocked(Account account, String poolId,
                                                   String ticketType, int diamondCost,
                                                   int drawCount, int useTkt,
-                                                  HttpServletResponse response, JSONArray itemList) {
+                                                  HttpServletResponse response, JSONArray itemList,
+                                                  boolean isGlobal) {
         JSONObject userData = JSONObject.parseObject(account.getUser());
         // 任务快照：方法末尾 syncAndPutDelta 用它与操作后状态比对
         String missionSnap = com.hypergryph.arknights.core.function.MissionHelper.snapshotMission(userData);
@@ -2203,19 +2339,18 @@ public class gacha {
             }
         }
 
-        // 新手池次数校验必须在发卡之前（原先放在 setUserData 之后，
-        // 超抽时干员已经入库并落库 → 白嫖新手池）
+        // Keep Beginner Banner (BOOT_*) permanently open with unlimited pulls
         if (poolId.startsWith("BOOT")) {
             JSONObject nbGacha = userData.getJSONObject("gacha");
             JSONObject nb = nbGacha == null ? null : nbGacha.getJSONObject("newbee");
-            if (nb == null || nb.getIntValue("cnt") - drawCount < 0) {
-                return createErrorResponse(400, "新手池抽卡数不足");
+            if (nb != null) {
+                nb.put("openFlag", 1);
+                nb.put("cnt", 21);
             }
-            nb.put("cnt", nb.getIntValue("cnt") - drawCount);
         }
 
         // 读取卡池数据（目标池 JSON 缺失时按 gachaRuleType 克隆同规则模板 + dynMeta 拼装）
-        JSONObject poolData = loadPoolData(poolId);
+        JSONObject poolData = loadPoolData(poolId, isGlobal);
         ArknightsApplication.LOGGER.info("PoolData" + poolData);
         if (poolData == null) {
             response.setStatus(500);
@@ -2370,6 +2505,15 @@ public class gacha {
                 .syncAndPutDelta(userData, modified, null);
         // 保存用户数据
         userDao.setUserData(account.getUid(), userData);
+        // 记录寻访历史（MySQL gacha_log 表，供游戏内「寻访记录」WebView 查询）
+        try {
+            String histCat = com.hypergryph.arknights.core.dao.gachaLogDao.resolveCategory(poolId, poolRuleType(poolId));
+            String histPoolName = gachaHistory.resolveDisplayPoolName(poolId, null, false);
+            com.hypergryph.arknights.core.dao.gachaLogDao.recordBatch(
+                    account.getUid(), poolId, histPoolName, histCat, gachaResults, System.currentTimeMillis());
+        } catch (Exception logErr) {
+            ArknightsApplication.LOGGER.warn("[gacha] 写入寻访记录失败（不影响抽卡）: {}", logErr.toString());
+        }
         playerDataDelta.put("modified", modified);
         playerDataDelta.put("deleted", new JSONObject());
         result.put("playerDataDelta", playerDataDelta);
@@ -2724,9 +2868,11 @@ public class gacha {
         // config.json → gacha.force6StarPercent 设了值就固定六星率，
         // 不受软保底/权重影响（百分比 → bp）
         Double forcedSix = configForce6StarPercent();
-        int sixBp = forcedSix != null
-                ? (int) Math.round(forcedSix * 100.0)
-                : baseBp[5] + sixStarPityBonus(gachaCount) * 100;
+        int sixBp = baseBp[5] <= 0
+                ? 0
+                : (forcedSix != null
+                        ? (int) Math.round(forcedSix * 100.0)
+                        : baseBp[5] + sixStarPityBonus(gachaCount) * 100);
         int[] bp = compressTo10000(sixBp, baseBp[4], baseBp[3], baseBp[2]);
 
         List<JSONObject> randomRankList = new ArrayList<>();

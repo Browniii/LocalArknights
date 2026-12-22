@@ -61,17 +61,10 @@ public class OperatorAdminController {
     // ───────────────────────── page and pictures ─────────────────────────
 
     @GetMapping(value = {"/admin/operators"}, produces = "text/html;charset=UTF-8")
-    public ResponseEntity<String> page() throws IOException {
-        Path f = Path.of(System.getProperty("user.dir"), "operators.html");
-        if (!Files.isRegularFile(f)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .contentType(MediaType.valueOf("text/plain;charset=UTF-8"))
-                    .body("operators.html not found in " + System.getProperty("user.dir"));
-        }
-        return ResponseEntity.ok()
-                .contentType(MediaType.valueOf("text/html;charset=UTF-8"))
-                .cacheControl(CacheControl.noCache())
-                .body(Files.readString(f, StandardCharsets.UTF_8));
+    public ResponseEntity<String> page() {
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .header("Location", "http://127.0.0.1:10030/#train")
+                .build();
     }
 
     /** Operator picture: downloaded once, then served from disk, so the list also works offline. */
@@ -401,6 +394,203 @@ public class OperatorAdminController {
                 ArknightsApplication.LOGGER.info("[operators] uid {} recruited {} operators", uid, report.changed);
             }
             return report.toJson(uid, false);
+        }
+    }
+
+    /**
+     * Body: {uid, charIds: [...]}.
+     * Completely removes selected operators from roster, squads, Base rooms, support units,
+     * assistant slot (falling back to Amiya), and Operator Archive/Dex.
+     * Protects Amiya (char_002_amiya) and creates a gzipped Undo backup beforehand.
+     */
+    @PostMapping(value = "/admin/ops/remove", produces = "application/json;charset=UTF-8")
+    public JSONObject remove(@RequestHeader(value = "GMKey", required = false) String key,
+                             @RequestBody JSONObject body) {
+        JSONObject refused = refuse(key);
+        if (refused != null) {
+            return refused;
+        }
+        Long uid = body.getLong("uid");
+        Set<String> wanted = idsOf(body.get("charIds"));
+        if (uid == null || wanted == null || wanted.isEmpty()) {
+            return fail(400, "Pick at least one operator to remove");
+        }
+        synchronized (ArknightsApplication.userLock(uid)) {
+            JSONObject user = loadUser(uid);
+            JSONObject chars = charsOf(user);
+            if (chars == null) {
+                return fail(409, "This account has no save yet. Log in to the game once first.");
+            }
+            String before = toJson(user);
+            JSONArray removed = new JSONArray();
+            JSONArray skipped = new JSONArray();
+
+            // Map charId -> instId for owned operators
+            Map<String, String> charIdToInst = new LinkedHashMap<>();
+            for (String inst : new ArrayList<>(chars.keySet())) {
+                JSONObject c = chars.getJSONObject(inst);
+                if (c != null && c.getString("charId") != null) {
+                    charIdToInst.put(c.getString("charId"), inst);
+                }
+            }
+
+            // Determine which operators can be removed while keeping Amiya and >= 1 operator
+            List<String> toRemoveIds = new ArrayList<>();
+            for (String charId : wanted) {
+                if ("char_002_amiya".equals(charId)) {
+                    skipped.add(charId + " (Amiya is protected)");
+                    continue;
+                }
+                if (!charIdToInst.containsKey(charId)) {
+                    skipped.add(charId + " (not owned)");
+                    continue;
+                }
+                toRemoveIds.add(charId);
+            }
+
+            if (toRemoveIds.isEmpty()) {
+                JSONObject out = new JSONObject(true);
+                out.put("code", 200);
+                out.put("changed", 0);
+                out.put("removed", removed);
+                out.put("skipped", skipped);
+                out.put("owned", ownedRows(chars));
+                out.put("backups", listBackups(uid));
+                out.put("live", LivePush.online(uid));
+                return out;
+            }
+            if (chars.size() - toRemoveIds.size() < 1) {
+                return fail(400, "Cannot remove every operator; at least one must remain.");
+            }
+
+            JSONObject troop = user.getJSONObject("troop");
+            JSONObject charGroup = troop == null ? null : troop.getJSONObject("charGroup");
+            JSONObject squads = troop == null ? null : troop.getJSONObject("squads");
+            JSONObject building = user.getJSONObject("building");
+            JSONObject bChars = building == null ? null : building.getJSONObject("chars");
+            JSONObject roomSlots = building == null ? null : building.getJSONObject("roomSlots");
+            JSONObject status = user.getJSONObject("status");
+            JSONObject social = user.getJSONObject("social");
+            JSONObject dexNav = user.getJSONObject("dexNav");
+            JSONObject dexChars = dexNav == null ? null : dexNav.getJSONObject("character");
+            JSONObject teamV2 = dexNav == null ? null : dexNav.getJSONObject("teamV2");
+
+            Set<Integer> removedInstInts = new LinkedHashSet<>();
+            Set<String> removedInstStrs = new LinkedHashSet<>();
+            Set<String> removedCharIds = new LinkedHashSet<>();
+
+            for (String charId : toRemoveIds) {
+                String instStr = charIdToInst.get(charId);
+                if (instStr == null) continue;
+                chars.remove(instStr);
+                if (charGroup != null) {
+                    charGroup.remove(charId);
+                }
+                if (bChars != null) {
+                    bChars.remove(instStr);
+                }
+                if (dexChars != null) {
+                    dexChars.remove(charId);
+                }
+                removed.add(charId);
+                removedCharIds.add(charId);
+                removedInstStrs.add(instStr);
+                try {
+                    removedInstInts.add(Integer.parseInt(instStr));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+
+            // Clean troop.squads
+            if (squads != null) {
+                for (String sqKey : squads.keySet()) {
+                    JSONObject sq = squads.getJSONObject(sqKey);
+                    JSONArray slots = sq == null ? null : sq.getJSONArray("slots");
+                    if (slots == null) continue;
+                    for (int i = 0; i < slots.size(); i++) {
+                        JSONObject sl = slots.getJSONObject(i);
+                        if (sl != null && removedInstInts.contains(sl.getIntValue("charInstId"))) {
+                            slots.set(i, null);
+                        }
+                    }
+                }
+            }
+
+            // Clean building.roomSlots[*].charInstIds and assist
+            if (roomSlots != null) {
+                for (String slotKey : roomSlots.keySet()) {
+                    JSONObject rs = roomSlots.getJSONObject(slotKey);
+                    JSONArray arr = rs == null ? null : rs.getJSONArray("charInstIds");
+                    if (arr != null) {
+                        for (int i = 0; i < arr.size(); i++) {
+                            Integer idVal = arr.getInteger(i);
+                            if (idVal != null && removedInstInts.contains(idVal)) {
+                                arr.set(i, -1);
+                            }
+                        }
+                    }
+                }
+            }
+            if (building != null) {
+                JSONArray assist = building.getJSONArray("assist");
+                if (assist != null) {
+                    for (int i = 0; i < assist.size(); i++) {
+                        Integer idVal = assist.getInteger(i);
+                        if (idVal != null && removedInstInts.contains(idVal)) {
+                            assist.set(i, -1);
+                        }
+                    }
+                }
+            }
+
+            // Clean secretary fallback to Amiya
+            if (status != null && removedCharIds.contains(status.getString("secretary"))) {
+                status.put("secretary", "char_002_amiya");
+                status.put("secretarySkinId", "char_002_amiya#1");
+            }
+
+            // Clean social.assistCharList
+            if (social != null) {
+                JSONArray assistList = social.getJSONArray("assistCharList");
+                if (assistList != null) {
+                    for (int i = 0; i < assistList.size(); i++) {
+                        JSONObject item = assistList.getJSONObject(i);
+                        if (item != null && removedInstInts.contains(item.getIntValue("charInstId"))) {
+                            assistList.set(i, null);
+                        }
+                    }
+                }
+            }
+
+            // Clean dexNav.teamV2
+            if (teamV2 != null) {
+                for (String teamKey : teamV2.keySet()) {
+                    JSONObject teamObj = teamV2.getJSONObject(teamKey);
+                    if (teamObj != null) {
+                        for (String instStr : removedInstStrs) {
+                            teamObj.remove(instStr);
+                        }
+                    }
+                }
+            }
+
+            backup(uid, before, "remove", removed.size());
+            userDao.setUserData(uid, user);
+            try {
+                com.hypergryph.arknights.game.social.repairAssistColumn(user, uid);
+            } catch (Exception ignored) {
+            }
+            ArknightsApplication.LOGGER.info("[operators] uid {} removed {} operators: {}", uid, removed.size(), removed);
+
+            JSONObject out = new JSONObject(true);
+            out.put("code", 200);
+            out.put("changed", removed.size());
+            out.put("removed", removed);
+            out.put("skipped", skipped);
+            out.put("owned", ownedRows(chars));
+            out.put("backups", listBackups(uid));
+            out.put("live", LivePush.online(uid));
+            return out;
         }
     }
 

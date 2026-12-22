@@ -1,115 +1,67 @@
 {
   "groups": [
-    "lggShdShopnumber92_Group_1",
-    "lggShdShopnumber92_Group_2",
-    "lggShdShopnumber92_Group_3"
+    "lggShdShop_Group_1",
+    "lggShdShop_Group_2",
+    "lggShdShop_Group_3"
   ],
   "goodList": [
     {
-      "goodId": "LS_lggShdShopnumber92_1",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "寻访凭证",
-      "originPrice": 240,
-      "price": 240,
-      "discount": 0,
-      "slotId": 1,
-      "availCount": 2,
-      "item": {
-        "id": "7003",
-        "count": 1,
-        "type": "TKT_GACHA"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_2",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "招聘许可",
-      "originPrice": 8,
-      "price": 8,
-      "discount": 0,
-      "slotId": 2,
-      "availCount": 15,
-      "item": {
-        "id": "7001",
-        "count": 1,
-        "type": "TKT_RECRUIT"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_3",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "合成玉",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 3,
-      "availCount": 6,
-      "item": {
-        "id": "4003",
-        "count": 100,
-        "type": "DIAMOND_SHD"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_4",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "中级作战记录",
-      "originPrice": 10,
-      "price": 10,
-      "discount": 0,
-      "slotId": 4,
-      "availCount": 15,
-      "item": {
-        "id": "2003",
-        "count": 4,
-        "type": "CARD_EXP"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_5",
-      "groupId": "lggShdShopnumber92_Group_1",
+      "goodId": "LS_T1_LMD",
+      "groupId": "lggShdShop_Group_1",
       "displayName": "龙门币",
       "originPrice": 10,
       "price": 10,
       "discount": 0,
-      "slotId": 5,
-      "availCount": 15,
+      "slotId": 1,
+      "availCount": -1,
       "item": {
         "id": "4001",
-        "count": 4000,
+        "count": 1000000,
         "type": "GOLD"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_6",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "赤金",
-      "originPrice": 10,
-      "price": 10,
+      "goodId": "LS_T1_INFO_FRAG",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "事相碎片",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
-      "slotId": 6,
-      "availCount": 15,
+      "slotId": 2,
+      "availCount": -1,
       "item": {
-        "id": "3003",
-        "count": 8,
+        "id": "STORY_REVIEW_COIN",
+        "count": 1,
         "type": "MATERIAL"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_7",
-      "groupId": "lggShdShopnumber92_Group_1",
-      "displayName": "家具零件",
-      "originPrice": 40,
-      "price": 40,
+      "goodId": "LS_T1_RETRO_COIN",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "事相结晶",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
-      "slotId": 7,
-      "availCount": 5,
+      "slotId": 3,
+      "availCount": -1,
+      "item": {
+        "id": "RETRO_COIN",
+        "count": 1,
+        "type": "RETRO_COIN"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_FURN_PART",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "家具零件",
+      "originPrice": 5,
+      "price": 5,
+      "discount": 0,
+      "slotId": 4,
+      "availCount": -1,
       "item": {
         "id": "3401",
         "count": 100,
@@ -118,62 +70,206 @@
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_8",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "公开招募★3兑换券·I",
-      "originPrice": 200,
-      "price": 200,
+      "goodId": "LS_T1_EXCH_GOLD",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "高级凭证",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 5,
+      "availCount": -1,
+      "item": {
+        "id": "4004",
+        "count": 10,
+        "type": "HGG_SHD"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_EXCH_BLUE",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "通用凭证",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 6,
+      "availCount": -1,
+      "item": {
+        "id": "classic_normal_ticket",
+        "count": 10,
+        "type": "CLASSIC_SHD"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_EXCH_PURCHASE",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "采购凭证",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 7,
+      "availCount": -1,
+      "item": {
+        "id": "4006",
+        "count": 10,
+        "type": "MATERIAL"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_EXCH_CRYSTAL",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "晶体合约赏金",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 8,
+      "availCount": -1,
+      "item": {
+        "id": "CRISIS_SHOP_COIN_V2",
+        "count": 10,
+        "type": "CRS_SHOP_COIN_V2"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_EXCH_EPGS",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "寻访参数模型",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 9,
+      "availCount": -1,
+      "item": {
+        "id": "EPGS_COIN",
+        "count": 10,
+        "type": "EPGS_COIN"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T1_EXCH_INTEL",
+      "groupId": "lggShdShop_Group_1",
+      "displayName": "情报凭证",
+      "originPrice": 10,
+      "price": 10,
+      "discount": 0,
+      "slotId": 10,
+      "availCount": -1,
+      "item": {
+        "id": "REP_COIN",
+        "count": 10,
+        "type": "REP_COIN"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T2_BASE_3112",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "碳",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
       "slotId": 1,
-      "availCount": 1,
+      "availCount": -1,
       "item": {
-        "id": "voucher_recruitR3_1",
-        "count": 1,
-        "type": "VOUCHER_PICK"
+        "id": "3112",
+        "count": 100,
+        "type": "MATERIAL"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_9",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "公开招募★4兑换券·I",
-      "originPrice": 750,
-      "price": 750,
+      "goodId": "LS_T2_BASE_3113",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "碳素",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
       "slotId": 2,
-      "availCount": 1,
+      "availCount": -1,
       "item": {
-        "id": "voucher_recruitR4_1",
-        "count": 1,
-        "type": "VOUCHER_PICK"
+        "id": "3113",
+        "count": 100,
+        "type": "MATERIAL"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_10",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "寻访凭证",
-      "originPrice": 450,
-      "price": 450,
+      "goodId": "LS_T2_BASE_3114",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "碳素组",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
       "slotId": 3,
-      "availCount": 2,
+      "availCount": -1,
       "item": {
-        "id": "7003",
-        "count": 1,
-        "type": "TKT_GACHA"
+        "id": "3114",
+        "count": 100,
+        "type": "MATERIAL"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_11",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "招聘许可",
-      "originPrice": 15,
-      "price": 15,
+      "goodId": "LS_T2_BASE_3131",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "基础加固建材",
+      "originPrice": 5,
+      "price": 5,
       "discount": 0,
       "slotId": 4,
-      "availCount": 20,
+      "availCount": -1,
+      "item": {
+        "id": "3131",
+        "count": 100,
+        "type": "MATERIAL"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T2_BASE_3132",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "进阶加固建材",
+      "originPrice": 5,
+      "price": 5,
+      "discount": 0,
+      "slotId": 5,
+      "availCount": -1,
+      "item": {
+        "id": "3132",
+        "count": 100,
+        "type": "MATERIAL"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T2_BASE_3133",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "高级加固建材",
+      "originPrice": 5,
+      "price": 5,
+      "discount": 0,
+      "slotId": 6,
+      "availCount": -1,
+      "item": {
+        "id": "3133",
+        "count": 100,
+        "type": "MATERIAL"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T2_RECRUIT",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "招聘许可",
+      "originPrice": 1,
+      "price": 1,
+      "discount": 0,
+      "slotId": 7,
+      "availCount": -1,
       "item": {
         "id": "7001",
         "count": 1,
@@ -182,436 +278,1076 @@
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_12",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "龙门币",
-      "originPrice": 25,
-      "price": 25,
-      "discount": 0,
-      "slotId": 5,
-      "availCount": 15,
-      "item": {
-        "id": "4001",
-        "count": 4000,
-        "type": "GOLD"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_13",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "高级作战记录",
-      "originPrice": 25,
-      "price": 25,
-      "discount": 0,
-      "slotId": 6,
-      "availCount": 15,
-      "item": {
-        "id": "2004",
-        "count": 2,
-        "type": "CARD_EXP"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_14",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "技巧概要·卷2",
-      "originPrice": 20,
-      "price": 20,
-      "discount": 0,
-      "slotId": 7,
-      "availCount": 15,
-      "item": {
-        "id": "3302",
-        "count": 3,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_15",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "固源岩组",
-      "originPrice": 25,
-      "price": 25,
+      "goodId": "LS_T2_EXPEDITE",
+      "groupId": "lggShdShop_Group_2",
+      "displayName": "加急许可",
+      "originPrice": 1,
+      "price": 1,
       "discount": 0,
       "slotId": 8,
-      "availCount": 15,
-      "item": {
-        "id": "30013",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_16",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "糖组",
-      "originPrice": 30,
-      "price": 30,
-      "discount": 0,
-      "slotId": 9,
-      "availCount": 15,
-      "item": {
-        "id": "30023",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_17",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "聚酸酯组",
-      "originPrice": 30,
-      "price": 30,
-      "discount": 0,
-      "slotId": 10,
-      "availCount": 15,
-      "item": {
-        "id": "30033",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_18",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "异铁组",
-      "originPrice": 35,
-      "price": 35,
-      "discount": 0,
-      "slotId": 11,
-      "availCount": 15,
-      "item": {
-        "id": "30043",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_19",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "酮凝集组",
-      "originPrice": 35,
-      "price": 35,
-      "discount": 0,
-      "slotId": 12,
-      "availCount": 15,
-      "item": {
-        "id": "30053",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_20",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "全新装置",
-      "originPrice": 45,
-      "price": 45,
-      "discount": 0,
-      "slotId": 13,
-      "availCount": 10,
-      "item": {
-        "id": "30063",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_21",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "扭转醇",
-      "originPrice": 30,
-      "price": 30,
-      "discount": 0,
-      "slotId": 14,
       "availCount": -1,
       "item": {
-        "id": "30073",
+        "id": "7002",
         "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": true
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_22",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "轻锰矿",
-      "originPrice": 35,
-      "price": 35,
-      "discount": 0,
-      "slotId": 15,
-      "availCount": -1,
-      "item": {
-        "id": "30083",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": true
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_23",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "研磨石",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 16,
-      "availCount": -1,
-      "item": {
-        "id": "30093",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": true
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_24",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "RMA70-12",
-      "originPrice": 45,
-      "price": 45,
-      "discount": 0,
-      "slotId": 17,
-      "availCount": -1,
-      "item": {
-        "id": "30103",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": true
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_25",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "凝胶",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 18,
-      "availCount": 10,
-      "item": {
-        "id": "31013",
-        "count": 1,
-        "type": "MATERIAL"
+        "type": "TKT_INST_FIN"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_26",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "炽合金",
-      "originPrice": 35,
-      "price": 35,
-      "discount": 0,
-      "slotId": 19,
-      "availCount": 10,
-      "item": {
-        "id": "31023",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_27",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "晶体元件",
-      "originPrice": 30,
-      "price": 30,
-      "discount": 0,
-      "slotId": 20,
-      "availCount": 10,
-      "item": {
-        "id": "31033",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_28",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "半自然溶剂",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 21,
-      "availCount": 10,
-      "item": {
-        "id": "31043",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_29",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "化合切削液",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 22,
-      "availCount": 10,
-      "item": {
-        "id": "31053",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_30",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "转质盐组",
-      "originPrice": 45,
-      "price": 45,
-      "discount": 0,
-      "slotId": 23,
-      "availCount": 10,
-      "item": {
-        "id": "31063",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_31",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "褐素纤维",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 24,
-      "availCount": 10,
-      "item": {
-        "id": "31073",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_32",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "环烃聚质",
-      "originPrice": 45,
-      "price": 45,
-      "discount": 0,
-      "slotId": 25,
-      "availCount": 10,
-      "item": {
-        "id": "31083",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_33",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "类凝结核",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 26,
-      "availCount": 10,
-      "item": {
-        "id": "31093",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_34",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "液化高能气体",
-      "originPrice": 45,
-      "price": 45,
-      "discount": 0,
-      "slotId": 27,
-      "availCount": 10,
-      "item": {
-        "id": "31103",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_35",
-      "groupId": "lggShdShopnumber92_Group_2",
-      "displayName": "电极单元",
-      "originPrice": 40,
-      "price": 40,
-      "discount": 0,
-      "slotId": 28,
-      "availCount": 10,
-      "item": {
-        "id": "31113",
-        "count": 1,
-        "type": "MATERIAL"
-      },
-      "disableMax": false
-    },
-    {
-      "goodId": "LS_lggShdShopnumber92_36",
-      "groupId": "lggShdShopnumber92_Group_3",
-      "displayName": "龙门币",
-      "originPrice": 100,
-      "price": 100,
+      "goodId": "LS_T3_ap_item_CaH_200",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "双人汉堡餐",
+      "originPrice": 3,
+      "price": 3,
       "discount": 0,
       "slotId": 1,
-      "availCount": 15,
+      "availCount": -1,
       "item": {
-        "id": "4001",
-        "count": 10000,
-        "type": "GOLD"
+        "id": "ap_item_CaH_200",
+        "count": 1,
+        "type": "AP_ITEM"
       },
       "disableMax": false
     },
     {
-      "goodId": "LS_lggShdShopnumber92_37",
-      "groupId": "lggShdShopnumber92_Group_3",
-      "displayName": "合成玉",
-      "originPrice": 50,
-      "price": 50,
+      "goodId": "LS_T3_ap_item_SEC_60",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "咸蛋黄味巧克力",
+      "originPrice": 3,
+      "price": 3,
       "discount": 0,
       "slotId": 2,
       "availCount": -1,
       "item": {
-        "id": "4003",
-        "count": 30,
-        "type": "DIAMOND_SHD"
+        "id": "ap_item_SEC_60",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_amiya",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "阿米娅的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 3,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_amiya",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_blackd",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "讯使的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 4,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_blackd",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_cast3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "Castle-3的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 5,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_cast3",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_catap",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "空爆的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 6,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_catap",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_chen",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "陈的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 7,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_chen",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_closure",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "可露希尔的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 8,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_closure",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_doberm",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "杜宾的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 9,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_doberm",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_jesica",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "杰西卡的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 10,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_jesica",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_slchan",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "崖心的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 11,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_slchan",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_item_texas",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "德克萨斯的烧烤味饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 12,
+      "availCount": -1,
+      "item": {
+        "id": "ap_item_texas",
+        "count": 1,
+        "type": "AP_ITEM"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2026_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "彩蛋糖豆捞",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 13,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2026_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2026_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "八味草花露",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 14,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2026_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2026_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "冷链雪鳞",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 15,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2026_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2026_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "黑白糯芋糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 16,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2026_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2026_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "手工宁神茶包",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 17,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2026_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2022_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "满颜色",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 18,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2022_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2022_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "正圆月",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 19,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2022_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2022_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "笑靥开",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 20,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2022_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2022_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "桂子落",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 21,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2022_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2023_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“满庭光”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 22,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2023_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2023_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“良宵晴”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 23,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2023_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2023_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“飘桂香”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 24,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2023_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2023_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“藏金波”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 25,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2023_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“广寒乐”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 26,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“清秋玉”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 27,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“洒金韵”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 28,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_6",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“临秋意”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 29,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_6",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_7",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "海底捞面",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 30,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_7",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_8",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "阿米娅的生日蛋糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 31,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_8",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2026_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "1102生日糕点",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 32,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2026_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2026_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“流金影”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 33,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2026_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2026_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“共光华”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 34,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2026_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2026_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“举清辉”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 35,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2026_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2026_6",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“拾秋实”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 36,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2026_6",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2022_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "青菜萝卜罐头",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 37,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2022_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2022_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "速冻宫保羽兽丁",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 38,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2022_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2022_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "喀兰炭烤肉排佐松露酱",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 39,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2022_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2022_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "可食用立方体",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 40,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2022_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2022_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "雷姆必拓西瓜蛋糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 41,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2022_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2023_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "摘自画卷的柿子",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 42,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2023_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "纯净鲜花露",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 43,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2025_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "熔炉炒饭",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 44,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2025_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2023_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "香脆桃酥饼",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 45,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2023_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "火山熔岩蛋糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 46,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2025_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "皇家莲花饼",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 47,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2025_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2023_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "香辣火炉",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 48,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2023_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "午后田园茶点",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 49,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2025_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "萨卢佐醇酿",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 50,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2025_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2023_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "金糖年糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 51,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2023_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "脆壳糖油果",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 52,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2025_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "特制蜜三刀",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 53,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2025_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2023_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "木瓜叶馅饼",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 54,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2023_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "奶油夹心饼干",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 55,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2024_6",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "热腾腾大包",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 56,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2024_6",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_100_2025_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“罗德岛”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 57,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_100_2025_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_80_2025_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "清爽运动饮料",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 58,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_80_2025_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2024_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“落银盘”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 59,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2024_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2024_3",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“望宵晖”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 60,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2024_3",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2024_4",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“画桂魄”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 61,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2024_4",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2024_5",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "“枕夜光”",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 62,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2024_5",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2024_6",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "阿米娅的生日蛋糕",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 63,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2024_6",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_1",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "1101生日糕点",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 64,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_1",
+        "count": 1,
+        "type": "AP_SUPPLY"
+      },
+      "disableMax": false
+    },
+    {
+      "goodId": "LS_T3_ap_supply_lt_120_2025_2",
+      "groupId": "lggShdShop_Group_3",
+      "displayName": "量大管饱甜品拼盘",
+      "originPrice": 3,
+      "price": 3,
+      "discount": 0,
+      "slotId": 65,
+      "availCount": -1,
+      "item": {
+        "id": "ap_supply_lt_120_2025_2",
+        "count": 1,
+        "type": "AP_SUPPLY"
       },
       "disableMax": false
     }
   ],
-  "shopEndTime": 1798747199,
+  "shopEndTime": 2099999999,
   "newFlag": [],
   "groupsInfo": [
     {
-      "groupId": "lggShdShopnumber92_Group_1",
+      "groupId": "lggShdShop_Group_1",
       "lggThreshold": 0
     },
     {
-      "groupId": "lggShdShopnumber92_Group_2",
-      "lggThreshold": 1490
+      "groupId": "lggShdShop_Group_2",
+      "lggThreshold": 5
     },
     {
-      "groupId": "lggShdShopnumber92_Group_3",
-      "lggThreshold": 11990
+      "groupId": "lggShdShop_Group_3",
+      "lggThreshold": 10
     }
   ],
   "type": 1,

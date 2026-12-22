@@ -103,6 +103,8 @@ public class ArknightsApplication {
     public static JSONObject medalTable;
     /** handbook_info_table.json：势力任务 teamMissionList（团队收集奖励） */
     public static JSONObject handbookInfoTable;
+    /** enemy_handbook_table.json -> enemyData 的全部敌人 ID 集合（用于全账号解锁敌人图鉴） */
+    public static java.util.Set<String> allEnemyIds = java.util.Collections.emptySet();
     /** favor_table.json：maxFavor 等 */
     public static JSONObject favorTable;
     /** story_review_table.json：故事集（storyreview）分组/奖励定义 */
@@ -215,6 +217,9 @@ public class ArknightsApplication {
         if (disableEquipUlk) {
             LOGGER.warn("警告，检测到已开启模组解锁条件全解锁，请注意此操作不可逆");
         }
+
+        com.hypergryph.arknights.core.function.CosmeticUnlockHelper.syncAllAccountsOnStartup();
+        com.hypergryph.arknights.core.function.ArchiveMailHelper.syncAllAccountsOnStartup();
 
         getTimestamp();
         LOGGER.info("服务端更新日志:");
@@ -1096,15 +1101,29 @@ public class ArknightsApplication {
         return items;
     }
 
+    /**
+     * Clean event-free floor (2027-01-05 UTC, cleanly past the last limited-time event window
+     * in activity_table.json: act47sre ends 1798574399, act56side ends 1797969599).
+     * When no event is selected (set_server_time = -1), shifts monotonically past that floor
+     * so zero stray events or Breaking News cards appear while time still ticks every second.
+     */
+    private static final long CLEAN_NO_EVENT_FLOOR = 1799179200L;
+    private static final long CLEAN_NO_EVENT_OFFSET = 2179200L; // +25.2 days when real clock < floor
+
+    private static long liveCleanTimestamp() {
+        long now = System.currentTimeMillis() / 1000L;
+        return now < CLEAN_NO_EVENT_FLOOR ? (now + CLEAN_NO_EVENT_OFFSET) : now;
+    }
+
     public static long getTimestamp() {
-        // 读取 JSON 配置中的时间字符串（config.json 缺 timer 节点时按当前时间走，避免 NPE）
+        // 读取 JSON 配置中的时间字符串（config.json 缺 timer 节点时按无活动干净时间走，避免 NPE）
         com.alibaba.fastjson.JSONObject cfg = serverConfig;
         com.alibaba.fastjson.JSONObject timer = cfg == null ? null : cfg.getJSONObject("timer");
         String ts = timer == null ? null : timer.getString("set_server_time");
 
         // 处理 null 或空字符串情况
         if (ts == null || ts.isEmpty()) {
-            return System.currentTimeMillis() / 1000L; // 返回当前时间戳（秒）
+            return liveCleanTimestamp();
         }
 
         try {
@@ -1138,11 +1157,11 @@ public class ArknightsApplication {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
                 LocalDateTime dt = LocalDateTime.parse(ts, formatter);
                 long unixTime = dt.atZone(ZoneId.systemDefault()).toEpochSecond(); // 转换为 Unix 时间戳（秒）
-                return unixTime == -1 ? System.currentTimeMillis() / 1000L : unixTime; // -1 时返回真实时间
+                return unixTime == -1 ? liveCleanTimestamp() : unixTime;
             } catch (Exception ignored) {
             }
         }
-        return System.currentTimeMillis() / 1000L;
+        return liveCleanTimestamp();
     }
     // 绑定 IP -> secret
     /*
@@ -1446,7 +1465,43 @@ public class ArknightsApplication {
         } catch (Exception e) {
             LOGGER.warn("[newUser] 记录修复区块同步失败: {}", e.toString());
         }
+        unlockAllEnemies(userData);
+        CollectionAdminController.unlockAllAlbumAndStronghold(userData, 0L);
+        com.hypergryph.arknights.game.account.suppressDailyAndNewbieSystems(userData);
         return userData;
+    }
+
+    /** Ensure dexNav.enemy.enemies contains every enemy ID from enemy_handbook_table.json */
+    public static boolean unlockAllEnemies(JSONObject userData) {
+        if (userData == null || allEnemyIds == null || allEnemyIds.isEmpty()) {
+            return false;
+        }
+        JSONObject dexNav = userData.getJSONObject("dexNav");
+        if (dexNav == null) {
+            dexNav = new JSONObject(true);
+            userData.put("dexNav", dexNav);
+        }
+        JSONObject enemy = dexNav.getJSONObject("enemy");
+        if (enemy == null) {
+            enemy = new JSONObject(true);
+            dexNav.put("enemy", enemy);
+        }
+        JSONObject enemies = enemy.getJSONObject("enemies");
+        if (enemies == null) {
+            enemies = new JSONObject(true);
+            enemy.put("enemies", enemies);
+        }
+        if (!enemy.containsKey("stage") || enemy.getJSONObject("stage") == null) {
+            enemy.put("stage", new JSONObject(true));
+        }
+        boolean changed = false;
+        for (String enemyId : allEnemyIds) {
+            if (!enemies.containsKey(enemyId) || enemies.getIntValue(enemyId) <= 0) {
+                enemies.put(enemyId, 1);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public static JSONObject newStageRecord(String stageId) {
@@ -1515,6 +1570,19 @@ public class ArknightsApplication {
         charMetaTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/char_meta_table.json");
         medalTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/medal_table.json");
         handbookInfoTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/handbook_info_table.json");
+        try {
+            JSONObject enemyHandbook = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/enemy_handbook_table.json");
+            JSONObject enemyData = enemyHandbook == null ? null : enemyHandbook.getJSONObject("enemyData");
+            if (enemyData != null) {
+                allEnemyIds = new java.util.LinkedHashSet<>(enemyData.keySet());
+            } else {
+                allEnemyIds = java.util.Collections.emptySet();
+            }
+            LOGGER.info("[init] enemy_handbook_table 敌人数 {}", allEnemyIds.size());
+        } catch (Exception e) {
+            LOGGER.warn("[init] enemy_handbook_table.json 读取失败: {}", e.toString());
+            allEnemyIds = java.util.Collections.emptySet();
+        }
         favorTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/favor_table.json");
         storyReviewTable = IOTools.ReadJsonFile(System.getProperty("user.dir") + "/data/excel/story_review_table.json");
         storyReviewMetaTable = readJsonLenient(System.getProperty("user.dir") + "/data/excel/story_review_meta_table.json");

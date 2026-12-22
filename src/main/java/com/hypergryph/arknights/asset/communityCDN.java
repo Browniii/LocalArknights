@@ -78,7 +78,7 @@ public class communityCDN {
                 .body(new FileSystemResource(file));
     }
 
-    @GetMapping(value = "/cover/{fileName}", produces = MediaType.IMAGE_PNG_VALUE)
+    @GetMapping(value = "/cover/{fileName}")
     public ResponseEntity<Resource> getCover(@PathVariable String fileName) {
         Path file = COVER_DIR.resolve(fileName).normalize();
 
@@ -86,8 +86,13 @@ public class communityCDN {
             return ResponseEntity.notFound().build();
         }
 
+        String lower = fileName.toLowerCase(java.util.Locale.ROOT);
+        MediaType mt = (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
+                ? MediaType.IMAGE_JPEG
+                : MediaType.IMAGE_PNG;
+
         return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_PNG)
+                .contentType(mt)
                 .header(HttpHeaders.CACHE_CONTROL, "max-age=3600")
                 .body(new FileSystemResource(file));
     }

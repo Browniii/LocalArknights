@@ -39,10 +39,7 @@ public class checkCanCheckIn {
     }
 
     public static long getTomorrow4Am() {
-        LocalDateTime tomorrow4Am = LocalDate.now(ZONE)
-                .plusDays(1)
-                .atTime(4, 0, 0);
-        return tomorrow4Am.atZone(ZONE).toEpochSecond();
+        return nextResetAt(com.hypergryph.arknights.ArknightsApplication.getTimestamp());
     }
 
     public static long remainSeconds(long now) {
