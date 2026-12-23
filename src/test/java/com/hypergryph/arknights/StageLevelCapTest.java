@@ -263,6 +263,25 @@ class StageLevelCapTest {
     }
 
     @Test
+    void fixedSquadAndStoryStagesAreNeverLowered() {
+        // tutorial/training, forced-squad and scripted story battles hand the player an exact roster,
+        // so lowering any of them would break the battle — they must be left completely alone.
+        for (String id : new String[]{"guide_01", "tr_01", "main_01-02", "act16d5_st01"}) {
+            JSONObject stage = stages.getJSONObject(id);
+            assertNotNull(stage, "missing stage " + id);
+            assertTrue(StageLevelCap.isFixedSquadStage(stage), id + " should count as fixed-squad/scripted");
+            JSONObject user = accountWithAmiya();
+            assertNull(StageLevelCap.lowerForBattle(user, requestFor(user), stage), id + " must not be lowered");
+            assertFalse(user.containsKey(StageLevelCap.SENT_KEY), id + " must leave no lowered note");
+        }
+        // a normal combat stage is still capped
+        JSONObject user = accountWithAmiya();
+        assertNotNull(StageLevelCap.lowerForBattle(user, requestFor(user), stages.getJSONObject("main_03-01")),
+                "a normal combat stage should still be capped");
+        assertTrue(user.containsKey(StageLevelCap.SENT_KEY));
+    }
+
+    @Test
     void savesLoweredByTheOldVersionAreRepaired() {
         JSONObject user = accountWithAmiya();
         String before = user.toJSONString();

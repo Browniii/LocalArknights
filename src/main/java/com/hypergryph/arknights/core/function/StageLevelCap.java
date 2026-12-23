@@ -39,6 +39,22 @@ public final class StageLevelCap {
         return battle == null || !battle.containsKey("stageLevelCap") || battle.getBooleanValue("stageLevelCap");
     }
 
+    /**
+     * Stages that hand the player a fixed roster must never be touched, or the battle breaks: the game expects those
+     * exact operators and stats. Covers tutorial/training battles (tr_*, GUIDE), any forced-squad stage
+     * ({@code isPredefined} and its hard / skill-selectable variants) and scripted story battles ({@code isStoryOnly}).
+     */
+    public static boolean isFixedSquadStage(JSONObject stage) {
+        if (stage == null) {
+            return true;
+        }
+        return stage.getBooleanValue("isPredefined")
+                || stage.getBooleanValue("isHardPredefined")
+                || stage.getBooleanValue("isSkillSelectablePredefined")
+                || stage.getBooleanValue("isStoryOnly")
+                || "GUIDE".equals(stage.getString("stageType"));
+    }
+
     private static JSONObject battleConfig() {
         JSONObject cfg = ArknightsApplication.serverConfig;
         return cfg == null ? null : cfg.getJSONObject("battle");
@@ -63,7 +79,7 @@ public final class StageLevelCap {
      * Only remembers in the save which operators were sent lowered. Returns null when nothing has to change.
      */
     public static JSONObject lowerForBattle(JSONObject user, JSONObject battleReq, JSONObject stage) {
-        if (!isEnabled() || user == null || battleReq == null || stage == null) {
+        if (!isEnabled() || user == null || battleReq == null || stage == null || isFixedSquadStage(stage)) {
             return null;
         }
         int[] cap = parse(stage.getString("dangerLevel"));
