@@ -725,6 +725,43 @@ public class OperatorAdminController {
         return onlyRaise ? Math.max(current, wanted) : wanted;
     }
 
+    /**
+     * Whether freshly-acquired operators should arrive fully maxed.
+     * Driven by {@code config.json operators.maxOnAcquire} (default {@code false} when absent).
+     */
+    public static boolean maxOnAcquireEnabled() {
+        JSONObject ops = ArknightsApplication.serverConfig == null ? null
+                : ArknightsApplication.serverConfig.getJSONObject("operators");
+        return ops != null && ops.getBooleanValue("maxOnAcquire");
+    }
+
+    /**
+     * Fully max one operator in place: E2, max level, max skill level, all masteries,
+     * max potential, max trust and all modules. Reuses {@link #trainOne} so every value is
+     * clamped to that operator's own legal caps (a 3-star gets no modules, no E2, etc.).
+     * The operator must already be in {@code troop.chars} (and {@code troop.charGroup} for trust).
+     */
+    public static void maxOut(JSONObject user, JSONObject charInstance) {
+        if (user == null || charInstance == null
+                || ArknightsApplication.characterJson == null
+                || ArknightsApplication.characterJson.getJSONObject(charInstance.getString("charId")) == null) {
+            return;
+        }
+        JSONObject set = new JSONObject();
+        set.put("phase", 2);        // clamped down for lower rarities by setLevel
+        set.put("level", 999);      // clamped to the operator's real level cap
+        set.put("skill", 10);       // clamped by skillCap
+        JSONArray mastery = new JSONArray();
+        mastery.add(3);
+        mastery.add(3);
+        mastery.add(3);
+        set.put("mastery", mastery);
+        set.put("potential", 99);   // clamped to maxPotentialLevel
+        set.put("trust", 200);      // clamped to max favor
+        set.put("module", 99);      // clamped per module
+        trainOne(user, charInstance, set, true, new Report());
+    }
+
     private static void setLevel(JSONObject c, String id, JSONObject def, int phase, int level,
                                  boolean onlyRaise, Set<String> limits) {
         JSONArray caps = levelCaps(def);

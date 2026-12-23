@@ -111,6 +111,12 @@ public class processArray {
 
             // 图鉴（中坚来源同时把 classicCount 记 1）
             putDexNav(user, charId, charInstId, 1, classicSource);
+
+            // 可选：配置 operators.maxOnAcquire 开启时，新获得的干员直接练满（精二满级、技能、专精、潜能、信赖、模组）
+            if (com.hypergryph.arknights.OperatorAdminController.maxOnAcquireEnabled()) {
+                com.hypergryph.arknights.OperatorAdminController.maxOut(
+                        user, chars.getJSONObject(String.valueOf(charInstId)));
+            }
         } else {
             charInstId = Integer.parseInt(existInstId);
             JSONObject existingChar = chars.getJSONObject(existInstId);
@@ -208,7 +214,7 @@ public class processArray {
         status.put("classicShard", status.getLongValue("classicShard") + count);
     }
 
-    private static JSONObject createNewCharacter(String charId, int instId) {
+    static JSONObject createNewCharacter(String charId, int instId) {
         JSONObject charInfo = ArknightsApplication.characterJson.getJSONObject(charId);
 
         JSONArray skills = new JSONArray();
