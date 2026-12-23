@@ -243,13 +243,45 @@ public class processArray {
         charData.put("skills", skills);
         charData.put("currentEquip", null);
         charData.put("equip", createEquipSlots(charId));
-        // 语音语种跟随干员表（国服是 CN_MANDARIN），不能写死 JP
-        JSONObject typeDict = ArknightsApplication.charwordTable.getJSONObject("charDefaultTypeDict");
-        charData.put("voiceLan", typeDict == null ? null : typeDict.getString(charId));
+        // 语音语种：先按服务器设置的默认语言（operators.defaultVoiceLan，默认 EN），
+        // 该干员没有这种语音时退回干员表自带的默认（国服是 CN_MANDARIN）
+        charData.put("voiceLan", defaultVoiceLan(charId));
         charData.put("defaultSkillIndex", skills.isEmpty() ? -1 : 0);
         // 星标（客户端 PlayerCharacter.starMark，int 枚举）；gacha 的语义：有技能 = 0，没有 = -1
         charData.put("starMark", skills.isEmpty() ? -1 : 0);
         return charData;
+    }
+
+    /**
+     * Voice language a freshly-acquired operator should get. Follows the server setting
+     * {@code config.json operators.defaultVoiceLan} (default {@code "EN"}); if that operator has
+     * no voice recorded in that language, falls back to its own game-table default (e.g. CN_MANDARIN).
+     */
+    public static String defaultVoiceLan(String charId) {
+        JSONObject charword = ArknightsApplication.charwordTable;
+        JSONObject typeDict = charword == null ? null : charword.getJSONObject("charDefaultTypeDict");
+        String own = typeDict == null ? null : typeDict.getString(charId);
+
+        String want = "EN";
+        JSONObject ops = ArknightsApplication.serverConfig == null ? null
+                : ArknightsApplication.serverConfig.getJSONObject("operators");
+        if (ops != null) {
+            String set = ops.getString("defaultVoiceLan");
+            if (set != null && !set.isEmpty()) {
+                want = set;
+            }
+        }
+
+        // only honour the wanted language if this operator actually has that voice
+        if (charword != null) {
+            JSONObject vld = charword.getJSONObject("voiceLangDict");
+            JSONObject entry = vld == null ? null : vld.getJSONObject(charId);
+            JSONObject dict = entry == null ? null : entry.getJSONObject("dict");
+            if (dict != null && dict.containsKey(want)) {
+                return want;
+            }
+        }
+        return own;
     }
 
     private static JSONObject createBuildingCharacter(String charId) {
