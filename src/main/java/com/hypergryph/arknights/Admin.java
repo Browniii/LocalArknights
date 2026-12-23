@@ -1457,6 +1457,156 @@ public class Admin {
         return result;
     }
 
+    /** 满级生产房的工位数：发电站 1、制造站 3、贸易站 3。 */
+    private static int productionWorkers(String roomId) {
+        return "POWER".equals(roomId) ? 1 : 3;
+    }
+
+    /**
+     * 把所有已建成的生产房（发电站 POWER / 制造站 MANUFACTURE / 贸易站 TRADING）重排为
+     * 「每层 发电-制造-贸易」并设为满级（3 级）。按槽位编号升序排列后，以 POWER→MANUFACTURE→TRADING
+     * 循环分配——槽号天然按层分组（5,6,7 | 14,15,16 | 24,25,26），所以每层正好排成发电-制造-贸易。
+     *
+     * <p>复用玩家已有的同类型房间数据（不够时按同类型模板补齐），解绑这些槽里原来的驻员。
+     * 纯数据重排，不新建槽位。返回每个槽的最终类型；无生产房或缺模板时返回 {@code null}。
+     */
+    static String rearrangeProductionLayout(JSONObject building) {
+        if (building == null) {
+            return null;
+        }
+        JSONObject slots = building.getJSONObject("roomSlots");
+        JSONObject rooms = building.getJSONObject("rooms");
+        JSONObject bchars = building.getJSONObject("chars");
+        if (slots == null || rooms == null) {
+            return null;
+        }
+        final String[] pattern = {"POWER", "MANUFACTURE", "TRADING"};
+
+        // 1) 找出所有生产槽，按槽号升序
+        java.util.List<String> prodSlots = new java.util.ArrayList<>();
+        for (String slotId : slots.keySet()) {
+            String rid = slots.getJSONObject(slotId).getString("roomId");
+            if ("POWER".equals(rid) || "MANUFACTURE".equals(rid) || "TRADING".equals(rid)) {
+                prodSlots.add(slotId);
+            }
+        }
+        if (prodSlots.isEmpty()) {
+            return null;
+        }
+        prodSlots.sort(java.util.Comparator.comparingInt(s -> {
+            try {
+                return Integer.parseInt(s.substring(s.lastIndexOf('_') + 1));
+            } catch (RuntimeException e) {
+                return Integer.MAX_VALUE;
+            }
+        }));
+
+        // 2) 每种类型已有的房间对象作为素材池 + 模板
+        java.util.Map<String, java.util.Deque<JSONObject>> pool = new java.util.HashMap<>();
+        java.util.Map<String, JSONObject> template = new java.util.HashMap<>();
+        for (String t : pattern) {
+            java.util.Deque<JSONObject> dq = new java.util.ArrayDeque<>();
+            JSONObject bucket = rooms.getJSONObject(t);
+            if (bucket != null) {
+                for (String sId : bucket.keySet()) {
+                    JSONObject room = bucket.getJSONObject(sId);
+                    dq.add(room);
+                    template.putIfAbsent(t, room);
+                }
+            }
+            pool.put(t, dq);
+        }
+
+        // 3) 解绑生产槽里的驻员
+        for (String slotId : prodSlots) {
+            JSONArray ids = slots.getJSONObject(slotId).getJSONArray("charInstIds");
+            if (ids == null || bchars == null) {
+                continue;
+            }
+            for (int i = 0; i < ids.size(); i++) {
+                Integer v = ids.getInteger(i);
+                if (v == null || v <= 0) {
+                    continue;
+                }
+                JSONObject c = bchars.getJSONObject(String.valueOf(v));
+                if (c != null) {
+                    c.put("roomSlotId", "");
+                    c.put("index", -1);
+                    c.put("changeScale", 0);
+                }
+            }
+        }
+
+        // 4) 按目标重建三种生产房的 rooms 桶（其它房间类型原样保留）
+        java.util.Map<String, JSONObject> newBucket = new java.util.HashMap<>();
+        for (String t : pattern) {
+            newBucket.put(t, new JSONObject(true));
+        }
+        StringBuilder summary = new StringBuilder();
+        for (int i = 0; i < prodSlots.size(); i++) {
+            String slotId = prodSlots.get(i);
+            String type = pattern[i % pattern.length];
+            JSONObject room = pool.get(type).poll();
+            if (room == null) {
+                JSONObject tpl = template.get(type);
+                if (tpl == null) {
+                    return null;   // 该类型一个都没有，无法补齐
+                }
+                room = JSONObject.parseObject(tpl.toJSONString());
+            }
+            newBucket.get(type).put(slotId, room);
+
+            JSONObject slot = slots.getJSONObject(slotId);
+            slot.put("level", 3);
+            slot.put("state", 2);
+            slot.put("roomId", type);
+            JSONArray cis = new JSONArray();
+            for (int k = 0; k < productionWorkers(type); k++) {
+                cis.add(-1);
+            }
+            slot.put("charInstIds", cis);
+            slot.put("completeConstructTime", -1);
+
+            summary.append(slotId).append("=").append(type).append(' ');
+        }
+        for (String t : pattern) {
+            rooms.put(t, newBucket.get(t));
+        }
+        return summary.toString().trim();
+    }
+
+    /**
+     * GM：把生产房重排为「每层 发电-制造-贸易」满级。/admin 路径会自动热推送给在线玩家。
+     * POST /admin/building/setProductionLayout?uid=10000006
+     */
+    @RequestMapping({"/building/setProductionLayout"})
+    public JSONObject setProductionLayout(@RequestHeader("GMKey") String GMKey, @RequestParam Long uid) {
+        JSONObject result = new JSONObject(true);
+        if (!ArknightsApplication.serverConfig.getJSONObject("server").getString("GMKey").equals(GMKey)) {
+            result.put("code", 401);
+            result.put("msg", "Unauthorized");
+            return result;
+        }
+        List<Account> accounts = userDao.queryAccountByUid(uid);
+        if (accounts.size() != 1) {
+            result.put("code", 404);
+            result.put("msg", "无法找到该玩家的存档");
+            return result;
+        }
+        Account account = accounts.get(0);
+        JSONObject userData = JSONObject.parseObject(account.getUser());
+        String summary = rearrangeProductionLayout(userData.getJSONObject("building"));
+        if (summary == null) {
+            result.put("code", 409);
+            result.put("msg", "该存档没有可重排的生产房（或缺少某类型模板）");
+            return result;
+        }
+        userDao.setUserData(account.getUid(), userData);
+        result.put("code", 200);
+        result.put("msg", "基建已重排为满级「每层 发电-制造-贸易」：" + summary);
+        return result;
+    }
+
     /**
      * 训练室：直接把「剩余训练点数」设成指定值（测结算用）。
      * POST /admin/building/trainPoint?uid=10000001&point=5

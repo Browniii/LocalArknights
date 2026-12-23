@@ -1151,6 +1151,58 @@ public class OperatorAdminController {
         return out;
     }
 
+    /** The two "new operators" defaults, as the GM panel reads them. */
+    @GetMapping(value = "/admin/ops/defaults", produces = "application/json;charset=UTF-8")
+    public JSONObject getOperatorDefaults(@RequestHeader(value = "GMKey", required = false) String key) {
+        JSONObject refused = refuse(key);
+        if (refused != null) {
+            return refused;
+        }
+        JSONObject ops = ArknightsApplication.serverConfig == null ? null
+                : ArknightsApplication.serverConfig.getJSONObject("operators");
+        String lan = ops == null ? null : ops.getString("defaultVoiceLan");
+        JSONObject out = new JSONObject(true);
+        out.put("code", 200);
+        out.put("maxOnAcquire", ops != null && ops.getBooleanValue("maxOnAcquire"));
+        out.put("defaultVoiceLan", (lan == null || lan.isEmpty()) ? "EN" : lan);
+        return out;
+    }
+
+    /** Save the two "new operators" defaults: takes effect immediately and persists to config.json. */
+    @PostMapping(value = "/admin/ops/defaults", produces = "application/json;charset=UTF-8")
+    public JSONObject setOperatorDefaults(@RequestHeader(value = "GMKey", required = false) String key,
+                                          @RequestBody JSONObject body) {
+        JSONObject refused = refuse(key);
+        if (refused != null) {
+            return refused;
+        }
+        if (ArknightsApplication.serverConfig == null) {
+            return fail(500, "Server config not loaded");
+        }
+        JSONObject ops = ArknightsApplication.serverConfig.getJSONObject("operators");
+        if (ops == null) {
+            ops = new JSONObject(true);
+            ArknightsApplication.serverConfig.put("operators", ops);
+        }
+        if (body.containsKey("maxOnAcquire")) {
+            ops.put("maxOnAcquire", body.getBooleanValue("maxOnAcquire"));
+        }
+        if (body.containsKey("defaultVoiceLan")) {
+            String lan = body.getString("defaultVoiceLan");
+            if (lan != null && !lan.isEmpty()) {
+                ops.put("defaultVoiceLan", lan);
+            }
+        }
+        com.hypergryph.arknights.core.file.IOTools.SaveJsonFile(
+                System.getProperty("user.dir") + "/config.json", ArknightsApplication.serverConfig);
+        JSONObject out = new JSONObject(true);
+        out.put("code", 200);
+        out.put("msg", "Saved");
+        out.put("maxOnAcquire", ops.getBooleanValue("maxOnAcquire"));
+        out.put("defaultVoiceLan", ops.getString("defaultVoiceLan"));
+        return out;
+    }
+
     /** null if the request may go on, otherwise the reply to send */
     static JSONObject refuse(String key) {
         String expect = ArknightsApplication.serverConfig.getJSONObject("server").getString("GMKey");
