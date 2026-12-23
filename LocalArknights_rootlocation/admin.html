@@ -981,6 +981,27 @@
           <span class="hint" id="op-results-count">Connect to load all operators and skins.</span>
         </div>
 
+        <article class="card">
+          <h3>New Operator Defaults</h3>
+          <span class="hint">Applies to every operator anyone newly gets from now on (gacha, rewards, grants). Does not change operators already owned.</span>
+          <form class="api-form" data-endpoint="/admin/ops/defaults" data-no-uid="true" aria-label="New operator defaults" style="margin-block-start:0.75rem">
+            <label class="check-inline" for="opd-max" style="margin-block-end:0.75rem">
+              <input id="opd-max" name="maxOnAcquire" type="checkbox">
+              <span>New operators arrive fully maxed (E2, max level, skills, masteries, potential, trust, modules)</span>
+            </label>
+            <div class="field" style="max-inline-size:18rem">
+              <label for="opd-voice">Default voice language</label>
+              <select id="opd-voice" name="defaultVoiceLan">
+                <option value="EN">English</option>
+                <option value="JP">Japanese</option>
+                <option value="CN_MANDARIN">Chinese (Mandarin)</option>
+                <option value="KR">Korean</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Operator Defaults</button>
+          </form>
+        </article>
+
         <article class="card gallery-toolbar">
           <search>
             <form id="op-search-form" class="gallery-search-row">
@@ -1299,6 +1320,9 @@
             <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/resetDailyClue">Reset Daily Clue</button>
             <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/finishClueExchange">Finish Clue Exchange</button>
             <button type="button" class="btn simple-uid-btn" data-endpoint="/admin/building/clearMessageBoard">Clear Message Board</button>
+          </div>
+          <div class="btn-row" style="margin-block-start:0.6rem">
+            <button type="button" class="btn btn-primary simple-uid-btn" data-endpoint="/admin/building/setProductionLayout" title="Rearranges every production floor to Power / Factory / Trading, all at max level, using the rooms this player already has.">Fix Base Layout (Power / Factory / Trading, maxed)</button>
           </div>
         </article>
         <div class="grid-2">
@@ -1842,6 +1866,16 @@
 
         await loadPlayerSummary(true);
         applyOperatorFilters(true);
+        await loadOperatorDefaults();
+      }
+
+      async function loadOperatorDefaults() {
+        const res = await callAdmin("/admin/ops/defaults", {}, "GET", true);
+        if (!res.ok || !res.data || res.data.code !== 200) return;
+        const max = document.getElementById("opd-max");
+        const voice = document.getElementById("opd-voice");
+        if (max) max.checked = !!res.data.maxOnAcquire;
+        if (voice && res.data.defaultVoiceLan) voice.value = res.data.defaultVoiceLan;
       }
 
       function applyOperatorFilters(resetPage = true) {

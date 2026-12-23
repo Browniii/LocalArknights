@@ -1171,7 +1171,8 @@ public class OperatorAdminController {
     /** Save the two "new operators" defaults: takes effect immediately and persists to config.json. */
     @PostMapping(value = "/admin/ops/defaults", produces = "application/json;charset=UTF-8")
     public JSONObject setOperatorDefaults(@RequestHeader(value = "GMKey", required = false) String key,
-                                          @RequestBody JSONObject body) {
+                                          @RequestParam(required = false) Boolean maxOnAcquire,
+                                          @RequestParam(required = false) String defaultVoiceLan) {
         JSONObject refused = refuse(key);
         if (refused != null) {
             return refused;
@@ -1184,14 +1185,11 @@ public class OperatorAdminController {
             ops = new JSONObject(true);
             ArknightsApplication.serverConfig.put("operators", ops);
         }
-        if (body.containsKey("maxOnAcquire")) {
-            ops.put("maxOnAcquire", body.getBooleanValue("maxOnAcquire"));
+        if (maxOnAcquire != null) {
+            ops.put("maxOnAcquire", maxOnAcquire.booleanValue());
         }
-        if (body.containsKey("defaultVoiceLan")) {
-            String lan = body.getString("defaultVoiceLan");
-            if (lan != null && !lan.isEmpty()) {
-                ops.put("defaultVoiceLan", lan);
-            }
+        if (defaultVoiceLan != null && !defaultVoiceLan.isEmpty()) {
+            ops.put("defaultVoiceLan", defaultVoiceLan);
         }
         com.hypergryph.arknights.core.file.IOTools.SaveJsonFile(
                 System.getProperty("user.dir") + "/config.json", ArknightsApplication.serverConfig);
