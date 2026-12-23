@@ -247,6 +247,8 @@ def api_status():
             "marquee": cfg.get("server", {}).get("marquee", "") or "",
             "catalogMode": str(cfg.get("server", {}).get("catalogMode", "cn")).lower(),
             "publicUrl": cfg.get("server", {}).get("url", ""),
+            "maxOnAcquire": bool(cfg.get("operators", {}).get("maxOnAcquire", False)),
+            "defaultVoiceLan": cfg.get("operators", {}).get("defaultVoiceLan", "EN") or "EN",
         },
     })
 
@@ -331,6 +333,12 @@ def api_settings():
         cfg.setdefault("server", {})["allowRegister"] = bool(body["allowRegister"])
     if "marquee" in body:
         cfg.setdefault("server", {})["marquee"] = str(body["marquee"] or "")[:200]
+    if "maxOnAcquire" in body:
+        cfg.setdefault("operators", {})["maxOnAcquire"] = bool(body["maxOnAcquire"])
+    if "defaultVoiceLan" in body:
+        lan = str(body["defaultVoiceLan"] or "EN")
+        if lan in ("EN", "JP", "CN_MANDARIN", "KR", "CN_TOPOLECT"):
+            cfg.setdefault("operators", {})["defaultVoiceLan"] = lan
     write_cfg(cfg)
     st, reload_resp = call_admin("/admin/reload")
     return jsonify({"ok": True, "reloadStatus": st, "reloadResp": reload_resp})

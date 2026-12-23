@@ -750,6 +750,8 @@ const SETTINGS = {
     ["force6StarPercent", "6★ headhunting rate (%)", "Chance of a 6★ on every pull. Empty = real banner rates with pity", {type:"number", min:0, max:100, step:1}],
     ["produceSpeed", "Base (RIIC) production speed", "How fast factories and trading posts work. 1 = as in the real game, 1000 = nearly instant", {type:"number", min:1, step:100}],
     ["stageLevelCap", "Stage level cap", "Operators above a stage's recommended level are lowered for that battle only. The skill you picked still works, so skill 3 stays at Elite 2, level 1", {type:"checkbox"}],
+    ["maxOnAcquire", "New operators arrive maxed", "Every operator anyone newly gets comes fully maxed: Elite 2, max level, skills, masteries, potential, trust and modules. Does not change operators already owned", {type:"checkbox"}],
+    ["defaultVoiceLan", "New operator voice language", "The voice language new operators use by default. If an operator has no voice in it, it keeps its own", {type:"select", options:[["EN","English"],["JP","Japanese"],["CN_MANDARIN","Chinese (Mandarin)"],["KR","Korean"]]}],
     ["storyAtlasUnlock", "Story operator unlocks", "Clearing a stage gives the operators who first appear in its story, as a stage drop", {type:"checkbox"}],
     ["recruitRobotsOnly", "Robot-only Recruitment", "Recruitment always gives a random 1★ robot, whatever the tags are. Off: normal tags and rarities", {type:"checkbox"}],
     ["skipTutorial", "Skip tutorial (new accounts)", "New players start after the training stages", {type:"checkbox"}],
@@ -761,16 +763,23 @@ const SETTINGS = {
     ["freeVehicle", "Free vehicle in Integrated Strategies", "Vehicles use no movement points and never run out", {type:"checkbox"}],
     ["disableEquipUlk", "Skip module missions", "Unlock modules without their missions. Level, trust and materials still count", {type:"checkbox"}]]};
 const settingRow = ([key, name, note, props]) => {
-  const st = (S.status && S.status.settings) || {}, input = el("input", {...props, id:"s_" + key, ariaLabel:name});
-  if (props.type === "checkbox") input.checked = ["stageLevelCap", "storyAtlasUnlock", "recruitRobotsOnly"].includes(key) ? st[key] !== false : !!st[key];
-  else input.value = st[key] ?? "";
+  const st = (S.status && S.status.settings) || {};
+  let input;
+  if (props.type === "select") {
+    input = el("select", {id:"s_" + key, ariaLabel:name}, ...props.options.map(([v, label]) => el("option", {value:v, textContent:label})));
+    input.value = st[key] ?? props.options[0][0];
+  } else {
+    input = el("input", {...props, id:"s_" + key, ariaLabel:name});
+    if (props.type === "checkbox") input.checked = ["stageLevelCap", "storyAtlasUnlock", "recruitRobotsOnly"].includes(key) ? st[key] !== false : !!st[key];
+    else input.value = st[key] ?? "";
+  }
   return el("label", {className:"set"}, el("span", {}, name, el("small", {textContent:note})), input);
 };
 async function saveSettings() {
   const out = {};
   for (const [key, , , props] of [...SETTINGS.play, ...SETTINGS.more]) {
     const i = $("s_" + key);
-    out[key] = props.type === "checkbox" ? i.checked : props.type === "text" ? i.value
+    out[key] = props.type === "checkbox" ? i.checked : (props.type === "text" || props.type === "select") ? i.value
       : i.value.trim() === "" ? (key === "force6StarPercent" ? null : key === "produceSpeed" ? 1000 : 1) : Number(i.value);
   }
   say("Saving... this takes a few seconds.");
@@ -1139,7 +1148,11 @@ const PERSON = {
         ["newclues", "Redraw clues", "The Reception Room's clues are drawn again."],
         ["dailyclue", "Reset daily clue", "Today's free clue can be taken again."],
         ["board", "Clear message board", "Messages from visitors are removed."]].map(([action, label, what]) =>
-        noteBtn(label, what, run(() => toolChange("base", {action}, {dryRun:false, title:label + "?", lines:() => [what]}, () => label + ": done."))))))];
+        noteBtn(label, what, run(() => toolChange("base", {action}, {dryRun:false, title:label + "?", lines:() => [what]}, () => label + ": done.")))),
+        noteBtn("Fix base layout", "Rearranges every production floor to Power, Factory, Trading at max level, using the rooms this player already has. Log in to the game again to see it.", run(async () => {
+          const r = await api("/api/gm", {path:"/admin/building/setProductionLayout", params:{uid}});
+          say((r.response && r.response.msg) || "Base rearranged. Log in to the game again.", false, true); await changed();
+        }))))];
   },
 
   async mail(uid) {
