@@ -1132,7 +1132,7 @@ public class charBuild {
         }
     }
 
-    private static JSONObject spendConsumable(JSONObject UserSyncData, String itemId, int instId) {
+    static JSONObject spendConsumable(JSONObject UserSyncData, String itemId, int instId) {
         if (itemId == null || itemId.isEmpty()) {
             return null;
         }
@@ -1148,12 +1148,20 @@ public class charBuild {
         if (inst == null || inst.getIntValue("count") <= 0) {
             return null;
         }
-        inst.put("count", 0);
-        inst.put("ts", -1);
-
+        // Use exactly ONE from the stack. Older versions zeroed the whole stack here,
+        // so using one voucher ate every copy the player had.
+        int left = inst.getIntValue("count") - 1;
         JSONObject after = new JSONObject(true);
-        after.put("ts", -1);
-        after.put("count", 0);
+        if (left > 0) {
+            inst.put("count", left);
+            after.put("ts", inst.get("ts"));
+            after.put("count", left);
+        } else {
+            inst.put("count", 0);
+            inst.put("ts", -1);
+            after.put("ts", -1);
+            after.put("count", 0);           // official keeps count:0 rather than deleting
+        }
         JSONObject oneInst = new JSONObject(true);
         oneInst.put(String.valueOf(instId), after);
         JSONObject delta = new JSONObject(true);
