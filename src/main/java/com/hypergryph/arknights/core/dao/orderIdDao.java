@@ -93,9 +93,18 @@ public class orderIdDao {
         return list.isEmpty() || list.get(0) == null ? 0 : list.get(0);
     }
 
-    /** Orders are kept by account: the secret changes with every sign-in, and both games share their orders. */
+    /**
+     * Orders are kept by account: the secret changes with every sign-in, and both games share their orders.
+     *
+     * <p>Resolves by either credential the caller may carry — the running-game {@code secret}
+     * (game host, header) OR the persistent login {@code token} (SDK pay endpoints, request body) —
+     * so a purchase made from the SDK side still maps onto the same {@code uid:<uid>} order bucket.
+     * Before this, the SDK token (no longer equal to the live secret under "newest login wins")
+     * resolved to -1 here, so the owner string fell back to the raw token and never matched the
+     * stored {@code uid:<uid>}, leaving the order unfindable and undeliverable.
+     */
     public static String owner(String secret) {
-        int uid = userDao.queryUidBySecret(secret);
+        int uid = userDao.queryUidByLogin(secret);
         return uid > 0 ? "uid:" + uid : secret;
     }
 

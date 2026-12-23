@@ -861,31 +861,6 @@ public class users {
         }
     }
 
-    /** 安卓支付宝特征：extra.alipayMethod 存在且 != 2（0/1 = 安卓 App SDK；2 = PC 网页支付）。 */
-    private boolean isAndroidAlipay(JSONObject JsonBody) {
-        if (JsonBody == null) {
-            return false;
-        }
-        JSONObject extra = JsonBody.getJSONObject("extra");
-        if (extra == null || !extra.containsKey("alipayMethod")) {
-            return false;
-        }
-        return extra.getIntValue("alipayMethod") != 2;
-    }
-
-    /** 安卓微信特征：请求体 extra 带 wechatAppId（PC 端不会下发该字段）。 */
-    private boolean isAndroidWeChat(JSONObject JsonBody) {
-        if (JsonBody == null) {
-            return false;
-        }
-        JSONObject extra = JsonBody.getJSONObject("extra");
-        if (extra == null) {
-            return false;
-        }
-        String wechatAppId = extra.getString("wechatAppId");
-        return wechatAppId != null && !wechatAppId.isEmpty();
-    }
-
     /** 支付链路统一错误响应（status 非 0 但结构完整，收银台不会因为 500 卡死）。 */
     private JSONObject payError(String msg) {
         JSONObject result = new JSONObject(true);
@@ -894,6 +869,43 @@ public class users {
         result.put("status", 1);
         result.put("type", "A");
         return result;
+    }
+
+    /**
+     * 支付 SDK 端账号校验（账号服 as.hypergryph.com 的建单接口，请求体里带的是持久化
+     * <b>login token</b>，不是当前运行局的 secret）。
+     *
+     * <p>曾用 {@code checkAccount(token)}（只按 {@code account.secret} 查），自从账号系统改为
+     * 「最新登录生效、每次登录重发 secret」后，SDK 手里的 token 不再等于 {@code account.secret}，
+     * 于是建单接口恒 401，手机端下单（createOrder→app_product）就卡在这一步、订单永远发不出去。
+     * 这里改用 {@link userDao#queryAccountByLogin}（先当 secret 查，查不到再按 account_login 的
+     * token 映射到 uid），token / secret 两种凭证都认，封禁与关服仍然拒绝。
+     *
+     * @return 校验通过的账号；null = 关服 / 空 token / 查不到 / 已封禁（调用方回 {@link #payError}）
+     */
+    private Account payAccount(String token) {
+        if (!ArknightsApplication.enableServer || token == null || token.isEmpty()) {
+            return null;
+        }
+        List<Account> accounts = userDao.queryAccountByLogin(token);
+        if (accounts.size() != 1) {
+            return null;
+        }
+        Account account = accounts.get(0);
+        return account.getBan() == 1L ? null : account;
+    }
+
+    /**
+     * PC 扫码支付特征：{@code extra.alipayMethod == 2}。只有这一种需要保留「轮询几次模拟支付耗时」
+     * 的体验；其余（手机 App SDK 支付宝 0/1、微信 App、以及只带 signParams 不带 extra 的手机端）
+     * 本服没有真实支付渠道，应当立即预置订单就绪，单次 state 查询即可发货。
+     */
+    private boolean isPcScanPay(JSONObject JsonBody) {
+        if (JsonBody == null) {
+            return false;
+        }
+        JSONObject extra = JsonBody.getJSONObject("extra");
+        return extra != null && extra.containsKey("alipayMethod") && extra.getIntValue("alipayMethod") == 2;
     }
 
     @PostMapping(
@@ -905,8 +917,10 @@ public class users {
         LOGGER.info("[/" + clientIp + "] /user/pay/order/v2/create/app_product");
         LOGGER.info("createAppProduct:" + JsonBody);
         String secret = JsonBody == null ? null : JsonBody.getString("token");
-        if (!checkAccount(secret)) {
-            return createError(secret, response);
+        // login token / secret 两种凭证都认；校验不过只回结构化 payError，绝不再 401 让手机端卡死重试
+        if (payAccount(secret) == null) {
+            LOGGER.warn("[users][pay] createAppProduct 账号校验失败（token 既非当前 secret 也非有效 login token）");
+            return payError("账户验证失败");
         }
         // 建单优先按请求体 orderId / signParams.outOrderId 查单，查不到再按 secret 兜底
         JSONObject order = resolvePayOrder(secret, JsonBody);
@@ -953,8 +967,9 @@ public class users {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[/" + clientIp + "] /user/pay/order/v2/create/app_product/alipay");
         String secret = JsonBody == null ? null : JsonBody.getString("token");
-        if (!checkAccount(secret)) {
-            return createError(secret, response);
+        if (payAccount(secret) == null) {
+            LOGGER.warn("[users][pay] alipay 账号校验失败（token 既非当前 secret 也非有效 login token）");
+            return payError("账户验证失败");
         }
         JSONObject order = resolvePayOrder(secret, JsonBody);
         if (order == null) {
@@ -974,8 +989,9 @@ public class users {
         extension.put("qs", "mock=/pay/success&out_trade_no=" + orderId);
         extension.put("returnUrl", "/pay/success");
         extension.put("qrCodeUrl", MOCK_QR_CODE_URL);
-        // 安卓特征（alipayMethod 为 0/1）：预置订单就绪，单次 /pay/order/v1/state 即可发货
-        if (isAndroidAlipay(JsonBody)) {
+        // 手机 App 支付（非 PC 扫码）：预置订单就绪，单次 /pay/order/v1/state 即可发货；
+        // 仅 PC 扫码（alipayMethod==2）保留原有轮询体验。
+        if (!isPcScanPay(JsonBody)) {
             markOrderReadyForAndroid(orderId, payRequiredTimes());
         }
         JSONObject result = new JSONObject(true);
@@ -998,8 +1014,9 @@ public class users {
         String clientIp = ArknightsApplication.getIpAddr(request);
         LOGGER.info("[/" + clientIp + "] /user/pay/order/v2/create/app_product/wechat");
         String secret = JsonBody == null ? null : JsonBody.getString("token");
-        if (!checkAccount(secret)) {
-            return createError(secret, response);
+        if (payAccount(secret) == null) {
+            LOGGER.warn("[users][pay] wechat 账号校验失败（token 既非当前 secret 也非有效 login token）");
+            return payError("账户验证失败");
         }
         JSONObject order = resolvePayOrder(secret, JsonBody);
         if (order == null) {
@@ -1027,8 +1044,8 @@ public class users {
         extension.put("timestamp", String.valueOf(timestamp));
         extension.put("sign", MOCK_PAY_SIGN);
         extension.put("qrCodeUrl", MOCK_QR_CODE_URL);
-        // 安卓微信特征（extra.wechatAppId）：同样预置订单就绪，避免安卓端单次 state 卡 times=0
-        if (isAndroidWeChat(JsonBody)) {
+        // 手机 App 微信支付（非 PC 扫码）：同样预置订单就绪，避免手机端单次 state 卡 times=0
+        if (!isPcScanPay(JsonBody)) {
             markOrderReadyForAndroid(orderId, payRequiredTimes());
         }
         JSONObject result = new JSONObject(true);

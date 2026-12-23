@@ -23,6 +23,26 @@ public class userDao {
         return rows.isEmpty() ? -1 : rows.get(0);
     }
 
+    /**
+     * uid resolved from either credential the client may carry: the running-game {@code secret}
+     * (header, regenerated every login) OR an account's persistent {@code token} (the login token
+     * the SDK sends to the as.hypergryph.com pay endpoints in the request body).
+     *
+     * <p>Since "newest login wins" regenerates the live {@code secret} on each sign-in, the SDK's
+     * persistent token no longer equals {@code account.secret}, so a plain {@link #queryUidBySecret}
+     * returns -1 for it and order ownership (kept as {@code uid:<uid>}) can't be matched. This falls
+     * back to the {@code account_login} token map, mirroring {@link #queryAccountByLogin}. Weak
+     * (host-only, public-key) tokens are excluded, same as the account resolver.
+     */
+    public static int queryUidByLogin(String token) {
+        int uid = queryUidBySecret(token);
+        if (uid > 0) {
+            return uid;
+        }
+        com.hypergryph.arknights.auth.AccountLogin.Name n = com.hypergryph.arknights.auth.AccountLogin.byToken(token);
+        return n != null && !n.weak ? (int) n.uid : -1;
+    }
+
     public static List<Account> queryAccountByUid(long uid) {
         String sql = "SELECT * FROM account WHERE uid = ?";
         BeanPropertyRowMapper<Account> rowMapper = new BeanPropertyRowMapper(Account.class);
